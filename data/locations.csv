@@ -1,0 +1,9 @@
+level,parent_slug,name_bn,name_en,ward_no
+district,,পূর্ব মেদিনীপুর,Purba Medinipur,
+subdivision,purba-medinipur,এগরা,Egra,
+municipality,egra,এগরা পৌরসভা,Egra Municipality,
+ward,egra-municipality,PLACEHOLDER — ওয়ার্ড,PLACEHOLDER Ward,
+block,egra,PLACEHOLDER — ব্লক,PLACEHOLDER Block,
+gram_panchayat,placeholder-block,PLACEHOLDER — গ্রাম পঞ্চায়েত,PLACEHOLDER Gram Panchayat,
+village,placeholder-gram-panchayat,PLACEHOLDER — গ্রাম,PLACEHOLDER Village,
+para,placeholder-village,PLACEHOLDER — পাড়া,PLACEHOLDER Para,

@@ -8,7 +8,9 @@
     "build": "svelte-kit sync && vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:size": "npm run build && node scripts/check-feed-size.mjs"
+    "check:size": "npm run build && node scripts/check-feed-size.mjs",
+    "seed:locations": "node scripts/seed-locations.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-cloudflare": "^7.2.0",

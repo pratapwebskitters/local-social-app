@@ -4,7 +4,16 @@ import { gzipSync } from 'node:zlib';
 const limit = 50_000;
 const output = new URL('../.svelte-kit/output/', import.meta.url);
 const client = new URL('client/', output);
-const html = readFileSync(new URL('prerendered/pages/index.html', output), 'utf8');
+// Render the production SSR feed with a fresh, signed-out request.
+const { Server } = await import(new URL('server/index.js', output));
+const { manifest: serverManifest } = await import(new URL('server/manifest.js', output));
+const server = new Server(serverManifest);
+await server.init({ env: {} });
+const response = await server.respond(new Request('https://egra.invalid/'), {
+  getClientAddress: () => '127.0.0.1'
+});
+if (!response.ok) throw new Error(`Could not render the feed: HTTP ${response.status}`);
+const html = await response.text();
 const manifest = JSON.parse(readFileSync(new URL('.vite/manifest.json', client), 'utf8'));
 const byFile = new Map(Object.entries(manifest).map(([key, chunk]) => [chunk.file, key]));
 const origin = 'https://egra.invalid';

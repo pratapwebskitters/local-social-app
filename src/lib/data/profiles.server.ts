@@ -1,0 +1,39 @@
+import { error } from '@sveltejs/kit';
+import type { Profile } from './profiles';
+import { supabaseRequest } from './supabase.server';
+
+type Session = { id: string; accessToken: string };
+
+export async function getProfile(fetcher: typeof fetch, session: Session): Promise<Profile | null> {
+  const query = new URLSearchParams({
+    select: 'display_name,location_id',
+    id: `eq.${session.id}`,
+    limit: '1'
+  });
+  const response = await supabaseRequest(fetcher, `/rest/v1/profiles?${query}`, session);
+  if (!response.ok) error(503);
+  const profiles: Profile[] = await response.json();
+  return profiles[0] ?? null;
+}
+
+export async function createProfile(
+  fetcher: typeof fetch,
+  session: Session,
+  profile: Profile,
+  consentVersion: string
+): Promise<'created' | 'alreadyExists' | 'rejected' | 'unavailable'> {
+  const response = await supabaseRequest(fetcher, '/rest/v1/profiles', {
+    accessToken: session.accessToken,
+    method: 'POST',
+    body: {
+      id: session.id,
+      display_name: profile.display_name,
+      location_id: profile.location_id,
+      consent_version: consentVersion
+    }
+  });
+  if (response.ok) return 'created';
+  if (response.status === 409 && await getProfile(fetcher, session)) return 'alreadyExists';
+  if ([400, 403, 409].includes(response.status)) return 'rejected';
+  return 'unavailable';
+}

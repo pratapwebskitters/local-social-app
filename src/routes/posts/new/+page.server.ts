@@ -1,0 +1,62 @@
+import { error, fail, redirect } from '@sveltejs/kit';
+import { defaultPostScope, deriveLocationPath } from '$lib/data/locations';
+import { locationTree } from '$lib/data/locations.server';
+import { isImageFilename, isPostCategory, isUuid, publishPost } from '$lib/data/posts';
+import { postRequest } from '$lib/data/supabase.server';
+import { normalizeText } from '$lib/text/names';
+import type { Actions, PageServerLoad } from './$types';
+
+function scopes(location: string) {
+  const path = deriveLocationPath(locationTree.locations, location);
+  if (!path) error(503);
+  return path;
+}
+
+export const load: PageServerLoad = (event) => {
+  const profile = event.locals.profile;
+  if (!profile) redirect(303, '/onboarding');
+  const requested = event.url.searchParams.get('category');
+  const category = isPostCategory(requested) ? requested : 'news';
+  return { category, draftId: crypto.randomUUID(), path: scopes(profile.location_id) };
+};
+
+export const actions: Actions = {
+  default: async (event) => {
+    const { session, profile } = event.locals;
+    if (!session) redirect(303, '/sign-in');
+    if (!profile) redirect(303, '/onboarding');
+
+    const form = await event.request.formData();
+    const value = (key: string) => String(form.get(key) ?? '');
+    const id = value('draft_id');
+    const category = value('category');
+    const title = normalizeText(value('title'), false);
+    const body = normalizeText(value('body'), false);
+
+    if (!isUuid(id) || !isPostCategory(category)) return fail(400, { issue: 'postSaveFailed' as const });
+    if (!body || [...body].length > 10_000 || [...title].length > 160) {
+      return fail(400, { issue: 'postTextInvalid' as const });
+    }
+
+    const path = scopes(profile.location_id);
+    const scope = value('scope') || defaultPostScope(path, category);
+    if (!path.some((location) => location.id === scope)) {
+      return fail(400, { issue: 'postScopeInvalid' as const });
+    }
+
+    const images: string[] = [];
+    for (const file of form.getAll('image')) {
+      if (typeof file !== 'string' || !isImageFilename(file)) {
+        return fail(400, { issue: 'postImagesInvalid' as const });
+      }
+      images.push(`${session.id}/${file}`);
+    }
+    if (images.length > 2 || new Set(images).size !== images.length) {
+      return fail(400, { issue: 'postImagesInvalid' as const });
+    }
+
+    const published = await publishPost(postRequest(event), { id, category, scope, title, body, images });
+    if (!published) return fail(400, { issue: 'postSaveFailed' as const });
+    redirect(303, `/posts/${published}`);
+  }
+};
