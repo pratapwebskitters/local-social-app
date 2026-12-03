@@ -1,0 +1,11 @@
+{
+  "appName": "Egra Community",
+  "mainNav": "Main navigation",
+  "feed": "Feed",
+  "directory": "Directory",
+  "profile": "Profile",
+  "feedEmpty": "There are no posts yet.",
+  "directoryEmpty": "There are no businesses listed yet.",
+  "profileEmpty": "No profile has been created yet.",
+  "unexpectedError": "The page could not be opened."
+}
