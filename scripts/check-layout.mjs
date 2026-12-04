@@ -128,6 +128,8 @@ try {
    }
    if (route.path === '/') {
      assert.equal(await page.locator('.notice-card .notice-category').count(), 4);
+     assert.equal(await page.locator('.category-tabs a svg').count(), 4);
+     assert.equal(await page.locator('.pulse-composer').getAttribute('href'), '/sign-in');
      const urgent = page.locator('.notice-card[data-category="alerts"]');
      assert.equal(await urgent.locator('use[href="#notice-alert"]').count(), 1);
      assert.equal(await urgent.evaluate(el => getComputedStyle(el).borderInlineStartWidth), '7px');
@@ -211,6 +213,8 @@ async function checkNarrowStates(context, page, lang) {
   await atDefaultTextSize(page, () => assertWidth(page, 360, lang + ' upload failure at 16px'));
   await screenshot(page, `360-${lang}-upload-error-200`);
   await page.goto(origin + '/');
+  assert.equal(await page.locator('.pulse-composer').getAttribute('href'), '/posts/new');
+  await screenshot(page, `360-${lang}-member-feed`);
   await page.addStyleTag({ content: 'html { font-size: 32px }' });
   await assertWidth(page, 360, lang + ' member feed at 200% text size');
   const create = page.locator('.create-dock');

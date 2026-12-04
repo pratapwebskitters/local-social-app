@@ -8,6 +8,7 @@
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
+  let createHref = $derived(data.category ? '/posts/new?category=' + data.category : '/posts/new');
 </script>
 
 <svelte:head>
@@ -17,12 +18,10 @@
 </svelte:head>
 
 <div class="feed-view" data-feed lang={data.locale} data-worker-type={dev ? 'module' : 'classic'}>
-  <div class="feed-header">
-    <h1>{t('feed', data.locale)}</h1>
-    {#if !data.signedIn}
-      <a class="secondary" href="/sign-in">{t('signIn', data.locale)}</a>
-    {/if}
-  </div>
+  <a class="pulse-composer" href={data.signedIn ? createHref : '/sign-in'}>
+    <span class="pulse-composer-icon" aria-hidden="true"><svg class="notice-icon"><use href="#notice-create" /></svg></span>
+    <span>{t(data.signedIn ? 'pulseShareUpdate' : 'signIn', data.locale)}</span>
+  </a>
 
   <nav class="category-tabs" aria-label={t('postCategories', data.locale)}>
     {#each postCategories as category (category)}
@@ -30,16 +29,19 @@
         aria-label={category === data.category
           ? t('clearCategoryFilter', data.locale).replace('{category}', t(postCategoryLabels[category], data.locale))
           : undefined} data-category={category}>
-        {#if category === 'alerts'}<svg class="notice-icon" aria-hidden="true"><use href="#notice-alert" /></svg>{/if}
-        {t(postCategoryLabels[category], data.locale)}
-        {#if category === data.category}<span aria-hidden="true">×</span>{/if}
+        <svg class="notice-icon" aria-hidden="true"><use href={'#pulse-' + category} /></svg>
+        <span>{t(postCategoryLabels[category], data.locale)}</span>
+        {#if category === data.category}<span class="pulse-clear" aria-hidden="true">×</span>{/if}
       </a>
     {/each}
   </nav>
 
-  <a class="secondary" data-feed-refresh data-progress={t('refreshingFeed', data.locale)} href={feedHref(data.category)}>
-    {t('refreshFeed', data.locale)}
-  </a>
+  <div class="feed-header">
+    <h1>{t('feed', data.locale)}</h1>
+    <a class="secondary" data-feed-refresh data-progress={t('refreshingFeed', data.locale)} href={feedHref(data.category)}>
+      {t('refreshFeed', data.locale)}
+    </a>
+  </div>
 
   {#if data.deleted === 'post' || data.deleted === 'comment'}
     <p class="empty-state" role="status">{t(data.deleted === 'post' ? 'postDeleted' : 'commentDeleted', data.locale)}</p>

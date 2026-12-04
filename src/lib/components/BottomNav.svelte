@@ -28,9 +28,8 @@
       </a>
     {/each}
     {#if createHref}
-      <a class="primary create-dock" href={createHref}>
+      <a class="primary create-dock" href={createHref} aria-label={t('newPost', locale)}>
         <svg class="notice-icon" aria-hidden="true"><use href="#notice-create" /></svg>
-        {t('newPost', locale)}
       </a>
     {/if}
   </div>

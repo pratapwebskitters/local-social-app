@@ -13,34 +13,34 @@ build for machine-readable output.
 
 | Route | JS (gzip bytes) | JS budget | CSS (gzip bytes) | Initial JS entries | Result |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Feed (`/`) | 2,176 | 15,000 | 5,464 | 2 | Pass |
-| Offline (`/offline`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Not found (`/bundle-audit-missing-page`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Server error (`/directory?category=bundle-audit-error`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Privacy (`/privacy`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Grievance (`/grievance`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Terms (`/terms`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Sign in (`/sign-in`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Profile (`/profile`) | 0 | 15,000 | 5,087 | 0 | Pass |
-| Post detail (`/posts/[id]`) | 67,355 | 70,000 | 5,621 | 33 | Pass |
-| Edit post (`/posts/[id]/manage/edit`) | 0 | 70,000 | 5,239 | 0 | Pass |
-| Delete confirmation (`/posts/[id]/manage/delete`) | 0 | 70,000 | 5,239 | 0 | Pass |
-| Create post (`/posts/new`) | 63,838 | 70,000 | 5,087 | 31 | Pass |
-| Onboarding (`/onboarding`) | 63,564 | 70,000 | 5,087 | 29 | Pass |
-| Directory (`/directory`) | 59,349 | 70,000 | 5,087 | 27 | Pass |
-| Admin dashboard (`/admin`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin settings (`/admin/settings`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin flags (`/admin/flags`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin keywords (`/admin/keywords`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin reports (`/admin/reports`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin posts (`/admin/posts`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin comments (`/admin/comments`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin businesses (`/admin/businesses`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin locations (`/admin/locations`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin users (`/admin/users`) | 0 | 70,000 | 5,087 | 0 | Pass |
-| Admin logs (`/admin/logs`) | 0 | 70,000 | 5,087 | 0 | Pass |
+| Feed (`/`) | 2,176 | 15,000 | 6,082 | 2 | Pass |
+| Offline (`/offline`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Not found (`/bundle-audit-missing-page`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Server error (`/directory?category=bundle-audit-error`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Privacy (`/privacy`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Grievance (`/grievance`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Terms (`/terms`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Sign in (`/sign-in`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Profile (`/profile`) | 0 | 15,000 | 5,705 | 0 | Pass |
+| Post detail (`/posts/[id]`) | 67,696 | 70,000 | 6,239 | 33 | Pass |
+| Edit post (`/posts/[id]/manage/edit`) | 0 | 70,000 | 5,857 | 0 | Pass |
+| Delete confirmation (`/posts/[id]/manage/delete`) | 0 | 70,000 | 5,857 | 0 | Pass |
+| Create post (`/posts/new`) | 64,171 | 70,000 | 5,705 | 31 | Pass |
+| Onboarding (`/onboarding`) | 63,902 | 70,000 | 5,705 | 29 | Pass |
+| Directory (`/directory`) | 59,687 | 70,000 | 5,705 | 27 | Pass |
+| Admin dashboard (`/admin`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin settings (`/admin/settings`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin flags (`/admin/flags`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin keywords (`/admin/keywords`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin reports (`/admin/reports`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin posts (`/admin/posts`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin comments (`/admin/comments`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin businesses (`/admin/businesses`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin locations (`/admin/locations`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin users (`/admin/users`) | 0 | 70,000 | 5,705 | 0 | Pass |
+| Admin logs (`/admin/logs`) | 0 | 70,000 | 5,705 | 0 | Pass |
 
-Phase 4 CSS measurements use the largest browser result per route at 360px or 1280px in English or Bengali. The shared stylesheet is 4,958 bytes gzipped and the union of audited CSS is 5,773 bytes gzipped. Font bytes are tracked separately.
+Hyperlocal Pulse CSS measurements use the largest browser result per route at 360px or 1280px in English or Bengali. The shared stylesheet is 5,576 bytes gzipped and the union of audited CSS is 6,391 bytes gzipped. Font bytes are tracked separately.
 
 ## Initial chunks
 
@@ -49,29 +49,29 @@ Phase 4 CSS measurements use the largest browser result per route at 360px or 12
 | Chunk | Gzipped bytes |
 | --- | ---: |
 | `_app/immutable/chunks/CF8vx9ct.js` | 15,069 |
-| `_app/immutable/chunks/qeCbA73y.js` | 12,272 |
-| `_app/immutable/chunks/CuBZQeM1.js` | 10,809 |
-| `_app/immutable/entry/app.Dn20bpbv.js` | 3,610 |
-| `_app/immutable/chunks/DEkQPHvQ.js` | 2,852 |
-| `_app/immutable/nodes/0.BfCYAp5z.js` | 2,620 |
+| `_app/immutable/chunks/RB-SLpcm.js` | 12,364 |
+| `_app/immutable/chunks/DUOXLUPr.js` | 10,810 |
+| `_app/immutable/entry/app.6AN_m9aP.js` | 3,615 |
+| `_app/immutable/nodes/0.W7CYG7b9.js` | 2,869 |
+| `_app/immutable/chunks/BqCvrx20.js` | 2,851 |
 | `_app/immutable/chunks/JaXUUhHW.js` | 2,266 |
-| `—` | 1,267 |
-| `_app/immutable/chunks/D3TQ3kgT.js` | 1,096 |
+| `—` | 1,266 |
+| `_app/immutable/chunks/CWGINF2e.js` | 1,094 |
 | `_app/immutable/chunks/DYplW_8s.js` | 890 |
 | `_app/immutable/chunks/iyBFsvSm.js` | 757 |
 | `_app/immutable/chunks/T5jr-Yt4.js` | 618 |
 | `_app/immutable/chunks/DPV-kEXq.js` | 600 |
 | `_app/immutable/chunks/C9bldHdJ.js` | 422 |
-| `_app/immutable/chunks/DXJeO4OE.js` | 369 |
+| `_app/immutable/chunks/Bm_Hi70q.js` | 367 |
 | `_app/immutable/chunks/DX-gmJ_2.js` | 325 |
 | `_app/immutable/chunks/CZz3G9YQ.js` | 324 |
 | `_app/immutable/chunks/Nn9-591W.js` | 324 |
-| `_app/immutable/chunks/DZ_f-lY2.js` | 300 |
+| `_app/immutable/chunks/CKvnTfAR.js` | 301 |
 | `_app/immutable/chunks/M2FfFbEF.js` | 292 |
 | `_app/immutable/chunks/CtLpaKOi.js` | 168 |
-| `_app/immutable/chunks/CbdtWwKp.js` | 144 |
+| `_app/immutable/chunks/D7E9Fkfk.js` | 140 |
 | `_app/immutable/chunks/B2v-XVco.js` | 136 |
-| `_app/immutable/entry/start.CT1QVjvW.js` | 108 |
+| `_app/immutable/entry/start.DP75WE2g.js` | 108 |
 | `_app/immutable/chunks/7yJf-7bb.js` | 59 |
 
 ### Feed
@@ -85,10 +85,10 @@ Phase 4 CSS measurements use the largest browser result per route at 360px or 12
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/10.D_9ble4I.js` | 5,185 |
-| `_app/immutable/chunks/CBXvbrcl.js` | 1,517 |
+| `_app/immutable/nodes/10.B5ULNWPz.js` | 5,187 |
+| `_app/immutable/chunks/BUmtD24x.js` | 1,516 |
 | `post-actions.js` | 1,092 |
-| `_app/immutable/chunks/5YYqYd_7.js` | 1,012 |
+| `_app/immutable/chunks/CR7KBS6T.js` | 1,014 |
 | `_app/immutable/chunks/CYXp4rh5.js` | 285 |
 | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 | `_app/immutable/chunks/CRO3MLMq.js` | 174 |
@@ -98,9 +98,9 @@ Phase 4 CSS measurements use the largest browser result per route at 360px or 12
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/12.CCL9kHB0.js` | 3,334 |
-| `_app/immutable/chunks/5YYqYd_7.js` | 1,012 |
-| `_app/immutable/chunks/DPBl3855.js` | 801 |
+| `_app/immutable/nodes/12.BWTRXDC5.js` | 3,331 |
+| `_app/immutable/chunks/CR7KBS6T.js` | 1,014 |
+| `_app/immutable/chunks/DpIkAwTm.js` | 799 |
 | `_app/immutable/chunks/DJNpBahm.js` | 584 |
 | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
@@ -109,8 +109,8 @@ Phase 4 CSS measurements use the largest browser result per route at 360px or 12
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/9.U00byZnq.js` | 4,497 |
-| `_app/immutable/chunks/5YYqYd_7.js` | 1,012 |
+| `_app/immutable/nodes/9.QKgIqLfP.js` | 4,495 |
+| `_app/immutable/chunks/CR7KBS6T.js` | 1,014 |
 | `_app/immutable/chunks/DJNpBahm.js` | 584 |
 | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
@@ -118,7 +118,7 @@ Phase 4 CSS measurements use the largest browser result per route at 360px or 12
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/4.CCH_UDga.js` | 1,603 |
+| `_app/immutable/nodes/4.CpSZWRhX.js` | 1,602 |
 | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 
 ## Feed with and without JavaScript

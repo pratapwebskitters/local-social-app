@@ -19,30 +19,36 @@
 <div class="feed-results" data-feed-results>
   {#each feed.posts as post (post.id)}
     <article class="post-card notice-card" data-category={post.category} id={`post-${post.id}`}>
-      <NoticeCategory category={post.category} {locale} />
-      <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
-      <div class="post-meta notice-byline">
+      <header class="pulse-card-header">
         <PublicAvatar name={post.author_name} />
-        <strong>{post.author_name}</strong>
-        <span>{locale === 'en' ? post.scope_name_en || post.scope_name : post.scope_name}</span>
-        <time datetime={post.created_at}>{formatDate(post.created_at, locale)}</time>
-        {#if post.pinned}<span>{t('adminPinned', locale)}</span>{/if}
-        {#if post.edited_at}<span>{t('edited', locale)}</span>{/if}
-      </div>
-      {#if post.title}<p class="post-excerpt">{post.body}</p>{/if}
+        <div class="pulse-byline">
+          <strong>{post.author_name}</strong>
+          <div class="post-meta">
+            <span>{locale === 'en' ? post.scope_name_en || post.scope_name : post.scope_name}</span>
+            <time datetime={post.created_at}>{formatDate(post.created_at, locale)}</time>
+          </div>
+        </div>
+        <NoticeCategory category={post.category} {locale} />
+        {#if post.pinned}<span class="post-meta pulse-card-status">{t('adminPinned', locale)}</span>{/if}
+        {#if post.edited_at}<span class="post-meta pulse-card-status">{t('edited', locale)}</span>{/if}
+      </header>
       <PostImages images={post.images} {locale} />
+      <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
+      {#if post.title}<p class="post-excerpt">{post.body}</p>{/if}
       <div class="feed-actions">
         <form method="POST" action="/feed/like" data-feed-like data-signed-in={String(signedIn)}>
           <input type="hidden" name="post_id" value={post.id} />
           <input type="hidden" name="feed_query" value={feedQuery} />
           <input type="hidden" name="vote" value={post.liked_by_me ? 'no' : 'yes'} />
           <button class="secondary" type="submit" aria-label={t('like', locale)} aria-pressed={post.liked_by_me} disabled={banned}>
-            {t('like', locale)}
+            <svg class="notice-icon" aria-hidden="true"><use href="#pulse-like" /></svg>
+            <span class="pulse-action-label">{t('like', locale)}</span>
             <span aria-live="polite" data-like-count={post.like_count}>{formatNumber(post.like_count, locale)}</span>
           </button>
         </form>
         <a class="secondary" href={commentHref(post.id, { comment: 1 })}>
-          {t('commentAction', locale)} {formatNumber(post.comment_count, locale)}
+          <svg class="notice-icon" aria-hidden="true"><use href="#pulse-comment" /></svg>
+          <span class="pulse-action-label">{t('commentAction', locale)} {formatNumber(post.comment_count, locale)}</span>
         </a>
         <ShareButton url={siteOrigin + `/posts/${post.id}`} title={previewText(post.title, post.body).title} {locale} />
         <span class="post-meta">{t('views', locale)} {formatCompactCount(post.view_count, locale)}</span>

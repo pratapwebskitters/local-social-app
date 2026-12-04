@@ -25,7 +25,10 @@
 <NoticeIcons />
 <header class="app-header">
   <div class="container header-controls">
-    <span class="app-wordmark">{t('appName', locale)}</span>
+    <span class="app-wordmark">
+      {#if !inAdmin}<span class="pulse-mark" aria-hidden="true">{t('pulseMark', locale)}</span>{/if}
+      {t('appName', locale)}
+    </span>
     {#if inAdmin}
       <a class="secondary" href="/">{t('adminBackToApp', locale)}</a>
     {:else}
