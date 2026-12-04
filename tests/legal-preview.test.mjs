@@ -63,7 +63,8 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
     visible: '20000000-0000-4000-8000-000000000000', imageless: '20000000-0000-4000-8000-000000000001',
     hidden: '20000000-0000-4000-8000-000000000002', banned: '20000000-0000-4000-8000-000000000003',
     deleted: '20000000-0000-4000-8000-000000000004', missing: '20000000-0000-4000-8000-000000000005',
-    legacy: '20000000-0000-4000-8000-000000000006'
+    legacy: '20000000-0000-4000-8000-000000000006',
+    two: '20000000-0000-4000-8000-000000000007', stale: '20000000-0000-4000-8000-000000000008'
   };
   const imageOwner = '30000000-0000-4000-8000-000000000002';
   const path = imageOwner + '/20000000-0000-4000-8000-000000000000-og.jpg';
@@ -83,14 +84,15 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
         category: 'events', created_at: '2026-12-04T06:00:00Z', upvote_count: 0, view_count: 0,
         author_id: imageOwner, scope_location_id: '60000000-0000-4000-8000-000000000002',
         post_media: id === ids.imageless ? [] : [
-          { kind: 'image', image_slot: 1, object_path: imageOwner + '/photo.webp' },
+          ...(id === ids.two ? [{ kind: 'image', image_slot: 2, object_path: imageOwner + '/other.webp' }] : []),
+          { kind: 'image', image_slot: 1, object_path: imageOwner + '/' + (id === ids.stale ? ids.stale : ids.visible) + '.webp' },
           ...(id === ids.legacy ? [] : [{ kind: 'og', image_slot: null, object_path: path }])
         ]
       }]);
     }
     if (url.pathname.endsWith('/rpc/list_comment_threads')) {
       const { target_post } = await request.json();
-      return Response.json([ids.visible, ids.imageless, ids.legacy].includes(target_post) ? none : null);
+      return Response.json([ids.visible, ids.imageless, ids.legacy, ids.two, ids.stale].includes(target_post) ? none : null);
     }
     if (url.pathname.endsWith('/rpc/record_post_view')) { views++; return Response.json(true); }
     if (url.pathname.endsWith('/rpc/is_public_post_image')) {
@@ -124,7 +126,7 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
     assert.deepEqual(attributes(html, 'og:image:width'), ['640']);
     assert.deepEqual(attributes(html, 'og:image:height'), ['336']);
     assert.deepEqual(attributes(html, 'og:image:type'), ['image/jpeg']);
-    assert.match(html, /photo\.webp/);
+    assert.ok(html.includes('/media/' + imageOwner + '/' + ids.visible + '.webp'));
     assert.ok(!html.includes('<img src="' + '/media/' + path));
     assert.deepEqual(attributes(html, 'twitter:card'), ['summary_large_image']);
     assert.deepEqual(attributes(html, 'twitter:title'), [title]);
@@ -136,10 +138,27 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
   }
   assert.equal(views, 0);
 
+  const two = await get('/posts/' + ids.two, { 'user-agent': 'WhatsApp/2.26' });
+  assert.equal(two.status, 200);
+  const twoHtml = await two.text();
+  for (const [key, value] of [
+    ['og:image', canonical + '/media/' + path], ['twitter:image', canonical + '/media/' + path],
+    ['og:image:width', '640'], ['og:image:height', '336'], ['og:image:type', 'image/jpeg']
+  ]) assert.deepEqual(attributes(twoHtml, key), [value]);
+  const first = twoHtml.indexOf('/media/' + imageOwner + '/' + ids.visible + '.webp');
+  assert.ok(first >= 0 && twoHtml.indexOf('/media/' + imageOwner + '/other.webp') > first);
+
+  const stale = await get('/posts/' + ids.stale, { 'user-agent': 'WhatsApp/2.26' });
+  assert.deepEqual(attributes(await stale.text(), 'og:image'), [canonical + '/share-card.jpg']);
+
   const imageless = await get('/posts/' + ids.imageless, { 'user-agent': 'Mozilla/5.0' });
   const html = await imageless.text();
   assert.deepEqual(attributes(html, 'og:image'), [canonical + '/share-card.jpg']);
   assert.deepEqual(attributes(html, 'og:locale'), ['bn_IN']);
+  for (const [key, value] of [
+    ['twitter:image', canonical + '/share-card.jpg'], ['og:image:width', '1200'],
+    ['og:image:height', '630'], ['og:image:type', 'image/jpeg']
+  ]) assert.deepEqual(attributes(html, key), [value]);
   assert.equal(views, 1);
 
   const before = imageReads;

@@ -5,7 +5,7 @@ import { postRequest } from './supabase.server';
 
 type EditablePost = {
   id: string; title: string | null; body: string; category: PostCategory; created_at: string;
-  is_hidden: boolean; post_media: { kind: 'image' | 'og' | 'link'; object_path: string | null }[];
+  is_hidden: boolean; post_media: { kind: 'image' | 'og' | 'link'; image_slot: number | null; object_path: string | null }[];
 };
 type EditableComment = {
   id: string; body: string; created_at: string; is_hidden: boolean;
@@ -27,7 +27,7 @@ export async function authorContent(event: RequestEvent, id: string, commentId: 
     if (!comment) error(404);
     return { comment, post: null };
   }
-  filters.set('select', 'id,title,body,category,created_at,is_hidden,post_media(kind,object_path)');
+  filters.set('select', 'id,title,body,category,created_at,is_hidden,post_media(kind,image_slot,object_path)');
   const response = await request('/rest/v1/posts?' + filters);
   if (!response.ok) error(503);
   const [post]: EditablePost[] = await response.json();

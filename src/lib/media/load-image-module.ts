@@ -7,7 +7,7 @@ type ImageModules = {
     compressPreview: (file: File, byteLimit: number) => Promise<Blob>;
   };
   'upload-image.js': {
-    uploadPostImage: (filename: string, blob: Blob, onProgress: (percent: number) => void, timeout?: number) => Promise<void>;
+    uploadPostImage: (filename: string, blob: Blob, onProgress: (percent: number) => void, timeout?: number, retryQuickFailure?: boolean) => Promise<void>;
   };
 };
 

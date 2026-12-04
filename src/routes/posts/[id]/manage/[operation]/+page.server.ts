@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { commentHref } from '$lib/data/comment-links';
 import { authorContent, removeRetiredPreview, updateAuthorContent } from '$lib/data/author-content.server';
 import { ruleIssue } from '$lib/data/rule-failures';
-import { isPostCategory } from '$lib/data/posts';
+import { isPostCategory, sharePreviewFilename } from '$lib/data/posts';
 import { normalizeText } from '$lib/text/names';
 import type { Actions, PageServerLoad } from './$types';
 import type { RequestEvent } from '@sveltejs/kit';
@@ -64,9 +64,12 @@ export const actions: Actions = {
         default: return fail(400, { issue: 'contentChangeFailed' as const });
       }
     }
-    if (post && (operation === 'delete' || (Array.isArray(body.remove_images) && body.remove_images.length))) {
+    if (post) {
       const preview = post.post_media.find(media => media.kind === 'og')?.object_path;
-      if (preview) await removeRetiredPreview(event, preview);
+      const removed = Array.isArray(body.remove_images) ? body.remove_images : [];
+      if (preview && (operation === 'delete' || removed.some(path => sharePreviewFilename(path) === preview))) {
+        await removeRetiredPreview(event, preview);
+      }
     }
     if (operation === 'delete') {
       event.cookies.set('egra-delete-confirmation', comment ? 'comment' : 'post', {

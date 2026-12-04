@@ -99,9 +99,11 @@
     const filename = sharePreviewFilename(first.filename);
     try {
       const { compressPreview } = await loadImageModule('compress-image.js');
-      const preview = await compressPreview(first.source, previewByteLimit);
+      const preview = await compressPreview(first.source, previewByteLimit).catch(() =>
+        compressPreview(new File([first.blob], first.filename, { type: first.blob.type }), previewByteLimit)
+      );
       const { uploadPostImage } = await loadImageModule('upload-image.js');
-      await uploadPostImage(filename, preview, () => {}, 30_000);
+      await uploadPostImage(filename, preview, () => {}, 45_000, true);
       return filename;
     } catch {
       // The social preview is optional. The original photos can still be published.

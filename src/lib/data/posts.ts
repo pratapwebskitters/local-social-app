@@ -226,6 +226,11 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
       select: 'display_name', id: `eq.${post.author_id}`, limit: '1'
     })).then(rows<{ display_name: string }[]>)
   ]);
+  const images = post.post_media.filter(media => media.kind === 'image').sort((a, b) => a.image_slot - b.image_slot)
+    .flatMap(({ object_path }) => object_path ? [object_path] : []);
+  const expectedPreview = images[0] && sharePreviewFilename(images[0]);
+  const previewPath = post.post_media.find(media => media.kind === 'og' && media.object_path === expectedPreview)?.object_path ?? null;
+
   return {
     authorId: post.author_id,
     post: {
@@ -234,9 +239,7 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
       scope_name: location[0]?.display_bn ?? '',
       scope_name_en: location[0]?.display_en,
       author_name: authors[0]?.display_name ?? '',
-      previewPath: post.post_media.find(media => media.kind === 'og')?.object_path ?? null,
-      images: post.post_media.filter(media => media.kind === 'image').sort((a, b) => a.image_slot - b.image_slot)
-        .flatMap(({ object_path }) => object_path ? [object_path] : [])
+      previewPath, images
     },
     upvoted
   };
