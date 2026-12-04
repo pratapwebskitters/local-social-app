@@ -1,15 +1,18 @@
 <script lang="ts">
+  import ShareButton from './ShareButton.svelte';
   import PostImages from './PostImages.svelte';
   import { feedHref, type FeedPage, type PostCategory } from '$lib/data/posts';
   import { t, type Locale } from '$lib/i18n';
-  import { formatDate, formatNumber } from '$lib/i18n/format';
+  import { formatCompactCount, formatDate, formatNumber } from '$lib/i18n/format';
 
-  let { feed, category, locale }: { feed: FeedPage; category: PostCategory | null; locale: Locale } = $props();
+  let { feed, category, locale, signedIn, banned, siteOrigin, feedQuery, likeError }:
+    { feed: FeedPage; category: PostCategory | null; locale: Locale; signedIn: boolean;
+      banned: boolean; siteOrigin: string; feedQuery: string; likeError?: string | null } = $props();
 </script>
 
 <div class="feed-results" data-feed-results>
   {#each feed.posts as post (post.id)}
-    <article class="post-card">
+    <article class="post-card" id={`post-${post.id}`}>
       <div class="post-meta">
         <span>{post.author_name}</span>
         <span>{locale === 'en' ? post.scope_name_en || post.scope_name : post.scope_name}</span>
@@ -18,7 +21,25 @@
       <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
       {#if post.title}<p class="post-excerpt">{post.body}</p>{/if}
       <PostImages images={post.images} {locale} compact />
-      <span class="post-meta">{t('upvotes', locale)} {formatNumber(post.upvote_count, locale)}</span>
+      <div class="feed-actions">
+        <form method="POST" action="/feed/like" data-feed-like data-signed-in={String(signedIn)}>
+          <input type="hidden" name="post_id" value={post.id} />
+          <input type="hidden" name="feed_query" value={feedQuery} />
+          <input type="hidden" name="vote" value={post.liked_by_me ? 'no' : 'yes'} />
+          <button class="secondary" type="submit" aria-label={t('like', locale)} aria-pressed={post.liked_by_me} disabled={banned}>
+            {t('like', locale)}
+            <span aria-live="polite" data-like-count={post.like_count}>{formatNumber(post.like_count, locale)}</span>
+          </button>
+        </form>
+        <a class="secondary" href={`/posts/${post.id}#comments`}>
+          {t('commentAction', locale)} {formatNumber(post.comment_count, locale)}
+        </a>
+        <ShareButton url={siteOrigin + `/posts/${post.id}`} {locale} />
+        <span class="post-meta">{t('views', locale)} {formatCompactCount(post.view_count, locale)}</span>
+      </div>
+      <p role="alert" class="form-error" data-like-error hidden={likeError !== post.id}>
+        {t('likeFailed', locale)}
+      </p>
     </article>
   {:else}
     <p class="empty-state">{t('feedEmpty', locale)}</p>
@@ -34,6 +55,9 @@
 </div>
 
 <style>
+  .feed-actions { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem; }
+  .feed-actions button, .feed-actions a { min-width: 44px; padding-inline: 0.5rem; gap: 0.25rem; }
+  button[aria-pressed='true'] { background: var(--green); color: white; }
   .feed-results { display: grid; gap: 0.75rem; }
   .post-excerpt, h2 a { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
   h2 a { line-clamp: 2; -webkit-line-clamp: 2; }

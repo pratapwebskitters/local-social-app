@@ -166,3 +166,40 @@ banned-author images return an uncached 404 on a fresh origin request.
 
 For feed scope regression tests, run `EGRA_TEST_FEED_DATABASE=1 npm test`
 against an empty disposable Supabase database with all migrations applied.
+
+### Post actions and view counts
+
+Apply `0014_feed_actions_and_views.sql` before deploying feed-card actions.
+Likes use the existing upvote storage and RLS. The feed RPC returns likes,
+visible comments, the viewer's like state, and views with each post. Comment
+links open the detail page at its comments. Set `PUBLIC_SITE_URL` to the
+production site origin so Share always uses the canonical URL.
+
+A successful new view costs one asynchronous Supabase RPC request and two
+row writes in one transaction: a deduplication record and an atomic post
+counter increment. Repeat views and disabled views can still call the RPC,
+but write no rows. Feed impressions, detectable bots and signed-in authors'
+own visits make no view RPC. An author visiting anonymously is treated as a
+guest. Guest deduplication uses a random, HttpOnly browser cookie that
+expires at UTC midnight. A guest who clears cookies can be counted again.
+The displayed count can lag the current visit because the write is asynchronous.
+
+On the free tier, watch database size, IO and contention on frequently
+viewed posts. Each distinct signed-in reader/post pair retains one ledger
+row. Expired guest ledger rows can be removed periodically in the SQL
+editor without resetting the counters:
+
+```sql
+delete from egra_private.guest_post_views
+where view_day < (now() at time zone 'UTC')::date;
+```
+
+To stop recording new views, disable the flag in the table editor or run:
+
+```sql
+update public.feature_flags set enabled = false where key = 'view_counts';
+```
+
+Existing view totals remain visible. The anonymous RPC cannot verify whether
+a caller has kept its browser cookie, so these counts are approximate and
+should not be used as a security or billing signal.

@@ -95,3 +95,14 @@ test('image uploads reject unknown signatures', () => {
   assert.equal(imageFormat(new TextEncoder().encode('RIFFxxxxWEBP').buffer)?.extension, 'webp');
   assert.equal(imageFormat(new TextEncoder().encode('<svg/>').buffer), null);
 });
+
+test('feed loads all card engagement data in one RPC', async () => {
+  const item = { like_count: 4, comment_count: 3, liked_by_me: true, view_count: 1200 };
+  const requests = [];
+  const page = await listFeed(async (path) => {
+    requests.push(path);
+    return Response.json([{ scope_rank: 0, item }]);
+  }, null, null);
+  assert.deepEqual(requests, ['/rest/v1/rpc/list_feed']);
+  assert.deepEqual(page.posts, [item]);
+});

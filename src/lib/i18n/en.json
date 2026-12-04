@@ -157,5 +157,13 @@
   "reportUnknown": "Unknown reason",
   "postRateLimit": "New accounts can publish up to 3 posts per day. Try again tomorrow.",
   "pwaShortName": "Egra",
-  "chooseImages": "Choose images"
+  "chooseImages": "Choose images",
+  "like": "Like",
+  "commentAction": "Comment",
+  "sharePost": "Share",
+  "shareLink": "Post link",
+  "linkCopied": "Link copied.",
+  "postShared": "Post shared.",
+  "views": "Views",
+  "likeFailed": "The like could not be saved. Try again."
 }

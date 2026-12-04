@@ -157,5 +157,13 @@
   "reportUnknown": "অজানা কারণ",
   "postRateLimit": "নতুন অ্যাকাউন্ট থেকে দিনে ৩টে পর্যন্ত পোস্ট করা যায়। কাল আবার চেষ্টা করুন।",
   "pwaShortName": "এগরা",
-  "chooseImages": "ছবি বেছে নিন"
+  "chooseImages": "ছবি বেছে নিন",
+  "like": "লাইক",
+  "commentAction": "মন্তব্য",
+  "sharePost": "শেয়ার",
+  "shareLink": "পোস্টের লিংক",
+  "linkCopied": "লিংক কপি হয়েছে।",
+  "postShared": "পোস্ট শেয়ার হয়েছে।",
+  "views": "ভিউ",
+  "likeFailed": "লাইক সেভ হয়নি। আবার চেষ্টা করুন।"
 }

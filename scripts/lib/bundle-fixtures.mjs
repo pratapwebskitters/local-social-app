@@ -35,11 +35,17 @@ export function fixtureFetch(input) {
         display_name: 'নমুনা', location_id: location.id, role: role === 'admin' ? 'admin' : 'user', is_banned: false
       }]);
     case '/rest/v1/rpc/list_feed':
-      return Response.json([]);
+      return Response.json([{ scope_rank: 0, item: {
+        id: post, title: 'Fixture post', body: 'Fixture', category: 'news', created_at: createdAt,
+        upvote_count: 1, like_count: 1, comment_count: 1, liked_by_me: false, view_count: 1200,
+        scope_name: location.display_bn, scope_name_en: location.display_en, author_name: 'Fixture user', images: []
+      } }]);
+    case '/rest/v1/rpc/record_post_view':
+      return Response.json(true);
     case '/rest/v1/posts':
       return Response.json([{
         id: post, title: 'স্থানীয় খবর', body: 'নমুনা পোস্ট', category: 'news', created_at: createdAt,
-        upvote_count: 1, author_id: other, scope_location_id: location.id, post_media: []
+        upvote_count: 1, view_count: 1200, author_id: other, scope_location_id: location.id, post_media: []
       }]);
     case '/rest/v1/comments':
       return Response.json([{ id: other, body: 'নমুনা মন্তব্য', created_at: createdAt, author_id: user }]);

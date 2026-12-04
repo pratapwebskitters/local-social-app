@@ -28,7 +28,7 @@ function measure(html, path, prerendered) {
     const file = url.pathname.slice(1);
     const key = byFile.get(file);
     if (key) include(key);
-    else if (file === 'feed.js') initial.set(file, { name: 'Feed interactions', root: new URL('../static/', import.meta.url) });
+    else if (file === 'feed.js' || file === 'post-actions.js') initial.set(file, { name: file === 'feed.js' ? 'Feed interactions' : 'Post actions', root: new URL('../static/', import.meta.url) });
     else throw new Error(`Missing manifest entry for ${href}`);
   }
 

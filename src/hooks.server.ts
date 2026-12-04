@@ -1,12 +1,13 @@
 import { building } from '$app/environment';
 import { isHttpError, redirect, type Handle, type HandleServerError } from '@sveltejs/kit';
+import { postReturnPath } from '$lib/data/post-navigation';
 import { readSession } from '$lib/data/auth.server';
 import { localizedError } from '$lib/i18n/errors.server';
 import { statusMessage, t } from '$lib/i18n';
 import { localeCookie, readLocale } from '$lib/i18n/preferences';
 import { getProfile } from '$lib/data/profiles.server';
 
-const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/api/feed', '/api/post-images/[file]', '/admin']);
+const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/api/feed', '/feed/like', '/api/post-images/[file]', '/admin']);
 const publicShellRoutes = new Set(['/privacy', '/terms', '/offline', '']);
 const privateRoutes = new Set(['/profile', '/onboarding', '/posts/new', '/api/post-images/[file]']);
 
@@ -54,7 +55,8 @@ export const handle: Handle = async ({ event, resolve }) => {
     throw cause;
   });
   if (!event.locals.profile && route !== '/onboarding' && route !== '/admin' && route !== '/profile') redirect(303, '/onboarding');
-  if (event.locals.profile && (route === '/onboarding' || route === '/sign-in')) redirect(303, '/');
+  if (event.locals.profile && route === '/onboarding') redirect(303, '/');
+  if (event.locals.profile && route === '/sign-in') redirect(303, postReturnPath(event.url.searchParams.get('post')));
   return render();
 };
 

@@ -1,3 +1,4 @@
+import { signInDestination } from '$lib/data/auth.server';
 import { fail, redirect } from '@sveltejs/kit';
 import { createProfile } from '$lib/data/profiles.server';
 import { isSelectableLocation } from '$lib/data/locations';
@@ -11,7 +12,8 @@ const consentVersion = 'v1';
 export const load: PageServerLoad = ({ locals }) => ({ suggestion: suggestName(locals.locale) });
 
 export const actions: Actions = {
-  default: async ({ fetch, locals, request }) => {
+  default: async (event) => {
+    const { fetch, locals, request } = event;
     if (!locals.session) redirect(303, '/sign-in');
     if (locals.profile) redirect(303, '/');
 
@@ -30,7 +32,7 @@ export const actions: Actions = {
       location_id: locationId
     }, consentVersion);
 
-    if (result === 'created' || result === 'alreadyExists') redirect(303, '/');
+    if (result === 'created' || result === 'alreadyExists') redirect(303, signInDestination(event, true));
     return fail(result === 'rejected' ? 400 : 503, { issue: 'profileSaveFailed' as const });
   }
 };

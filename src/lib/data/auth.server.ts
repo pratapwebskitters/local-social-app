@@ -1,4 +1,6 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
+import { postReturnPath, returnPostCookie } from './post-navigation';
+import { isUuid } from './posts';
 import { supabaseRequest, supabaseUrl } from './supabase.server';
 
 const accessCookie = 'egra-access';
@@ -29,6 +31,9 @@ export async function googleSignInUrl(event: RequestEvent): Promise<URL> {
   const challenge = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
 
   event.cookies.set(verifierCookie, verifier, cookieOptions(event, callbackPath, 600));
+  const target = event.url.searchParams.get('post');
+  if (isUuid(target)) event.cookies.set(returnPostCookie, target, cookieOptions(event, sessionPath, 600));
+  else event.cookies.delete(returnPostCookie, cookieOptions(event, sessionPath, 0));
   authorize.search = new URLSearchParams({
     provider: 'google',
     redirect_to: new URL(callbackPath, event.url).href,
@@ -121,6 +126,7 @@ export async function signOut(event: RequestEvent) {
     // Local sign-out must still work when Supabase is unavailable.
   } finally {
     clearTokens(event);
+    event.cookies.delete(returnPostCookie, cookieOptions(event, sessionPath, 0));
     event.cookies.delete(verifierCookie, cookieOptions(event, callbackPath, 0));
   }
 }
@@ -133,4 +139,10 @@ export function takeSignOutConfirmation(event: RequestEvent): boolean {
   if (event.cookies.get(signedOutCookie) !== '1') return false;
   event.cookies.delete(signedOutCookie, cookieOptions(event, sessionPath, 0));
   return !event.locals.session;
+}
+
+export function signInDestination(event: RequestEvent, consume = false): string {
+  const target = event.cookies.get(returnPostCookie);
+  if (consume && target) event.cookies.delete(returnPostCookie, cookieOptions(event, sessionPath, 0));
+  return postReturnPath(target);
 }

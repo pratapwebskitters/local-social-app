@@ -15,3 +15,10 @@ export const formatDate = (value: string, locale: 'bn' | 'en' = 'en') => dateFor
 export const formatNumber = (value: number, locale: 'bn' | 'en' = 'en') =>
   locale === 'bn' ? number.format(value) : value.toLocaleString('en-IN');
 export const formatProgress = (value: number, locale: 'bn' | 'en') => percent[locale].format(value / 100);
+
+const compactCount = {
+  en: new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }),
+  bn: new Intl.NumberFormat('bn-IN', { notation: 'compact', maximumFractionDigits: 1 })
+};
+
+export const formatCompactCount = (value: number, locale: 'bn' | 'en') => compactCount[locale].format(value);

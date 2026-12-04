@@ -1,4 +1,5 @@
 import { takeSignOutConfirmation } from '$lib/data/auth.server';
+import { siteOrigin } from '$lib/data/post-engagement.server';
 import { isPostCategory, listFeed, readFeedCursor } from '$lib/data/posts';
 import { hasSupabase, postRequest } from '$lib/data/supabase.server';
 import { error, redirect } from '@sveltejs/kit';
@@ -22,6 +23,10 @@ export const load: PageServerLoad = async (event) => {
     signedOut: takeSignOutConfirmation(event),
     reported: event.url.searchParams.get('reported') === '1',
     signedIn: !!event.locals.session,
+    banned: Boolean(event.locals.profile?.is_banned),
+    siteOrigin: siteOrigin(event.url),
+    feedQuery: event.url.searchParams.toString(),
+    likeError: event.url.searchParams.get('like-error'),
     feed: hasSupabase()
       ? await listFeed(postRequest(event), category, cursor)
       : { posts: [], next: null }

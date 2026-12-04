@@ -13,6 +13,7 @@
 <svelte:head>
   <title>{t('feed', data.locale)} · {t('appName', data.locale)}</title>
   <script type="module" src={asset('/feed.js')}></script>
+  <script type="module" src={asset('/post-actions.js')}></script>
 </svelte:head>
 
 <div class="feed-view" data-feed lang={data.locale} data-worker-type={dev ? 'module' : 'classic'}>
@@ -40,7 +41,8 @@
   {#if data.signedOut}<p class="empty-state" role="status">{t('signedOut', data.locale)}</p>{/if}
   {#if data.reported}<p class="empty-state" role="status">{t('reportSaved', data.locale)}</p>{/if}
 
-  <FeedResults feed={data.feed} category={data.category} locale={data.locale} />
+  <FeedResults feed={data.feed} category={data.category} locale={data.locale} signedIn={data.signedIn}
+    banned={data.banned} siteOrigin={data.siteOrigin} feedQuery={data.feedQuery} likeError={data.likeError} />
   <p data-feed-error role="alert" class="form-error" hidden>{t('feedLoadFailed', data.locale)}</p>
 </div>
 

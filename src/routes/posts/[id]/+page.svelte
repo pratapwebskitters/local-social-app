@@ -1,11 +1,14 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { asset } from '$app/paths';
+  import ShareButton from '$lib/components/ShareButton.svelte';
   import { page } from '$app/state';
   import { enhance } from '$app/forms';
   import ReportButton from '$lib/components/ReportButton.svelte';
   import PostImages from '$lib/components/PostImages.svelte';
   import { postCategoryLabels } from '$lib/i18n/labels';
   import { t } from '$lib/i18n';
-  import { formatDate, formatNumber } from '$lib/i18n/format';
+  import { formatCompactCount, formatDate, formatNumber } from '$lib/i18n/format';
   import type { PageProps } from './$types';
 
   let locale = $derived(page.data.locale ?? 'en');
@@ -16,11 +19,18 @@
   let commenting = $state(false);
   let voted = $derived(optimistic?.voted ?? data.upvoted);
   let count = $derived(optimistic?.count ?? data.post.upvote_count);
+  onMount(() => {
+    const script = asset('/post-actions.js');
+    void import(/* @vite-ignore */ script).catch(() => {});
+  });
   let heading = $derived(data.post.title || t(postCategoryLabels[data.post.category], locale));
 </script>
 
 <svelte:head>
+  <script type="module" src={asset('/post-actions.js')}></script>
   <title>{heading} · {t('appName', locale)}</title>
+  <link rel="canonical" href={data.shareUrl} />
+  <meta property="og:url" content={data.shareUrl} />
   <meta property="og:title" content={heading} />
   <meta property="og:description" content={data.post.body.slice(0, 160)} />
 </svelte:head>
@@ -53,16 +63,18 @@
         };
       }}>
         <button class="secondary" type="submit" name="vote" value={voted ? 'no' : 'yes'}
-          disabled={!!optimistic} aria-pressed={voted}>{t(voted ? 'removeUpvote' : 'addUpvote', locale)}</button>
+          disabled={!!optimistic} aria-label={t('like', locale)} aria-pressed={voted}>{t('like', locale)}</button>
       </form>
     {/if}
-    <span class="post-meta" aria-live="polite">{t('upvotes', locale)} {formatNumber(count, locale)}</span>
+    <span class="post-meta" aria-live="polite">{t('like', locale)} {formatNumber(count, locale)}</span>
+    <ShareButton url={data.shareUrl} {locale} />
+    <span class="post-meta">{t('views', locale)} {formatCompactCount(data.post.view_count, locale)}</span>
   </div>
   {#if data.signedIn && !data.banned}<div><ReportButton {locale} /></div>{/if}
   {#if voteFailed}<p role="alert" class="form-error">{t('voteSaveFailed', locale)}</p>{/if}
 </article>
 
-<section class="comments">
+<section class="comments" id="comments">
   <h2>{t('comments', locale)}</h2>
   {#if data.signedIn && !data.banned}
     <form class="form-card" method="POST" action="?/comment" novalidate use:enhance={({ cancel }) => {
@@ -107,7 +119,7 @@
 </section>
 
 <style>
-  .vote-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+  .vote-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
   .comments { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
   .comments h2 { margin: 0; }
   .comments > a { justify-self: start; }

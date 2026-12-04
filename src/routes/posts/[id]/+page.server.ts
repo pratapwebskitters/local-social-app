@@ -1,3 +1,5 @@
+import { signInDestination } from '$lib/data/auth.server';
+import { schedulePostView, siteOrigin } from '$lib/data/post-engagement.server';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { addComment, isUuid, loadPostDetail, setUpvote, submitReport } from '$lib/data/posts';
 import { isReportReason } from '$lib/data/reports';
@@ -11,7 +13,10 @@ export const load: PageServerLoad = async (event) => {
   if (!isUuid(id)) error(404);
   const detail = await loadPostDetail(postRequest(event), id, session?.id);
   if (!detail) error(404);
-  return { ...detail, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
+  const { authorId, ...publicDetail } = detail;
+  if (session && signInDestination(event) === event.url.pathname) signInDestination(event, true);
+  schedulePostView(event, id, authorId);
+  return { ...publicDetail, shareUrl: siteOrigin(event.url) + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
 };
 
 export const actions: Actions = {
@@ -45,7 +50,7 @@ export const actions: Actions = {
   },
   vote: async (event) => {
     const session = event.locals.session;
-    if (!session) redirect(303, '/sign-in');
+    if (!session) redirect(303, `/sign-in?post=${event.params.id}`);
     if (event.locals.profile?.is_banned) return fail(403, { issue: 'accountBanned' as const });
     if (!isUuid(event.params.id)) error(404);
     const form = await event.request.formData();

@@ -19,9 +19,16 @@ export type Post = {
   images: string[];
 };
 
+export type FeedPost = Post & {
+  like_count: number;
+  comment_count: number;
+  liked_by_me: boolean;
+  view_count: number;
+};
+
 export type Comment = { id: string; body: string; created_at: string; author_name: string };
 export type Cursor = { rank: number; at: string; id: string };
-export type FeedPage = { posts: Post[]; next: Cursor | null };
+export type FeedPage = { posts: FeedPost[]; next: Cursor | null };
 type PostRequest = (
   path: string,
   options?: { method?: string; body?: object; binary?: ArrayBuffer; headers?: HeadersInit }
@@ -61,7 +68,7 @@ async function rows<T>(response: Response): Promise<T> {
 }
 
 export async function listFeed(request: PostRequest, category: PostCategory | null, cursor: Cursor | null): Promise<FeedPage> {
-  const result = await rows<{ scope_rank: number; item: Post }[]>(await request('/rest/v1/rpc/list_feed', {
+  const result = await rows<{ scope_rank: number; item: FeedPost }[]>(await request('/rest/v1/rpc/list_feed', {
     method: 'POST',
     body: {
       feed_category: category,
@@ -152,6 +159,7 @@ export async function storePostImage(request: PostRequest, path: string, bytes: 
 
 type PostRow = Omit<Post, 'author_name' | 'scope_name' | 'scope_name_en' | 'images'> & {
   author_id: string;
+  view_count: number;
   scope_location_id: string;
   post_media: { image_slot: number; object_path: string | null }[];
 };
@@ -176,7 +184,7 @@ async function getAuthors(request: PostRequest, ids: string[]) {
 
 export async function loadPostDetail(request: PostRequest, id: string, viewerId?: string) {
   const posts = await rows<PostRow[]>(await request(rest('posts', {
-    select: 'id,title,body,category,created_at,upvote_count,author_id,scope_location_id,post_media(image_slot,object_path)',
+    select: 'id,title,body,category,created_at,upvote_count,view_count,author_id,scope_location_id,post_media(image_slot,object_path)',
     id: `eq.${id}`,
     is_hidden: 'eq.false',
     limit: '1'
@@ -197,9 +205,10 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
   ]);
   const authors = await getAuthors(request, [post.author_id, ...commentRows.map(({ author_id }) => author_id)]);
   return {
+    authorId: post.author_id,
     post: {
       id: post.id, title: post.title, body: post.body, category: post.category,
-      created_at: post.created_at, upvote_count: post.upvote_count,
+      created_at: post.created_at, upvote_count: post.upvote_count, view_count: post.view_count,
       scope_name: location[0]?.display_bn ?? '',
       scope_name_en: location[0]?.display_en,
       author_name: authors.get(post.author_id) ?? '',

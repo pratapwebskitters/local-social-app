@@ -13,17 +13,17 @@ build for machine-readable output.
 
 | Route | Gzipped bytes | Budget bytes | Initial entries | Result |
 | --- | ---: | ---: | ---: | --- |
-| Feed (`/`) | 1,084 | 15,000 | 1 | Pass |
+| Feed (`/`) | 2,119 | 15,000 | 2 | Pass |
 | Offline (`/offline`) | 0 | 15,000 | 0 | Pass |
 | Privacy (`/privacy`) | 0 | 15,000 | 0 | Pass |
 | Terms (`/terms`) | 0 | 15,000 | 0 | Pass |
 | Sign in (`/sign-in`) | 0 | 15,000 | 0 | Pass |
 | Profile (`/profile`) | 0 | 15,000 | 0 | Pass |
-| Post detail (`/posts/[id]`) | 52,724 | 70,000 | 23 | Pass |
-| Create post (`/posts/new`) | 53,069 | 70,000 | 22 | Pass |
-| Onboarding (`/onboarding`) | 52,699 | 70,000 | 19 | Pass |
-| Directory (`/directory`) | 48,799 | 70,000 | 18 | Pass |
-| Admin (`/admin`) | 49,889 | 70,000 | 20 | Pass |
+| Post detail (`/posts/[id]`) | 54,592 | 70,000 | 24 | Pass |
+| Create post (`/posts/new`) | 53,331 | 70,000 | 22 | Pass |
+| Onboarding (`/onboarding`) | 52,899 | 70,000 | 19 | Pass |
+| Directory (`/directory`) | 48,979 | 70,000 | 18 | Pass |
+| Admin (`/admin`) | 50,141 | 70,000 | 20 | Pass |
 
 ## Shared chunks
 
@@ -31,29 +31,30 @@ The five hydrated routes each load these chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| index-client | `_app/immutable/chunks/C-manCEI.js` | 15,103 |
-| entry | `_app/immutable/chunks/BCtvamAR.js` | 10,760 |
-| index | `_app/immutable/chunks/2bBxzIOq.js` | 6,380 |
-| entry/app | `_app/immutable/entry/app.BdpywhhU.js` | 3,585 |
-| attributes | `_app/immutable/chunks/DcetR92a.js` | 2,888 |
-| state.svelte | `_app/immutable/chunks/5_gpKRqT.js` | 2,834 |
-| nodes/0 | `_app/immutable/nodes/0.B_EOOdNF.js` | 1,172 |
-| routing | `_app/immutable/chunks/Dkk-v1pc.js` | 1,097 |
-| if | `_app/immutable/chunks/SVvtvSsd.js` | 888 |
-| props | `_app/immutable/chunks/CY1hEAyR.js` | 592 |
-| svelte-head | `_app/immutable/chunks/axhKxEE1.js` | 314 |
-| client | `_app/immutable/chunks/Cc-Y8ieP.js` | 301 |
-| index | `_app/immutable/chunks/BGTwSXCO.js` | 143 |
-| disclose-version | `_app/immutable/chunks/lD6LyCzH.js` | 135 |
-| entry/start | `_app/immutable/entry/start.C8S7lQAb.js` | 108 |
+| index-client | `_app/immutable/chunks/DygnG7z-.js` | 15,118 |
+| entry | `_app/immutable/chunks/qsR4D_VF.js` | 10,762 |
+| index | `_app/immutable/chunks/DbwLkvir.js` | 6,549 |
+| entry/app | `_app/immutable/entry/app.DrqRG7XC.js` | 3,583 |
+| attributes | `_app/immutable/chunks/BzkY9gKj.js` | 2,888 |
+| state.svelte | `_app/immutable/chunks/B7bSkceP.js` | 2,833 |
+| nodes/0 | `_app/immutable/nodes/0.bGmSN1XN.js` | 1,172 |
+| routing | `_app/immutable/chunks/CGC02NkB.js` | 1,095 |
+| if | `_app/immutable/chunks/fPZBlJKo.js` | 889 |
+| props | `_app/immutable/chunks/CDi3J9OC.js` | 593 |
+| svelte-head | `_app/immutable/chunks/D-mhRTMB.js` | 315 |
+| client | `_app/immutable/chunks/BJOgFtwJ.js` | 303 |
+| index | `_app/immutable/chunks/kQaNv6Xi.js` | 144 |
+| disclose-version | `_app/immutable/chunks/0qRPc1np.js` | 136 |
+| entry/start | `_app/immutable/entry/start.DN5Crf5E.js` | 108 |
 
 ### Feed
 
-The feed uses only this script. Offline, privacy, terms, sign-in, and profile deliver no initial JavaScript.
+The feed loads two small scripts without Svelte hydration. Offline, privacy, terms, sign-in, and profile deliver no initial JavaScript.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
 | Feed interactions | `feed.js` | 1,084 |
+| Post actions | `post-actions.js` | 1,035 |
 
 ### Post detail
 
@@ -61,13 +62,14 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/9 | `_app/immutable/nodes/9.B6Kl8_Qc.js` | 2,804 |
-| forms | `_app/immutable/chunks/BwXW0eQA.js` | 1,015 |
-| PostImages | `_app/immutable/chunks/BDUPIFSY.js` | 834 |
-| Inline scripts | `—` | 824 |
-| labels | `_app/immutable/chunks/CjovysXU.js` | 285 |
-| posts | `_app/immutable/chunks/Bq61-nsp.js` | 281 |
-| format | `_app/immutable/chunks/C8qu5ykH.js` | 267 |
+| nodes/9 | `_app/immutable/nodes/9.CvDI9Tko.js` | 3,022 |
+| PostImages | `_app/immutable/chunks/GHgBS3GH.js` | 1,149 |
+| Post actions | `post-actions.js` | 1,035 |
+| forms | `_app/immutable/chunks/Bntd-60C.js` | 1,019 |
+| Inline scripts | `—` | 867 |
+| format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
+| posts | `_app/immutable/chunks/Dl9qlytx.js` | 295 |
+| labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 | reports | `_app/immutable/chunks/B4f30OlR.js` | 114 |
 
 ### Create post
@@ -76,13 +78,13 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/10 | `_app/immutable/nodes/10.DDIZBfTc.js` | 3,219 |
-| forms | `_app/immutable/chunks/BwXW0eQA.js` | 1,015 |
-| Inline scripts | `—` | 930 |
-| locations | `_app/immutable/chunks/CGzB9fWT.js` | 772 |
-| labels | `_app/immutable/chunks/CjovysXU.js` | 285 |
-| posts | `_app/immutable/chunks/Bq61-nsp.js` | 281 |
-| format | `_app/immutable/chunks/C8qu5ykH.js` | 267 |
+| nodes/10 | `_app/immutable/nodes/10.Ct2Bq6B0.js` | 3,218 |
+| forms | `_app/immutable/chunks/Bntd-60C.js` | 1,019 |
+| Inline scripts | `—` | 933 |
+| locations | `_app/immutable/chunks/r0tnqAYl.js` | 775 |
+| format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
+| posts | `_app/immutable/chunks/Dl9qlytx.js` | 295 |
+| labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 
 ### Onboarding
 
@@ -90,10 +92,10 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/8 | `_app/immutable/nodes/8.DWw9pZHj.js` | 4,038 |
-| forms | `_app/immutable/chunks/BwXW0eQA.js` | 1,015 |
-| locations | `_app/immutable/chunks/CGzB9fWT.js` | 772 |
-| Inline scripts | `—` | 574 |
+| nodes/8 | `_app/immutable/nodes/8.Ty09HfoJ.js` | 4,040 |
+| forms | `_app/immutable/chunks/Bntd-60C.js` | 1,019 |
+| locations | `_app/immutable/chunks/r0tnqAYl.js` | 775 |
+| Inline scripts | `—` | 577 |
 
 ### Directory
 
@@ -101,9 +103,9 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/4 | `_app/immutable/nodes/4.D1P1S9-N.js` | 1,451 |
+| nodes/4 | `_app/immutable/nodes/4.DwC0G8Cz.js` | 1,449 |
 | Inline scripts | `—` | 763 |
-| labels | `_app/immutable/chunks/CjovysXU.js` | 285 |
+| labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 
 ### Admin
 
@@ -111,19 +113,21 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/3 | `_app/immutable/nodes/3.NO9SkQik.js` | 1,476 |
-| forms | `_app/immutable/chunks/BwXW0eQA.js` | 1,015 |
-| Inline scripts | `—` | 717 |
-| format | `_app/immutable/chunks/C8qu5ykH.js` | 267 |
+| nodes/3 | `_app/immutable/nodes/3.Di2rZJWd.js` | 1,476 |
+| forms | `_app/immutable/chunks/Bntd-60C.js` | 1,019 |
+| Inline scripts | `—` | 720 |
+| format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
 | reports | `_app/immutable/chunks/B4f30OlR.js` | 114 |
 
 ## Feed with and without JavaScript
 
-- **Without JavaScript:** Read the first page and follow category, language,
-  post, and navigation links. Refresh and Load more work as full-page links.
-- **With JavaScript:** Pull-to-refresh and in-place refresh replace the list,
-  Load more appends results, and request progress and failure messages
-  appear in place. The feed script also registers the offline service worker.
+- Without JavaScript, the feed renders the cards and counts, category filters,
+  pagination, Like form submissions, comment links, and a selectable
+  canonical link in the Share disclosure.
+- JavaScript adds pull-to-refresh, inline pagination, optimistic Like updates
+  with rollback, and the system share sheet or clipboard copy.
+- View recording runs asynchronously on the server for eligible post detail
+  loads. Feed impressions do not trigger the view RPC.
 
 ## Session cookies and CSRF
 
@@ -137,7 +141,7 @@ These entries load alongside the shared chunks.
 - SvelteKit's production Origin check rejects cross-origin and missing-Origin
   form writes. Sign-in, onboarding, post creation, comments, votes, reports,
   and admin actions use those form protections. The upload and sign-out
-  endpoints and the language switch also require an exact same-origin `Origin` header. Session
+  endpoints, the feed Like form, and the language switch also require an exact same-origin `Origin` header. Session
   verification and Supabase RLS enforce authorization separately.
 
 ## Cache headers
@@ -145,7 +149,7 @@ These entries load alongside the shared chunks.
 | Routes or assets | Cache-Control |
 | --- | --- |
 | Feed, `/directory`, `/profile`, `/onboarding`, `/sign-in`, `/posts/new`, `/posts/[id]`, `/admin` | `private, no-store` on normal handler responses |
-| `/api/feed`, `/api/post-images/[file]` | `private, no-store` on normal handler responses |
+| `/api/feed`, `/feed/like`, `/api/post-images/[file]` | `private, no-store` on normal handler responses |
 | `/media/[owner]/[file]` for a visible post by an active author | `public, max-age=3600` with a strong ETag on 200 and 304 |
 | `/media/[owner]/[file]` for missing, unattached, hidden, or banned-author images | 404 with `private, no-store`, without an ETag |
 | `/auth/callback`, `/auth/sign-out`, `/language` | `private, no-store`, including the handler redirects |

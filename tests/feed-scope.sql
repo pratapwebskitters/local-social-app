@@ -80,4 +80,82 @@ select pg_temp.assert(
    from public.list_feed('events')),
   'Another GP sees the shared subdivision post and no posts scoped to the first GP');
 
+reset role;
+insert into public.comments(id, post_id, author_id, body) values
+  ('64000000-0000-0000-0000-000000000001', '63000000-0000-0000-0000-000000000001',
+   '62000000-0000-0000-0000-000000000003', 'A visible comment'),
+  ('64000000-0000-0000-0000-000000000002', '63000000-0000-0000-0000-000000000001',
+   '62000000-0000-0000-0000-000000000003', 'Another visible comment');
+
+set local role authenticated;
+insert into public.upvotes (post_id) values ('63000000-0000-0000-0000-000000000001');
+insert into public.upvotes (post_id) values ('63000000-0000-0000-0000-000000000001')
+on conflict (post_id, user_id) do nothing;
+
+select pg_temp.assert(
+  (select (item->>'like_count')::int = 1 and (item->>'comment_count')::int = 2
+    and (item->>'liked_by_me')::boolean and (item->>'view_count')::int = 0
+   from public.list_feed('events') where item->>'body' = 'Subdivision event'),
+  'Feed RPC includes one like, both comments, the viewer state, and views');
+
+select pg_temp.assert(public.record_post_view('63000000-0000-0000-0000-000000000001'),
+  'A signed-in reader can record the first view');
+select pg_temp.assert(not public.record_post_view('63000000-0000-0000-0000-000000000001'),
+  'A signed-in reader is deduplicated');
+
+delete from public.upvotes where post_id = '63000000-0000-0000-0000-000000000001';
+select pg_temp.assert(
+  (select (item->>'like_count')::int = 0 and not (item->>'liked_by_me')::boolean
+   from public.list_feed('events') where item->>'body' = 'Subdivision event'),
+  'Removing a like updates the count and viewer state');
+
+reset role;
+update public.comments set is_hidden = true where id = '64000000-0000-0000-0000-000000000002';
+set local role authenticated;
+select pg_temp.assert(
+  (select (item->>'comment_count')::int = 1
+   from public.list_feed('events') where item->>'body' = 'Subdivision event'),
+  'Feed excludes a hidden comment even for the signed-in author of that comment');
+
+select set_config('request.jwt.claim.sub', '62000000-0000-0000-0000-000000000002', true);
+select pg_temp.assert(not public.record_post_view('63000000-0000-0000-0000-000000000001'),
+  'The post author cannot record a view');
+
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+select pg_temp.assert(public.record_post_view(
+  '63000000-0000-0000-0000-000000000001', '65000000-0000-0000-0000-000000000001'),
+  'The guest browser records its first view today');
+select pg_temp.assert(not public.record_post_view(
+  '63000000-0000-0000-0000-000000000001', '65000000-0000-0000-0000-000000000001'),
+  'The guest browser cannot record a second view today');
+
+reset role;
+update egra_private.guest_post_views set view_day = view_day - 1
+where browser_id = '65000000-0000-0000-0000-000000000001';
+set local role anon;
+select pg_temp.assert(public.record_post_view(
+  '63000000-0000-0000-0000-000000000001', '65000000-0000-0000-0000-000000000001'),
+  'A past-day guest view does not block today');
+select pg_temp.assert(
+  (select (item->>'view_count')::int = 3 and not (item->>'liked_by_me')::boolean
+   from public.list_feed('events') where item->>'body' = 'Subdivision event'),
+  'Guest feed returns the accumulated view count and a false liked state');
+
+reset role;
+update public.feature_flags set enabled = false where key = 'view_counts';
+set local role anon;
+select pg_temp.assert(not public.record_post_view(
+  '63000000-0000-0000-0000-000000000001', '65000000-0000-0000-0000-000000000002'),
+  'Disabling the flag prevents new views');
+
+reset role;
+update public.profiles set is_banned = true where id = '62000000-0000-0000-0000-000000000002';
+update public.posts set is_hidden = true where id = '63000000-0000-0000-0000-000000000006';
+set local role anon;
+select pg_temp.assert(
+  not exists (select 1 from public.list_feed(null)
+    where item->>'body' in ('Subdivision event', 'Subdivision news')),
+  'Hidden posts and banned-author posts stay off the feed');
+
 rollback;
