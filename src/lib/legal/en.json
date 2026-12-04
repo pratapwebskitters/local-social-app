@@ -2,7 +2,7 @@
   "privacy": {
     "operator": [
       "Who runs Egra Community",
-      "Egra Community is operated by [FILL IN]. This policy explains what we collect, why we use it, and how to make a request."
+      "Egra Community is operated by Pratap Maity. This policy explains what we collect, why we use it, and how to make a request."
     ],
     "collection": [
       "What we collect",
@@ -18,7 +18,7 @@
     ],
     "retention": [
       "How long we keep information",
-      "We keep sign-in email and account activity while needed for safety, service operation, and legal requests. Edits to posts are logged for authorized moderators and admins. Deleted posts and comments disappear from public view immediately and are eligible for permanent removal after 30 days. [FILL IN] Confirm the purge schedule and any retention exceptions. Reports and moderation records are kept as needed for safety and legal requests. A deleted comment can leave a marker while its replies remain."
+      "We keep sign-in email and account activity while needed for safety, service operation, and legal requests. Edits to posts are logged for authorized moderators and admins. Deleted posts and comments disappear from public view immediately. We may keep deleted content for up to 30 days, or longer where needed for safety or legal reasons. Reports and moderation records are kept as needed for safety and legal requests. A deleted comment can leave a marker while its replies remain."
     ],
     "cookies": [
       "Cookies and offline storage",
@@ -30,11 +30,11 @@
     ],
     "rights": [
       "Your choices and account deletion",
-      "You can request access, correction, or deletion, or withdraw consent by contacting [FILL IN]. Account deletion is handled manually. Ask us to delete your account, say how we can reach you, and expect us to verify that you control it. We will explain what can be removed and what may need to be kept for safety or legal reasons. A separate grievance page explains how to raise a concern."
+      "You can request access, correction, or deletion, or withdraw consent by contacting pratap.maity@webskitters.com. Account deletion is handled manually. Ask us to delete your account, say how we can reach you, and expect us to verify that you control it. We will explain what can be removed and what may need to be kept for safety or legal reasons. A separate grievance page explains how to raise a concern."
     ],
     "children": [
       "Age rule",
-      "[FILL IN] Confirm whether the service is intended only for people aged 18 or over, and describe what happens if a younger person signs up."
+      "The service is for people aged 18 or older. We remove accounts found to belong to people under 18."
     ],
     "changes": [
       "Changes to this policy",
@@ -44,7 +44,7 @@
   "terms": {
     "operator": [
       "About Egra Community",
-      "Egra Community is a community-run service operated by [FILL IN]. Posts, comments, directory information, and alerts come from users or other contributors."
+      "Egra Community is a community-run service operated by Pratap Maity. Posts, comments, directory information, and alerts come from users or other contributors."
     ],
     "use": [
       "Use the service responsibly",
@@ -56,7 +56,7 @@
     ],
     "moderation": [
       "Moderation and deletion",
-      "We can hide or remove content and restrict or ban accounts to enforce these rules. You can delete your own posts and comments. Deletion removes them from public view and cannot be undone. We keep previous post versions for moderation. Deleted content is eligible for permanent removal after 30 days. See the privacy policy for retention details."
+      "We can hide or remove content and restrict or ban accounts to enforce these rules. You can delete your own posts and comments. Deletion removes them from public view and cannot be undone. We keep previous post versions for moderation. We may keep deleted content for up to 30 days, or longer where needed for safety or legal reasons. See the privacy policy for retention details."
     ],
     "alerts": [
       "Alerts and emergencies",
@@ -68,13 +68,13 @@
     ],
     "jurisdiction": [
       "Disputes",
-      "[FILL IN] Confirm which jurisdiction and dispute process apply."
+      "Disputes may be brought before a court with jurisdiction in West Bengal, India, subject to applicable law."
     ]
   },
   "grievance": {
     "officer": [
       "Grievance officer",
-      "Name: [FILL IN]\nEmail: [FILL IN]\nPostal address: [FILL IN]"
+      "Name: Pratap Maity\nEmail: pratap.maity@webskitters.com\nPostal address: Amarshi, Patashpur, Purba Medinipur, West Bengal, 721454"
     ],
     "response": [
       "What happens next",

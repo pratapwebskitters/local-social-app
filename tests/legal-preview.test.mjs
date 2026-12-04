@@ -32,7 +32,8 @@ test('legal sections match and placeholders block release even with a preview fl
     assert.deepEqual(Object.keys(legal.en[page]), Object.keys(legal.bn[page]));
   }
   const draft = { en: { privacy: ['Text', 'Contact [FILL IN]'] } };
-  assert.ok(legalIssues(legal).length > 0);
+  assert.deepEqual(legalIssues(legal), []);
+  assert.doesNotThrow(() => enforceLegalBuild(legal, { WORKERS_CI_BRANCH: 'main' }));
   assert.deepEqual(legalIssues(draft), ['en.privacy.1']);
   assert.throws(() => enforceLegalBuild(draft, {}), /Production legal text/);
   assert.throws(() => enforceLegalBuild(draft, { LEGAL_BUILD_MODE: 'preview', WORKERS_CI_BRANCH: 'main' }), /Production legal text/);
