@@ -1,9 +1,9 @@
-import type { FeedCategory } from '$lib/data/posts';
+import type { PostCategory } from '$lib/data/posts';
 import type { TranslationKey } from './index';
 
 export const postCategoryLabels = {
-  all: 'all', news: 'news', ask: 'ask', events: 'events', alerts: 'alerts'
-} as const satisfies Record<FeedCategory, TranslationKey>;
+  news: 'news', ask: 'ask', events: 'events', alerts: 'alerts'
+} as const satisfies Record<PostCategory, TranslationKey>;
 
 const businessCategories = new Map<string, TranslationKey>([
   ['food', 'directoryFood'], ['grocery', 'directoryGrocery'], ['services', 'directoryServices'],

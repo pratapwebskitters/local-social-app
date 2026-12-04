@@ -53,7 +53,7 @@ select pg_temp.assert(
 select pg_temp.assert(
   (select array_agg(item->>'body' order by scope_rank, item->>'id' desc) =
     array['Subdivision news', 'Subdivision event', 'District event'] from public.list_feed(null)),
-  'All includes multiple categories without including narrower guest scopes');
+  'The unfiltered feed includes multiple categories without including narrower guest scopes');
 select pg_temp.assert(
   (select array_agg(next.item->>'body' order by next.scope_rank, next.item->>'id' desc) =
     array['Subdivision event', 'District event']
@@ -61,7 +61,7 @@ select pg_temp.assert(
     cross join lateral public.list_feed(null, first.scope_rank, (first.item->>'created_at')::timestamptz,
       (first.item->>'id')::uuid) next
     where first.item->>'body' = 'Subdivision news'),
-  'All pagination crosses categories and scope ranks without duplicating the cursor');
+  'Unfiltered pagination crosses categories and scope ranks without duplicating the cursor');
 
 
 set local role authenticated;
@@ -70,6 +70,9 @@ select pg_temp.assert(
   (select array_agg(item->>'body' order by scope_rank) =
     array['Ward event', 'Municipality event', 'Subdivision event', 'District event'] from public.list_feed('events')),
   'Ward users see their ward, then municipality, subdivision and district');
+select pg_temp.assert(
+  (select count(*) = 1 from public.list_feed(null) where item->>'body' = 'Subdivision event'),
+  'The signed-in default feed includes the subdivision Events post');
 
 select set_config('request.jwt.claim.sub', '62000000-0000-0000-0000-000000000003', true);
 select pg_temp.assert(

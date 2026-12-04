@@ -108,9 +108,9 @@ Run `npm run check:size` for the sorted initial module sizes.
 Apply the numbered migrations through `0013_localized_feed_and_directory.sql` before deploying the localized feed and directory.
 The signed-in feed moves from the viewer's deepest location through its
 ancestors. Each area is newest first. Visitors without a location see posts
-scoped to launch subdivisions and their ancestors. The default All tab shows every category in those scopes. Individual tabs
+scoped to launch subdivisions and their ancestors. The unfiltered feed at `/` shows every category in those scopes. The four category links
 filter by category. Apply migrations `0011_guest_feed_scope.sql` and
-`0012_all_feed_categories.sql` before deploying the default All tab. Pull down at the top of the feed or use its refresh button
+`0012_all_feed_categories.sql` before deploying the unfiltered feed. Pull down at the top of the feed or use its refresh button
 to fetch the latest posts.
 
 The composer compresses up to two photos in the browser to 80 KiB each.

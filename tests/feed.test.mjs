@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defaultPostScope } from '../src/lib/data/locations.ts';
-import { feedHref, imageFormat, listFeed, readFeedCursor } from '../src/lib/data/posts.ts';
+import { feedFilterHref, feedHref, imageFormat, listFeed, readFeedCursor } from '../src/lib/data/posts.ts';
 import { compressImage } from '../static/compress-image.js';
 
 test('uses category defaults on the viewer location path', () => {
@@ -32,22 +32,31 @@ test('the feed cursor continues from the last displayed row', async () => {
   assert.deepEqual(readFeedCursor(new URLSearchParams({ rank: '1', at, id: ids[11] })), page.next);
   assert.throws(() => readFeedCursor(new URLSearchParams({ id: ids[0] })));
   const pageUrl = new URL(feedHref('news', page.next), 'https://egra.invalid');
+  assert.equal(pageUrl.searchParams.get('category'), 'news');
   assert.equal(pageUrl.searchParams.get('lang'), null);
   assert.deepEqual(readFeedCursor(pageUrl.searchParams), page.next);
 });
 
-test('All requests an unfiltered category and keeps it in pagination URLs', async () => {
+test('the default feed requests all categories and its pagination omits the filter', async () => {
   const cursor = { rank: 0, at: '2026-12-03T10:00:00+00:00', id: '00000000-0000-0000-0000-000000000001' };
+  const categories = ['news', 'ask', 'events', 'alerts'];
   const page = await listFeed(async (path, { body }) => {
     assert.equal(path, '/rest/v1/rpc/list_feed');
     assert.equal(body.feed_category, null);
     assert.equal(body.cursor_id, cursor.id);
-    return Response.json([]);
-  }, 'all', cursor);
-  assert.deepEqual(page, { posts: [], next: null });
-  const next = new URL(feedHref('all', cursor), 'https://egra.invalid');
-  assert.equal(next.searchParams.get('category'), 'all');
+    return Response.json(categories.map(category => ({ item: { category } })));
+  }, null, cursor);
+  assert.deepEqual(page.posts.map(post => post.category), categories);
+  assert.equal(feedHref(null), '/');
+  const next = new URL(feedHref(null, cursor), 'https://egra.invalid');
+  assert.equal(next.searchParams.get('category'), null);
   assert.deepEqual(readFeedCursor(next.searchParams), cursor);
+});
+
+test('the active filter links to the full feed and any other filter selects its category', () => {
+  assert.equal(feedFilterHref('news', null), '/?category=news');
+  assert.equal(feedFilterHref('news', 'news'), '/');
+  assert.equal(feedFilterHref('events', 'news'), '/?category=events');
 });
 
 test('compression falls back to JPEG when WebP encoding is unavailable', async (t) => {
