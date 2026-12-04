@@ -108,8 +108,10 @@ Run `npm run check:size` for the sorted initial module sizes.
 
 Apply migration `0005_feed_and_publish.sql` before using the feed and composer.
 The signed-in feed moves from the viewer's deepest location through its
-ancestors. Each area is newest first. Visitors without a location see a public
-category overview. Pull down at the top of the feed or use its refresh button
+ancestors. Each area is newest first. Visitors without a location see posts
+scoped to launch subdivisions and their ancestors. Each tab filters by
+category, with News selected by default. Apply migration
+`0011_guest_feed_scope.sql` for the guest scope rules. Pull down at the top of the feed or use its refresh button
 to fetch the latest posts.
 
 The composer compresses up to two photos in the browser to 80 KiB each.
@@ -162,3 +164,6 @@ libpq settings pointing to a disposable migrated database.
 Apply migration `0010_public_post_image_visibility.sql` before deploying the
 public media cache. Visible post images cache for one hour. Hidden and
 banned-author images return an uncached 404 on a fresh origin request.
+
+For feed scope regression tests, run `EGRA_TEST_FEED_DATABASE=1 npm test`
+against an empty disposable Supabase database with all migrations applied.
