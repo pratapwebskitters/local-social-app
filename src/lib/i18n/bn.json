@@ -1,4 +1,8 @@
 {
+  "installChromeIntro": "অ্যান্ড্রয়েডে ইনস্টল করতে Chrome-এ এই পাতা খুলে এই ধাপগুলি অনুসরণ করুন।",
+  "installChromeMenu": "Chrome-এর তিনটি ডটের মেনুতে ট্যাপ করুন।",
+  "installChromeSelect": "Install and create shortcut, তারপর Install-এ ট্যাপ করুন। কোনও কোনও ভার্সনে Install app বা Add to Home screen দেখাতে পারে।",
+  "installChromeConfirm": "Chrome নিশ্চিত করতে বললে সম্মতি দিন। আগে অ্যাপটি সরিয়ে থাকলে একই ধাপে আবার ইনস্টল করুন।",
   "installApp": "অ্যাপ ইনস্টল করুন",
   "pulseShareUpdate": "এগরার খবর শেয়ার করুন",
   "pulseMark": "এ",

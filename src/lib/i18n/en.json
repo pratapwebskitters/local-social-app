@@ -1,4 +1,8 @@
 {
+  "installChromeIntro": "To install on Android, open this page in Chrome and follow these steps.",
+  "installChromeMenu": "Tap the three-dot menu in Chrome.",
+  "installChromeSelect": "Tap Install and create shortcut, then Install. You may instead see Install app or Add to Home screen.",
+  "installChromeConfirm": "Confirm when Chrome asks. If you removed the app earlier, use these same steps to reinstall it.",
   "installApp": "Install app",
   "pulseShareUpdate": "Share an update with Egra",
   "pulseMark": "E",

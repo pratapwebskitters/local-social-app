@@ -11,6 +11,7 @@ const createdAt = '2026-12-04T06:00:00Z';
 
 export const routes = [
   { budget: 15000, label: 'Feed', path: '/' },
+  { budget: 15000, label: 'Install app', path: '/install', staticHtml: true },
   { budget: 15000, label: 'Offline', path: '/offline', staticHtml: true },
   { budget: 15000, label: 'Not found', path: '/bundle-audit-missing-page', status: 404, staticHtml: true },
   { budget: 15000, label: 'Server error', path: '/directory?category=bundle-audit-error', status: 500, staticHtml: true },

@@ -9,12 +9,19 @@ function visit({ android = true, installed = false } = {}) {
   const window = new EventTarget();
   const mode = Object.assign(new EventTarget(), { matches: installed });
   const button = Object.assign(new EventTarget(), { hidden: true });
+  const link = Object.assign(new EventTarget(), { href: '/install' });
   const feed = { querySelector: (selector) => selector === '[data-install-app]' ? button : null, addEventListener() {} };
   window.matchMedia = () => mode;
   runInNewContext(feedScript, {
-    window, document: { querySelector: () => feed }, navigator: { userAgent: android ? 'Android' : 'Desktop' }
+    window, document: { querySelector: (selector) => ({
+      '[data-feed]': feed, '[data-install-app]': button, '[data-install-link]': link
+    })[selector] ?? null }, navigator: { userAgent: android ? 'Android' : 'Desktop' }
   });
-  return { window, mode, button };
+  return { window, mode, button, link };
+}
+
+function click(options = {}) {
+  return Object.assign(new Event('click', { cancelable: true }), { button: 0, ...options });
 }
 
 function eligible(window) {
@@ -32,8 +39,8 @@ test('Android offers installation only when eligible, including on a later visit
   assert.equal(first.event.defaultPrevented, true);
   assert.equal(button.hidden, false);
   assert.equal(first.prompts(), 0);
-  button.dispatchEvent(new Event('click'));
-  button.dispatchEvent(new Event('click'));
+  button.dispatchEvent(click());
+  button.dispatchEvent(click());
   assert.equal(first.prompts(), 1);
   assert.equal(button.hidden, true);
 
@@ -56,4 +63,16 @@ test('the install offer stays hidden in standalone mode and outside Android', ()
   mode.matches = true;
   mode.dispatchEvent(new Event('change'));
   assert.equal(button.hidden, true);
+});
+
+test('the footer link falls back to its instructions unless a native prompt can be opened', () => {
+  const { window, link } = visit();
+  assert.equal(link.dispatchEvent(click()), true);
+  const offer = eligible(window);
+  assert.equal(link.dispatchEvent(click({ ctrlKey: true })), true);
+  assert.equal(offer.prompts(), 0);
+  assert.equal(link.dispatchEvent(click()), false);
+  assert.equal(offer.prompts(), 1);
+  assert.equal(link.dispatchEvent(click()), true);
+  assert.equal(link.href, '/install');
 });

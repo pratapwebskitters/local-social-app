@@ -149,6 +149,11 @@ try {
   await noPage.locator('.category-tabs a[aria-current]').click();
   assert.equal(new URL(noPage.url()).search, '');
   await assertWidth(noPage, width, 'feed without JavaScript');
+  await noPage.locator('[data-install-link]').click();
+  assert.equal(new URL(noPage.url()).pathname, '/install');
+  assert.equal(await noPage.locator('html').getAttribute('lang'), lang);
+  assert.equal(await noPage.locator('.entry-sheet ol li').count(), 3);
+  await assertWidth(noPage, width, 'install instructions without JavaScript');
   await noPage.goto(origin + '/privacy');
   await noPage.locator('.language-switch').click();
   assert.equal(new URL(noPage.url()).pathname, '/privacy');

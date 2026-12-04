@@ -69,28 +69,39 @@ if (feed) {
   window.addEventListener('touchcancel', () => { swipe = undefined; }, { passive: true });
 }
 
-const installButton = feed?.querySelector('[data-install-app]');
-if (installButton && /Android/i.test(navigator.userAgent)) {
+const installButton = document.querySelector('[data-install-app]');
+const installLink = document.querySelector('[data-install-link]');
+if ((installButton || installLink) && /Android/i.test(navigator.userAgent)) {
   let installPrompt;
   const standalone = window.matchMedia('(display-mode: standalone)');
 
   function clearInstallPrompt() {
     installPrompt = undefined;
-    installButton.hidden = true;
+    if (installButton) installButton.hidden = true;
   }
 
   window.addEventListener('beforeinstallprompt', (event) => {
     if (standalone.matches || typeof event.prompt !== 'function') return;
     event.preventDefault();
     installPrompt = event;
-    installButton.hidden = false;
+    if (installButton) installButton.hidden = false;
   });
 
-  installButton.addEventListener('click', async () => {
+  async function promptInstall(click) {
+    if (!installPrompt || standalone.matches || click.button !== 0 ||
+      click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+    click.preventDefault();
     const event = installPrompt;
     clearInstallPrompt();
-    if (event && !standalone.matches) await event.prompt().catch(() => {});
-  });
+    try {
+      await event.prompt();
+    } catch {
+      if (installLink) window.location.assign(installLink.href);
+    }
+  }
+
+  installButton?.addEventListener('click', promptInstall);
+  installLink?.addEventListener('click', promptInstall);
 
   // Eligibility comes from the browser on every visit, including after an uninstall.
   window.addEventListener('appinstalled', clearInstallPrompt);
@@ -101,6 +112,6 @@ if (installButton && /Android/i.test(navigator.userAgent)) {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js', { type: feed?.dataset.workerType ?? 'classic' }).catch(() => {});
+    navigator.serviceWorker.register('/service-worker.js', { type: feed?.dataset.workerType ?? installButton?.dataset.workerType ?? 'classic' }).catch(() => {});
   }, { once: true });
 }

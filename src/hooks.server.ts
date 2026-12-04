@@ -11,7 +11,7 @@ import { defaultSiteSettings } from '$lib/data/site-settings';
 import { getProfile } from '$lib/data/profiles.server';
 
 const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/posts/[id]/manage/[operation]', '/api/feed', '/feed/like', '/api/post-images/[file]', '/admin']);
-const publicShellRoutes = new Set(['/privacy', '/terms', '/grievance', '/offline', '']);
+const publicShellRoutes = new Set(['/privacy', '/terms', '/grievance', '/offline', '/install', '']);
 const privateRoutes = new Set(['/profile', '/onboarding', '/posts/new', '/api/post-images/[file]']);
 
 export const handle: Handle = async ({ event, resolve }) => {
