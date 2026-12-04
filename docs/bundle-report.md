@@ -20,13 +20,13 @@ build for machine-readable output.
 | Terms (`/terms`) | 0 | 15,000 | 0 | Pass |
 | Sign in (`/sign-in`) | 0 | 15,000 | 0 | Pass |
 | Profile (`/profile`) | 0 | 15,000 | 0 | Pass |
-| Post detail (`/posts/[id]`) | 60,124 | 70,000 | 28 | Pass |
+| Post detail (`/posts/[id]`) | 60,001 | 70,000 | 28 | Pass |
 | Edit post (`/posts/[id]/manage/edit`) | 0 | 70,000 | 0 | Pass |
 | Delete confirmation (`/posts/[id]/manage/delete`) | 0 | 70,000 | 0 | Pass |
-| Create post (`/posts/new`) | 56,336 | 70,000 | 27 | Pass |
-| Onboarding (`/onboarding`) | 55,377 | 70,000 | 23 | Pass |
-| Directory (`/directory`) | 51,300 | 70,000 | 21 | Pass |
-| Admin (`/admin`) | 52,454 | 70,000 | 23 | Pass |
+| Create post (`/posts/new`) | 56,481 | 70,000 | 27 | Pass |
+| Onboarding (`/onboarding`) | 55,382 | 70,000 | 23 | Pass |
+| Directory (`/directory`) | 51,305 | 70,000 | 21 | Pass |
+| Admin (`/admin`) | 52,457 | 70,000 | 23 | Pass |
 
 ## Shared chunks
 
@@ -35,23 +35,23 @@ The five hydrated routes each load these chunks.
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
 | index-client | `_app/immutable/chunks/DWEibFYH.js` | 15,211 |
-| entry | `_app/immutable/chunks/DPcd4d4o.js` | 10,801 |
+| entry | `_app/immutable/chunks/I9sF1oqH.js` | 10,803 |
 | index | `_app/immutable/chunks/C0MCCXOZ.js` | 7,822 |
-| entry/app | `_app/immutable/entry/app.BRE_Q8aC.js` | 3,593 |
+| entry/app | `_app/immutable/entry/app.BbA7jCup.js` | 3,588 |
 | attributes | `_app/immutable/chunks/c4TA4vRp.js` | 2,889 |
-| state.svelte | `_app/immutable/chunks/Cfb4bysn.js` | 2,835 |
-| nodes/0 | `_app/immutable/nodes/0.Dfy6EuhD.js` | 1,231 |
-| routing | `_app/immutable/chunks/C7pn5C3_.js` | 1,094 |
+| state.svelte | `_app/immutable/chunks/CFY1pyHq.js` | 2,836 |
+| nodes/0 | `_app/immutable/nodes/0.BFfHyA1z.js` | 1,229 |
+| routing | `_app/immutable/chunks/DhUA9Vhk.js` | 1,096 |
 | if | `_app/immutable/chunks/D_QvMHsA.js` | 892 |
 | props | `_app/immutable/chunks/DqPSrKC1.js` | 599 |
 | LegalLinks | `_app/immutable/chunks/dvi61IMG.js` | 373 |
 | svelte-head | `_app/immutable/chunks/KkmbDMux.js` | 323 |
-| client | `_app/immutable/chunks/6cXvOnPV.js` | 299 |
+| client | `_app/immutable/chunks/FFIlhhLp.js` | 301 |
 | this | `_app/immutable/chunks/CWhHxG44.js` | 290 |
 | snippet | `_app/immutable/chunks/Cb1r17oR.js` | 170 |
-| index | `_app/immutable/chunks/BpnmRsIf.js` | 141 |
+| index | `_app/immutable/chunks/CXAvkJnX.js` | 142 |
 | disclose-version | `_app/immutable/chunks/o9mSae_D.js` | 137 |
-| entry/start | `_app/immutable/entry/start.C98IxOCY.js` | 108 |
+| entry/start | `_app/immutable/entry/start.B2GV1pKd.js` | 108 |
 
 ### Feed
 
@@ -68,13 +68,13 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/10 | `_app/immutable/nodes/10.DCCcOjBF.js` | 5,145 |
-| PostImages | `_app/immutable/chunks/BdPpzr22.js` | 1,712 |
+| nodes/10 | `_app/immutable/nodes/10.DGzrBVDw.js` | 5,002 |
+| PostImages | `_app/immutable/chunks/BW-ezIIZ.js` | 1,712 |
 | Post actions | `post-actions.js` | 1,154 |
-| Inline scripts | `—` | 1,110 |
-| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
+| Inline scripts | `—` | 1,086 |
+| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
+| posts | `_app/immutable/chunks/DGFC7Atm.js` | 335 |
 | format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
-| posts | `_app/immutable/chunks/YrRcG8Bm.js` | 294 |
 | labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 | comment-links | `_app/immutable/chunks/CRO3MLMq.js` | 174 |
 | reports | `_app/immutable/chunks/B4f30OlR.js` | 114 |
@@ -85,13 +85,13 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/12 | `_app/immutable/nodes/12.4MZciwrd.js` | 3,081 |
-| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
-| Inline scripts | `—` | 933 |
-| PostTextFields | `_app/immutable/chunks/DTYbjWnx.js` | 760 |
+| nodes/12 | `_app/immutable/nodes/12.Nm1KhWdm.js` | 3,182 |
+| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
+| Inline scripts | `—` | 932 |
+| PostTextFields | `_app/immutable/chunks/GeI7KF1F.js` | 761 |
 | select | `_app/immutable/chunks/DXcq5esb.js` | 585 |
+| posts | `_app/immutable/chunks/DGFC7Atm.js` | 335 |
 | format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
-| posts | `_app/immutable/chunks/YrRcG8Bm.js` | 294 |
 | labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 | locations | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
@@ -101,10 +101,10 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/9 | `_app/immutable/nodes/9.iQolViGY.js` | 4,137 |
-| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
+| nodes/9 | `_app/immutable/nodes/9.BpU1QNev.js` | 4,137 |
+| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
 | select | `_app/immutable/chunks/DXcq5esb.js` | 585 |
-| Inline scripts | `—` | 575 |
+| Inline scripts | `—` | 577 |
 | locations | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
 ### Directory
@@ -113,8 +113,8 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/4 | `_app/immutable/nodes/4.Bp4U6xtE.js` | 1,451 |
-| Inline scripts | `—` | 762 |
+| nodes/4 | `_app/immutable/nodes/4.BxpS_2Af.js` | 1,451 |
+| Inline scripts | `—` | 766 |
 | labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 
 ### Admin
@@ -123,8 +123,8 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/3 | `_app/immutable/nodes/3.DmNmM9LH.js` | 1,479 |
-| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
+| nodes/3 | `_app/immutable/nodes/3.D5cJiQon.js` | 1,479 |
+| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
 | Inline scripts | `—` | 719 |
 | format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
 | reports | `_app/immutable/chunks/B4f30OlR.js` | 114 |

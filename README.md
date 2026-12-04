@@ -257,10 +257,18 @@ parents, abusive text, and writes from banned users.
 
 Set `PUBLIC_SITE_URL` as an HTTPS origin in the Worker runtime. Shared URLs,
 canonical links and preview image URLs use this binding. The Worker fails on
-a missing or invalid binding in production. The share image uses the first
-public attachment with its actual dimensions, or the 1200×630 JPEG app card.
-A WebP preview includes that JPEG as a second Open Graph image for clients
-that prefer JPEG.
+a missing or invalid binding in production. New photo posts use a browser-generated JPEG of the first attachment in
+both Open Graph and Twitter metadata. Its long edge is at most 1200 px and
+the upload cap is 200,000 bytes. Canvas strips EXIF. The preview is stored
+in the private `post-previews` bucket, separately from the body images'
+80 KiB limit. If a preview is unavailable, the 1200×630 app JPEG is used.
+
+Removing an image or deleting the post retires the preview immediately at
+the media proxy and requests deletion of its Storage object. Post purge
+also covers the preview bucket and keeps the database record until both
+buckets are clear. Original post images keep the existing retention
+behavior. Existing posts are eligible for a separate backfill.
+
 
 The production build fails while either language in `src/lib/legal/` contains
 `[FILL IN]`. Complete both languages and review the updated consent version

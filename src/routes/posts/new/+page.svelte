@@ -3,7 +3,7 @@
   import { enhance } from '$app/forms';
   import { onDestroy, untrack } from 'svelte';
   import { defaultPostScope } from '$lib/data/locations';
-  import { imageByteLimit, isPostCategory } from '$lib/data/posts';
+  import { imageByteLimit, previewByteLimit, sharePreviewFilename, isPostCategory } from '$lib/data/posts';
   import PostCategoryField from '$lib/components/PostCategoryField.svelte';
   import PostTextFields from '$lib/components/PostTextFields.svelte';
   import { t } from '$lib/i18n';
@@ -24,6 +24,7 @@
   type QueuedImage = {
     filename: string;
     blob: Blob;
+    source: File;
     preview: string;
     progress: number;
     status: 'ready' | 'uploading' | 'uploaded' | 'failed';
@@ -49,7 +50,7 @@
           const extension = blob.type === 'image/webp' ? 'webp' : 'jpg';
           queue.push({
             filename: `${crypto.randomUUID()}.${extension}`,
-            blob, preview: URL.createObjectURL(blob), progress: 0, status: 'ready'
+            blob, source: image, preview: URL.createObjectURL(blob), progress: 0, status: 'ready'
           });
         } catch {
           issue = 'photoCompressionFailed';
@@ -94,6 +95,20 @@
     return queue.every(({ status }) => status === 'uploaded');
   }
 
+  async function uploadSharePreview(first: QueuedImage): Promise<string | null> {
+    const filename = sharePreviewFilename(first.filename);
+    try {
+      const { compressPreview } = await loadImageModule('compress-image.js');
+      const preview = await compressPreview(first.source, previewByteLimit);
+      const { uploadPostImage } = await loadImageModule('upload-image.js');
+      await uploadPostImage(filename, preview, () => {}, 30_000);
+      return filename;
+    } catch {
+      // The social preview is optional. The original photos can still be published.
+      return null;
+    }
+  }
+
   onDestroy(() => {
     destroyed = true;
     queue.forEach(({ preview }) => URL.revokeObjectURL(preview));
@@ -126,6 +141,8 @@
     return;
   }
   for (const image of queue) formData.append('image', image.filename);
+  const preview = queue[0] ? await uploadSharePreview(queue[0]) : null;
+  if (preview) formData.set('preview_image', preview);
   return async ({ result, update }) => {
     try {
       if (result.type === 'error') issue = 'postSaveFailed';

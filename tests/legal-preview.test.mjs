@@ -8,6 +8,7 @@ import { fixtureFetch, backend, origin } from '../scripts/lib/bundle-fixtures.mj
 const legal = Object.fromEntries(['en', 'bn'].map(locale => [locale,
   JSON.parse(readFileSync(new URL(`../src/lib/legal/${locale}.json`, import.meta.url), 'utf8'))
 ]));
+const jpegPreview = readFileSync(new URL('./fixtures/share-preview.jpg', import.meta.url));
 const image = readFileSync(new URL('../static/share-card.jpg', import.meta.url));
 const webp = new Uint8Array(30);
 for (const [at, tag] of [[0, 'RIFF'], [8, 'WEBP'], [12, 'VP8X']]) webp.set(Buffer.from(tag), at);
@@ -61,10 +62,11 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
   const ids = {
     visible: '20000000-0000-4000-8000-000000000000', imageless: '20000000-0000-4000-8000-000000000001',
     hidden: '20000000-0000-4000-8000-000000000002', banned: '20000000-0000-4000-8000-000000000003',
-    deleted: '20000000-0000-4000-8000-000000000004', missing: '20000000-0000-4000-8000-000000000005'
+    deleted: '20000000-0000-4000-8000-000000000004', missing: '20000000-0000-4000-8000-000000000005',
+    legacy: '20000000-0000-4000-8000-000000000006'
   };
   const imageOwner = '30000000-0000-4000-8000-000000000002';
-  const path = imageOwner + '/preview.webp';
+  const path = imageOwner + '/20000000-0000-4000-8000-000000000000-og.jpg';
   const title = `Angle <x> "quotes" & 'apostrophe'`;
   const description = `Body <b> "text" & 'apostrophe'`;
   const confidential = 'private post fixture (do not show)';
@@ -80,20 +82,23 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
         body: id === ids.banned ? confidential : id === ids.imageless ? 'বাংলা পোস্টের লেখা' : description,
         category: 'events', created_at: '2026-12-04T06:00:00Z', upvote_count: 0, view_count: 0,
         author_id: imageOwner, scope_location_id: '60000000-0000-4000-8000-000000000002',
-        post_media: id === ids.imageless ? [] : [{ image_slot: 1, object_path: path }]
+        post_media: id === ids.imageless ? [] : [
+          { kind: 'image', image_slot: 1, object_path: imageOwner + '/photo.webp' },
+          ...(id === ids.legacy ? [] : [{ kind: 'og', image_slot: null, object_path: path }])
+        ]
       }]);
     }
     if (url.pathname.endsWith('/rpc/list_comment_threads')) {
       const { target_post } = await request.json();
-      return Response.json([ids.visible, ids.imageless].includes(target_post) ? none : null);
+      return Response.json([ids.visible, ids.imageless, ids.legacy].includes(target_post) ? none : null);
     }
     if (url.pathname.endsWith('/rpc/record_post_view')) { views++; return Response.json(true); }
     if (url.pathname.endsWith('/rpc/is_public_post_image')) {
       return Response.json((await request.json()).object_name === path);
     }
-    if (url.pathname.startsWith('/storage/v1/object/authenticated/images/')) {
+    if (url.pathname.startsWith('/storage/v1/object/authenticated/post-previews/')) {
       imageReads++;
-      return new Response(webp);
+      return new Response(jpegPreview);
     }
     return fixtureFetch(request);
   });
@@ -115,9 +120,12 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
     assert.deepEqual(attributes(html, 'og:type'), ['article']);
     assert.deepEqual(attributes(html, 'og:site_name'), ['Egra Community']);
     assert.deepEqual(attributes(html, 'og:url'), [canonical + '/posts/' + ids.visible]);
-    assert.deepEqual(attributes(html, 'og:image'), [canonical + '/media/' + path, canonical + '/share-card.jpg']);
-    assert.deepEqual(attributes(html, 'og:image:width'), ['640', '1200']);
-    assert.deepEqual(attributes(html, 'og:image:height'), ['480', '630']);
+    assert.deepEqual(attributes(html, 'og:image'), [canonical + '/media/' + path]);
+    assert.deepEqual(attributes(html, 'og:image:width'), ['640']);
+    assert.deepEqual(attributes(html, 'og:image:height'), ['336']);
+    assert.deepEqual(attributes(html, 'og:image:type'), ['image/jpeg']);
+    assert.match(html, /photo\.webp/);
+    assert.ok(!html.includes('<img src="' + '/media/' + path));
     assert.deepEqual(attributes(html, 'twitter:card'), ['summary_large_image']);
     assert.deepEqual(attributes(html, 'twitter:title'), [title]);
     assert.deepEqual(attributes(html, 'twitter:description'), [description]);
@@ -135,12 +143,15 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
   assert.equal(views, 1);
 
   const before = imageReads;
+  const legacy = await get('/posts/' + ids.legacy, { 'user-agent': 'WhatsApp/2.26' });
+  assert.equal(legacy.status, 200);
+  assert.deepEqual(attributes(await legacy.text(), 'og:image'), [canonical + '/share-card.jpg']);
   for (const reason of ['hidden', 'banned', 'deleted', 'missing']) {
     const response = await get('/posts/' + ids[reason], { 'user-agent': 'facebookexternalhit/1.1' });
     assert.equal(response.status, 404, reason);
     const body = await response.text();
     assert.ok(!body.includes('og:title') && !body.includes('og:image') && !body.includes(confidential), reason);
-    const media = await get(`/media/${imageOwner}/${reason}.webp`);
+    const media = await get(`/media/${imageOwner}/${ids[reason]}-og.jpg`);
     assert.equal(media.status, 404, reason);
     assert.equal(media.headers.get('cache-control'), 'private, no-store');
     assert.equal(await media.text(), '');
@@ -148,6 +159,8 @@ test('built routes emit safe, canonical previews, crawler exclusions, and both l
   assert.equal(imageReads, before);
   const media = await get('/media/' + path);
   assert.equal(media.status, 200);
+  assert.equal(media.headers.get('content-type'), 'image/jpeg');
+  assert.ok((await media.arrayBuffer()).byteLength < 300_000);
   assert.equal(media.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
   assert.equal((await get('/media/' + path, { 'if-none-match': media.headers.get('etag') })).status, 304);
 

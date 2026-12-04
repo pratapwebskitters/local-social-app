@@ -1,6 +1,3 @@
-const maxEdge = 1280;
-const qualities = [0.82, 0.66, 0.5, 0.36];
-
 /** @param {File} file */
 async function decode(file) {
   if (typeof createImageBitmap === 'function') {
@@ -34,8 +31,11 @@ function encode(canvas, type, quality) {
   });
 }
 
-/** @param {File} file @param {number} byteLimit @returns {Promise<Blob>} */
-export async function compressImage(file, byteLimit) {
+/**
+ * @param {File} file @param {number} byteLimit @param {number} maxEdge
+ * @param {string[]} formats @param {number[]} qualities @returns {Promise<Blob>}
+ */
+async function compress(file, byteLimit, maxEdge, formats, qualities) {
   if (file.type === 'image/svg+xml') throw new Error('Unsupported image format');
   const { image, dispose } = await decode(file);
   const canvas = document.createElement('canvas');
@@ -47,7 +47,7 @@ export async function compressImage(file, byteLimit) {
 
     const initialScale = Math.min(1, maxEdge / Math.max(width, height));
 
-    for (const type of ['image/webp', 'image/jpeg']) {
+    for (const type of formats) {
       for (let scale = initialScale; scale * Math.max(width, height) >= 32 || scale === initialScale; scale *= 0.72) {
         canvas.width = Math.max(1, Math.round(width * scale));
         canvas.height = Math.max(1, Math.round(height * scale));
@@ -73,4 +73,14 @@ export async function compressImage(file, byteLimit) {
     canvas.width = 0;
     canvas.height = 0;
   }
+}
+
+/** @param {File} file @param {number} byteLimit @returns {Promise<Blob>} */
+export function compressImage(file, byteLimit) {
+  return compress(file, byteLimit, 1280, ['image/webp', 'image/jpeg'], [0.82, 0.66, 0.5, 0.36]);
+}
+
+/** @param {File} file @param {number} byteLimit @returns {Promise<Blob>} */
+export function compressPreview(file, byteLimit) {
+  return compress(file, byteLimit, 1200, ['image/jpeg'], [0.88, 0.8, 0.7, 0.59, 0.46]);
 }

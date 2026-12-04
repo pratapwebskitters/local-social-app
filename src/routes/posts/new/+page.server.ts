@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { defaultPostScope, deriveLocationPath } from '$lib/data/locations';
 import { locationTree } from '$lib/data/locations.server';
-import { isImageFilename, isPostCategory, isUuid, publishPost } from '$lib/data/posts';
+import { isImageFilename, isPreviewFilename, sharePreviewFilename, isPostCategory, isUuid, publishPost } from '$lib/data/posts';
 import { postRequest } from '$lib/data/supabase.server';
 import { normalizeText } from '$lib/text/names';
 import type { Actions, PageServerLoad } from './$types';
@@ -52,7 +52,7 @@ export const actions: Actions = {
 
     const images: string[] = [];
     for (const file of form.getAll('image')) {
-      if (typeof file !== 'string' || !isImageFilename(file)) {
+      if (typeof file !== 'string' || !isImageFilename(file) || isPreviewFilename(file)) {
         return fail(400, { issue: 'postImagesInvalid' as const });
       }
       images.push(`${session.id}/${file}`);
@@ -61,7 +61,10 @@ export const actions: Actions = {
       return fail(400, { issue: 'postImagesInvalid' as const });
     }
 
-    const published = await publishPost(postRequest(event), { id, category, scope, title, body, images });
+    const previewName = value('preview_image');
+    const preview = images[0] && isPreviewFilename(previewName) &&
+      sharePreviewFilename(images[0]) === `${session.id}/${previewName}` ? `${session.id}/${previewName}` : undefined;
+    const published = await publishPost(postRequest(event), { id, category, scope, title, body, images, preview });
     if (typeof published === 'string') {
       const issues = {
         blocked: 'textBlocked', banned: 'accountBanned', rateLimited: 'postRateLimit',

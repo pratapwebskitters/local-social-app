@@ -1,9 +1,9 @@
-/** @param {string} filename @param {Blob} blob @param {(percent: number) => void} onProgress @returns {Promise<void>} */
-export function uploadPostImage(filename, blob, onProgress) {
+/** @param {string} filename @param {Blob} blob @param {(percent: number) => void} onProgress @param {number} [timeout] @returns {Promise<void>} */
+export function uploadPostImage(filename, blob, onProgress, timeout = 120_000) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `/api/post-images/${encodeURIComponent(filename)}`);
-    xhr.timeout = 120_000;
+    xhr.timeout = timeout;
     xhr.responseType = 'json';
     xhr.setRequestHeader('Content-Type', blob.type);
     xhr.upload.onprogress = (event) => {

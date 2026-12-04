@@ -23,7 +23,11 @@ const images = [...new Set(batch.flatMap(post => post.image_paths))];
 if (!process.argv.includes('--apply')) {
   console.log(`Preview: ${batch.length} expired posts and ${images.length} associated image paths in the first batch.`);
 } else {
-  if (images.length) await request('/storage/v1/object/images', 'DELETE', { prefixes: images });
+  const isPreview = (path) => /\/[0-9a-f-]{36}-og\.jpg$/.test(path);
+  for (const [bucket, prefixes] of [['images', images.filter(path => !isPreview(path))],
+    ['post-previews', images.filter(isPreview)]]) {
+    if (prefixes.length) await request('/storage/v1/object/' + bucket, 'DELETE', { prefixes });
+  }
   const removed = await request('/rest/v1/rpc/purge_deleted_content', 'POST', {
     target_posts: batch.map(post => post.post_id)
   });

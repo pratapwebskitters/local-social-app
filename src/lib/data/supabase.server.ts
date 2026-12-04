@@ -13,7 +13,7 @@ export function supabaseUrl(path: string): URL {
 export async function supabaseRequest(
   fetcher: typeof fetch,
   path: string,
-  options: { accessToken?: string; method?: string; body?: object; binary?: ArrayBuffer; headers?: HeadersInit } = {}
+  options: { accessToken?: string; method?: string; body?: object; binary?: ArrayBuffer; headers?: HeadersInit; signal?: AbortSignal } = {}
 ): Promise<Response> {
   const url = supabaseUrl(path);
   const headers = new Headers(options.headers);
@@ -30,6 +30,7 @@ export async function supabaseRequest(
       method: options.method,
       body: options.binary ?? (options.body ? JSON.stringify(options.body) : undefined),
       headers,
+      signal: options.signal,
       redirect: 'manual',
       credentials: 'omit'
     });

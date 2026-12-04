@@ -29,7 +29,7 @@
       <PostCategoryField {locale} category={data.post.category} />
       <PostTextFields {locale} title={data.post.title} body={data.post.body} />
       {#each data.post.post_media as image}
-        {#if image.object_path}
+        {#if image.kind === 'image' && image.object_path}
           <label class="existing-image">
             <img src={postImageUrl(image.object_path)} alt={t('postImage', locale)} width="56" height="56" />
             <span><input type="checkbox" name="remove_image" value={image.object_path} /> {t('removePhoto', locale)}</span>

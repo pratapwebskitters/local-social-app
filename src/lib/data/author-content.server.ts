@@ -1,11 +1,11 @@
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
 import { localizedError } from '$lib/i18n/errors.server';
-import { isUuid, type PostCategory } from './posts';
+import { isPreviewFilename, isUuid, type PostCategory } from './posts';
 import { postRequest } from './supabase.server';
 
 type EditablePost = {
   id: string; title: string | null; body: string; category: PostCategory; created_at: string;
-  is_hidden: boolean; post_media: { object_path: string | null }[];
+  is_hidden: boolean; post_media: { kind: 'image' | 'og' | 'link'; object_path: string | null }[];
 };
 type EditableComment = {
   id: string; body: string; created_at: string; is_hidden: boolean;
@@ -27,7 +27,7 @@ export async function authorContent(event: RequestEvent, id: string, commentId: 
     if (!comment) error(404);
     return { comment, post: null };
   }
-  filters.set('select', 'id,title,body,category,created_at,is_hidden,post_media(object_path)');
+  filters.set('select', 'id,title,body,category,created_at,is_hidden,post_media(kind,object_path)');
   const response = await request('/rest/v1/posts?' + filters);
   if (!response.ok) error(503);
   const [post]: EditablePost[] = await response.json();
@@ -37,4 +37,23 @@ export async function authorContent(event: RequestEvent, id: string, commentId: 
 
 export function updateAuthorContent(event: RequestEvent, operation: 'edit' | 'remove', kind: 'post' | 'comment', body: object) {
   return postRequest(event)(`/rest/v1/rpc/author_${operation}_${kind}`, { method: 'POST', body });
+}
+
+export async function removeRetiredPreview(event: RequestEvent, path: string) {
+  const [owner, filename, extra] = path.split('/');
+  if (owner !== event.locals.session?.id || !isPreviewFilename(filename ?? '') || extra !== undefined) return;
+
+  const remove = async () => {
+    try {
+      const response = await postRequest(event)(`/storage/v1/object/post-previews/${owner}/${filename}`, {
+        method: 'DELETE', signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok && response.status !== 404) console.warn('Retired preview removal failed; the post purge can retry.');
+      await response.body?.cancel();
+    } catch {
+      console.warn('Retired preview removal failed; the post purge can retry.');
+    }
+  };
+  if (event.platform?.ctx) event.platform.ctx.waitUntil(remove());
+  else await remove();
 }

@@ -4,20 +4,18 @@ import { previewDimensions, previewText } from './post-preview';
 import { supabaseRequest } from './supabase.server';
 
 export async function postPreview(event: RequestEvent, origin: string, post: {
-  title: string | null; body: string; images: string[];
+  title: string | null; body: string; previewPath: string | null;
 }) {
-  const fallback = { url: origin + '/share-card.jpg', width: 1200, height: 630, type: 'image/jpeg' as const };
-  let image: { url: string; width: number; height: number; type: 'image/jpeg' | 'image/webp' } = fallback;
-  const first = post.images[0];
-  if (first) {
+  let image = { url: origin + '/share-card.jpg', width: 1200, height: 630, type: 'image/jpeg' as const };
+  if (post.previewPath) {
     try {
-      // Use the same anonymous Storage access as the on-page media proxy.
-      const response = await getPostImage((path, options) => supabaseRequest(event.fetch, path, options), first);
+      const response = await getPostImage((path, options) =>
+        supabaseRequest(event.fetch, path, { ...options, signal: AbortSignal.timeout(3000) }), post.previewPath);
       const dimensions = response.ok ? previewDimensions(await response.arrayBuffer()) : null;
-      if (dimensions) image = { url: origin + postImageUrl(first), ...dimensions };
+      if (dimensions?.type === 'image/jpeg') image = { url: origin + postImageUrl(post.previewPath), ...dimensions, type: 'image/jpeg' };
     } catch {
-      // The post can still render if the image is missing or Storage is temporarily unavailable.
+      // The default card also covers unavailable or corrupt preview objects.
     }
   }
-  return { ...previewText(post.title, post.body), image, fallback };
+  return { ...previewText(post.title, post.body), image };
 }

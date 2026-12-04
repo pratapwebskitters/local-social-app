@@ -2,9 +2,12 @@ import { version } from '$app/environment';
 import { asset } from '$app/paths';
 
 type ImageModules = {
-  'compress-image.js': { compressImage: (file: File, byteLimit: number) => Promise<Blob> };
+  'compress-image.js': {
+    compressImage: (file: File, byteLimit: number) => Promise<Blob>;
+    compressPreview: (file: File, byteLimit: number) => Promise<Blob>;
+  };
   'upload-image.js': {
-    uploadPostImage: (filename: string, blob: Blob, onProgress: (percent: number) => void) => Promise<void>;
+    uploadPostImage: (filename: string, blob: Blob, onProgress: (percent: number) => void, timeout?: number) => Promise<void>;
   };
 };
 

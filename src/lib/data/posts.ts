@@ -2,6 +2,14 @@ export const postCategories = ['news', 'ask', 'events', 'alerts'] as const;
 export type PostCategory = (typeof postCategories)[number];
 
 export const imageByteLimit = 80 * 1024;
+export const previewByteLimit = 200_000;
+const previewFilenamePattern = /^[0-9a-f-]{36}-og\.jpg$/;
+export const isPreviewFilename = (file: string) => previewFilenamePattern.test(file);
+export const sharePreviewFilename = (bodyFilename: string) => bodyFilename.replace(/\.(jpg|webp)$/, '-og.jpg');
+
+function imageBucket(path: string): 'images' | 'post-previews' {
+  return isPreviewFilename(path.slice(path.lastIndexOf('/') + 1)) ? 'post-previews' : 'images';
+}
 const pageSize = 12;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const imageFilenamePattern = /^[a-z0-9_-]{1,100}\.(webp|jpg)$/i;
@@ -43,9 +51,9 @@ export type Cursor = { rank: number; at: string; id: string };
 export type FeedPage = { posts: FeedPost[]; next: Cursor | null };
 type PostRequest = (
   path: string,
-  options?: { method?: string; body?: object; binary?: ArrayBuffer; headers?: HeadersInit }
+  options?: { method?: string; body?: object; binary?: ArrayBuffer; headers?: HeadersInit; signal?: AbortSignal }
 ) => Promise<Response>;
-type Draft = { id: string; category: PostCategory; scope: string; title: string; body: string; images: string[] };
+type Draft = { id: string; category: PostCategory; scope: string; title: string; body: string; images: string[]; preview?: string };
 
 export function isPostCategory(value: unknown): value is PostCategory {
   return postCategories.some((category) => category === value);
@@ -116,7 +124,7 @@ export function feedFilterHref(filter: PostCategory, selected: PostCategory | nu
 }
 
 export async function publishPost(request: PostRequest, draft: Draft): Promise<{ id: string } | WriteFailure> {
-  const response = await request('/rest/v1/rpc/publish_post', {
+  const response = await request(draft.preview ? '/rest/v1/rpc/publish_post_with_preview' : '/rest/v1/rpc/publish_post', {
     method: 'POST',
     body: {
       post_id: draft.id,
@@ -124,7 +132,8 @@ export async function publishPost(request: PostRequest, draft: Draft): Promise<{
       post_scope: draft.scope,
       post_title: draft.title || null,
       post_body: draft.body,
-      image_paths: draft.images
+      image_paths: draft.images,
+      ...(draft.preview ? { preview_path: draft.preview } : {})
     }
   });
   if (!response.ok) return writeFailure(response);
@@ -149,11 +158,11 @@ export function imageFormat(bytes: ArrayBuffer): StorageFormat | null {
 }
 
 export function getPostImage(request: PostRequest, path: string) {
-  return request(`/storage/v1/object/authenticated/images/${path}`);
+  return request(`/storage/v1/object/authenticated/${imageBucket(path)}/${path}`);
 }
 
 export async function storePostImage(request: PostRequest, path: string, bytes: ArrayBuffer, format: StorageFormat) {
-  const response = await request(`/storage/v1/object/images/${path}`, {
+  const response = await request(`/storage/v1/object/${imageBucket(path)}/${path}`, {
     method: 'POST',
     binary: bytes,
     headers: { 'Content-Type': format.contentType, 'Cache-Control': 'max-age=0', 'x-upsert': 'false' }
@@ -173,7 +182,7 @@ type PostRow = Omit<Post, 'author_name' | 'scope_name' | 'scope_name_en' | 'imag
   author_id: string;
   view_count: number;
   scope_location_id: string;
-  post_media: { image_slot: number; object_path: string | null }[];
+  post_media: { kind: 'image' | 'og' | 'link'; image_slot: number; object_path: string | null }[];
 };
 function rest(table: string, params: Record<string, string>) {
   return `/rest/v1/${table}?${new URLSearchParams(params)}`;
@@ -192,7 +201,7 @@ export function commentThreads(request: PostRequest, id: string, query: {
 
 export async function loadPostDetail(request: PostRequest, id: string, viewerId?: string) {
   const posts = await rows<PostRow[]>(await request(rest('posts', {
-    select: 'id,title,body,category,created_at,edited_at,upvote_count,view_count,author_id,scope_location_id,post_media(image_slot,object_path)',
+    select: 'id,title,body,category,created_at,edited_at,upvote_count,view_count,author_id,scope_location_id,post_media(kind,image_slot,object_path)',
     id: `eq.${id}`,
     is_hidden: 'eq.false',
     deleted_at: 'is.null',
@@ -220,7 +229,8 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
       scope_name: location[0]?.display_bn ?? '',
       scope_name_en: location[0]?.display_en,
       author_name: authors[0]?.display_name ?? '',
-      images: post.post_media.sort((a, b) => a.image_slot - b.image_slot)
+      previewPath: post.post_media.find(media => media.kind === 'og')?.object_path ?? null,
+      images: post.post_media.filter(media => media.kind === 'image').sort((a, b) => a.image_slot - b.image_slot)
         .flatMap(({ object_path }) => object_path ? [object_path] : [])
     },
     upvoted

@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { commentHref } from '$lib/data/comment-links';
-import { authorContent, updateAuthorContent } from '$lib/data/author-content.server';
+import { authorContent, removeRetiredPreview, updateAuthorContent } from '$lib/data/author-content.server';
 import { isPostCategory } from '$lib/data/posts';
 import { normalizeText } from '$lib/text/names';
 import type { Actions, PageServerLoad } from './$types';
@@ -37,7 +37,7 @@ export const actions: Actions = {
         const category = values.get('category');
         if (!isPostCategory(category) || [...title].length > 160) return fail(400, { issue: 'postTextInvalid' as const });
         const removed = values.getAll('remove_image').map(String);
-        if (removed.length > 2 || removed.some(path => !post.post_media.some(image => image.object_path === path))) {
+        if (removed.length > 2 || removed.some(path => !post.post_media.some(image => image.kind === 'image' && image.object_path === path))) {
           return fail(400, { issue: 'postImagesInvalid' as const });
         }
         body = { ...body, new_body: text, new_title: title || null, new_category: category, remove_images: removed };
@@ -58,6 +58,10 @@ export const actions: Actions = {
         case '42501': return fail(403, { issue: 'accessDenied' as const });
         default: return fail(400, { issue: 'contentChangeFailed' as const });
       }
+    }
+    if (post && (operation === 'delete' || (Array.isArray(body.remove_images) && body.remove_images.length))) {
+      const preview = post.post_media.find(media => media.kind === 'og')?.object_path;
+      if (preview) await removeRetiredPreview(event, preview);
     }
     if (operation === 'delete') {
       event.cookies.set('egra-delete-confirmation', comment ? 'comment' : 'post', {

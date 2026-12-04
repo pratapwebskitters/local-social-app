@@ -54,12 +54,6 @@
   <meta property="og:image:type" content={data.preview.image.type} />
   <meta property="og:image:width" content={String(data.preview.image.width)} />
   <meta property="og:image:height" content={String(data.preview.image.height)} />
-  {#if data.preview.image.type === 'image/webp'}
-    <meta property="og:image" content={data.preview.fallback.url} />
-    <meta property="og:image:type" content={data.preview.fallback.type} />
-    <meta property="og:image:width" content={String(data.preview.fallback.width)} />
-    <meta property="og:image:height" content={String(data.preview.fallback.height)} />
-  {/if}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={data.preview.title} />
   <meta name="twitter:description" content={data.preview.description} />
