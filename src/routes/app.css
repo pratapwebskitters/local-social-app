@@ -842,3 +842,6 @@ button[aria-pressed='true'] { background: var(--green); color: white; }
 @media (min-width: 28rem) {
   .app-dock .nav-item { flex-direction: row; gap: 0.375rem; }
 }
+
+.install-app { justify-self: start; }
+.install-app[hidden] { display: none; }

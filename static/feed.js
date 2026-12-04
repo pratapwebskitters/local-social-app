@@ -69,6 +69,36 @@ if (feed) {
   window.addEventListener('touchcancel', () => { swipe = undefined; }, { passive: true });
 }
 
+const installButton = feed?.querySelector('[data-install-app]');
+if (installButton && /Android/i.test(navigator.userAgent)) {
+  let installPrompt;
+  const standalone = window.matchMedia('(display-mode: standalone)');
+
+  function clearInstallPrompt() {
+    installPrompt = undefined;
+    installButton.hidden = true;
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    if (standalone.matches || typeof event.prompt !== 'function') return;
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener('click', async () => {
+    const event = installPrompt;
+    clearInstallPrompt();
+    if (event && !standalone.matches) await event.prompt().catch(() => {});
+  });
+
+  // Eligibility comes from the browser on every visit, including after an uninstall.
+  window.addEventListener('appinstalled', clearInstallPrompt);
+  standalone.addEventListener('change', () => {
+    if (standalone.matches) clearInstallPrompt();
+  });
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/service-worker.js', { type: feed?.dataset.workerType ?? 'classic' }).catch(() => {});

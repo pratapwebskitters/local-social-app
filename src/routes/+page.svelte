@@ -23,6 +23,10 @@
     <span>{t(data.signedIn ? 'pulseShareUpdate' : 'signIn', data.locale)}</span>
   </a>
 
+  <button class="secondary install-app" type="button" data-install-app hidden>
+    {t('installApp', data.locale)}
+  </button>
+
   <nav class="category-tabs" aria-label={t('postCategories', data.locale)}>
     {#each postCategories as category (category)}
       <a href={feedFilterHref(category, data.category)} aria-current={category === data.category ? 'page' : undefined}
