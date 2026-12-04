@@ -7,7 +7,7 @@ import { statusMessage, t } from '$lib/i18n';
 import { localeCookie, readLocale } from '$lib/i18n/preferences';
 import { getProfile } from '$lib/data/profiles.server';
 
-const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/api/feed', '/feed/like', '/api/post-images/[file]', '/admin']);
+const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/posts/[id]/manage/[operation]', '/api/feed', '/feed/like', '/api/post-images/[file]', '/admin']);
 const publicShellRoutes = new Set(['/privacy', '/terms', '/offline', '']);
 const privateRoutes = new Set(['/profile', '/onboarding', '/posts/new', '/api/post-images/[file]']);
 

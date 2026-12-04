@@ -12,6 +12,7 @@ export type Post = {
   body: string;
   category: PostCategory;
   created_at: string;
+  edited_at: string | null;
   upvote_count: number;
   scope_name: string;
   scope_name_en?: string;
@@ -20,13 +21,14 @@ export type Post = {
 };
 
 export type FeedPost = Post & {
+  owned_by_me: boolean | null;
   like_count: number;
   comment_count: number;
   liked_by_me: boolean;
   view_count: number;
 };
 
-export type Comment = { id: string; body: string; created_at: string; author_name: string };
+export type Comment = { id: string; body: string; created_at: string; edited_at: string | null; author_name: string; ownedByMe: boolean };
 export type Cursor = { rank: number; at: string; id: string };
 export type FeedPage = { posts: FeedPost[]; next: Cursor | null };
 type PostRequest = (
@@ -163,7 +165,7 @@ type PostRow = Omit<Post, 'author_name' | 'scope_name' | 'scope_name_en' | 'imag
   scope_location_id: string;
   post_media: { image_slot: number; object_path: string | null }[];
 };
-type CommentRow = Omit<Comment, 'author_name'> & { author_id: string };
+type CommentRow = Omit<Comment, 'author_name' | 'ownedByMe'> & { author_id: string };
 
 function rest(table: string, params: Record<string, string>) {
   return `/rest/v1/${table}?${new URLSearchParams(params)}`;
@@ -184,9 +186,10 @@ async function getAuthors(request: PostRequest, ids: string[]) {
 
 export async function loadPostDetail(request: PostRequest, id: string, viewerId?: string) {
   const posts = await rows<PostRow[]>(await request(rest('posts', {
-    select: 'id,title,body,category,created_at,upvote_count,view_count,author_id,scope_location_id,post_media(image_slot,object_path)',
+    select: 'id,title,body,category,created_at,edited_at,upvote_count,view_count,author_id,scope_location_id,post_media(image_slot,object_path)',
     id: `eq.${id}`,
     is_hidden: 'eq.false',
+    deleted_at: 'is.null',
     limit: '1'
   })));
   const post = posts[0];
@@ -194,7 +197,7 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
 
   const [commentRows, location, upvoted] = await Promise.all([
     request(rest('comments', {
-      select: 'id,body,created_at,author_id', post_id: `eq.${id}`, is_hidden: 'eq.false', order: 'created_at.asc,id.asc'
+      select: 'id,body,created_at,edited_at,author_id', post_id: `eq.${id}`, is_hidden: 'eq.false', deleted_at: 'is.null', order: 'created_at.asc,id.asc'
     })).then(rows<CommentRow[]>),
     request(rest('locations', {
       select: 'display_bn,display_en', id: `eq.${post.scope_location_id}`, limit: '1'
@@ -208,15 +211,15 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
     authorId: post.author_id,
     post: {
       id: post.id, title: post.title, body: post.body, category: post.category,
-      created_at: post.created_at, upvote_count: post.upvote_count, view_count: post.view_count,
+      created_at: post.created_at, edited_at: post.edited_at, upvote_count: post.upvote_count, view_count: post.view_count,
       scope_name: location[0]?.display_bn ?? '',
       scope_name_en: location[0]?.display_en,
       author_name: authors.get(post.author_id) ?? '',
       images: post.post_media.sort((a, b) => a.image_slot - b.image_slot)
         .flatMap(({ object_path }) => object_path ? [object_path] : [])
     },
-    comments: commentRows.map(({ id, body, created_at, author_id }): Comment => ({
-      id, body, created_at, author_name: authors.get(author_id) ?? ''
+    comments: commentRows.map(({ id, body, created_at, edited_at, author_id }): Comment => ({
+      id, body, created_at, edited_at, ownedByMe: author_id === viewerId, author_name: authors.get(author_id) ?? ''
     })),
     upvoted
   };

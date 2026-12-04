@@ -203,3 +203,34 @@ update public.feature_flags set enabled = false where key = 'view_counts';
 Existing view totals remain visible. The anonymous RPC cannot verify whether
 a caller has kept its browser cookie, so these counts are approximate and
 should not be used as a security or billing signal.
+
+### Author edits and retention
+
+Migration `0015_author_edits_and_deletion.sql` gives authors 24 hours to edit posts
+and 15 minutes to edit comments. Post scope is fixed. Post edits retain prior
+text, category and edit timestamp for in-scope moderators and administrators.
+Successful edits use the existing new-account write allowance of three daily
+writes during the first seven days, shared with publishing posts. Removing an
+image hides it immediately at the origin and retains its object for purge.
+
+Author deletion is separate from moderator hiding. A fresh request for a
+deleted post or its media returns 404. Previously cached media copies can
+remain available until the existing one-hour cache expires.
+
+**No purge is scheduled.** Finalize the retention language marked `[FILL IN]`
+before enabling automated cleanup. Set `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` in the process environment through your secret
+manager. Preview the first batch with `node scripts/purge-deleted-content.mjs`.
+Once approved, append `--apply` to delete eligible items. The runner uses the
+Storage API for images, then finalizes the expired database rows. It never
+purges posts deleted less than 30 days ago, and leaves posts intact if their
+image objects still exist. Post revisions and reports cascade with the post.
+
+An existing always-on machine can run the command on its OS scheduler at no
+additional service cost. For example, set a daily cron entry at 02:00 in the
+machine's timezone, invoking a restricted wrapper that supplies the two
+environment variables and runs `/absolute/path/to/node /absolute/path/to/repo/scripts/purge-deleted-content.mjs --apply`.
+Run more batches per day if more than 100 posts or 100 comments expire daily.
+A Supabase Cron job can also invoke an Edge Function wrapper within the
+project's free quotas. The wrapper must call Storage before the finalizing
+RPC. A SQL-only job cannot remove the underlying image files.

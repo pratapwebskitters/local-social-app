@@ -77,3 +77,12 @@ document.addEventListener('click', async (event) => {
     delete details.dataset.pending;
   }
 });
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-delete-dialog]');
+  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const dialog = link.closest('details').querySelector('dialog');
+  if (typeof dialog.showModal !== 'function') return;
+  event.preventDefault();
+  dialog.showModal();
+}, { capture: true });

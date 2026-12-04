@@ -1,0 +1,70 @@
+import { error, fail, redirect } from '@sveltejs/kit';
+import { authorContent, updateAuthorContent } from '$lib/data/author-content.server';
+import { isPostCategory } from '$lib/data/posts';
+import { normalizeText } from '$lib/text/names';
+import type { Actions, PageServerLoad } from './$types';
+import type { RequestEvent } from '@sveltejs/kit';
+
+export const csr = false;
+
+async function subject(event: RequestEvent<{ id: string; operation: string }>) {
+  const { id, operation } = event.params;
+  if (operation !== 'edit' && operation !== 'delete') error(404);
+  const commentId = event.url.searchParams.get('comment');
+  const { post, comment } = await authorContent(event, id, commentId);
+  const content = comment ?? post!;
+  const expired = Date.now() >= Date.parse(content.created_at) + (comment ? 15 * 60_000 : 24 * 60 * 60_000);
+  return { id, operation, comment, post, hidden: content.is_hidden, expired };
+}
+
+export const load: PageServerLoad = subject;
+
+export const actions: Actions = {
+  default: async (event) => {
+    if (event.request.headers.get('origin') !== event.url.origin) error(403);
+    const { id, operation, comment, post } = await subject(event);
+    let body: Record<string, string | string[] | null> = comment
+      ? { target: comment.id, parent_post: id } : { target: id };
+    if (operation === 'edit') {
+      const values = await event.request.formData();
+      const text = normalizeText(String(values.get('body') ?? ''), false);
+      if (!text || [...text].length > 10000) {
+        return fail(400, { issue: comment ? 'commentTextInvalid' as const : 'postTextInvalid' as const });
+      }
+      if (post) {
+        const title = normalizeText(String(values.get('title') ?? ''), false);
+        const category = values.get('category');
+        if (!isPostCategory(category) || [...title].length > 160) return fail(400, { issue: 'postTextInvalid' as const });
+        const removed = values.getAll('remove_image').map(String);
+        if (removed.length > 2 || removed.some(path => !post.post_media.some(image => image.object_path === path))) {
+          return fail(400, { issue: 'postImagesInvalid' as const });
+        }
+        body = { ...body, new_body: text, new_title: title || null, new_category: category, remove_images: removed };
+      } else {
+        body.new_body = text;
+      }
+    }
+    const result = await updateAuthorContent(event, operation === 'edit' ? 'edit' : 'remove',
+      comment ? 'comment' : 'post', body);
+    if (!result.ok) {
+      const payload = await result.json().catch(() => ({})) as { code?: string };
+      switch (payload?.code) {
+        case 'PEG01': error(404);
+        case 'PEG02': return fail(403, { issue: 'hiddenEditBlocked' as const });
+        case 'PEG03': return fail(409, { issue: comment ? 'commentEditExpired' as const : 'postEditExpired' as const });
+        case 'PEG04': return fail(429, { issue: 'editRateLimit' as const });
+        case 'PAB01': return fail(400, { issue: 'textBlocked' as const });
+        case '42501': return fail(403, { issue: 'accessDenied' as const });
+        default: return fail(400, { issue: 'contentChangeFailed' as const });
+      }
+    }
+    if (operation === 'delete') {
+      event.cookies.set('egra-delete-confirmation', comment ? 'comment' : 'post', {
+        path: '/', maxAge: 60, httpOnly: true, sameSite: 'lax',
+        secure: event.url.protocol === 'https:' || !['localhost', '127.0.0.1', '[::1]'].includes(event.url.hostname)
+      });
+      redirect(303, '/');
+    }
+    redirect(303, `/posts/${id}${comment ? '#comment-' + comment.id : ''}`);
+  }
+};

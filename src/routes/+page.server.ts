@@ -17,9 +17,11 @@ export const load: PageServerLoad = async (event) => {
   } catch {
     error(400);
   }
+  const deleted = event.cookies.get('egra-delete-confirmation');
+  if (deleted) event.cookies.delete('egra-delete-confirmation', { path: '/' });
   const { locale } = event.locals;
   return {
-    category, locale,
+    category, locale, deleted,
     signedOut: takeSignOutConfirmation(event),
     reported: event.url.searchParams.get('reported') === '1',
     signedIn: !!event.locals.session,

@@ -11,4 +11,5 @@
 <div class="form-card">
   <p>{t('privacySignIn', locale)}</p>
   <p>{t('privacyProfile', locale)}</p>
+  <p>{t('privacyEditHistory', locale)}</p>
 </div>

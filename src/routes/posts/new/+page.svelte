@@ -3,8 +3,9 @@
   import { enhance } from '$app/forms';
   import { onDestroy, untrack } from 'svelte';
   import { defaultPostScope } from '$lib/data/locations';
-  import { imageByteLimit, isPostCategory, postCategories } from '$lib/data/posts';
-  import { postCategoryLabels } from '$lib/i18n/labels';
+  import { imageByteLimit, isPostCategory } from '$lib/data/posts';
+  import PostCategoryField from '$lib/components/PostCategoryField.svelte';
+  import PostTextFields from '$lib/components/PostTextFields.svelte';
   import { t } from '$lib/i18n';
   import { loadImageModule } from '$lib/media/load-image-module';
   import { formatProgress } from '$lib/i18n/format';
@@ -135,26 +136,20 @@
   };
 }}>
   <input type="hidden" name="draft_id" value={draftId} />
-  <label for="post-category">{t('category', locale)}</label>
-  <select id="post-category" name="category" disabled={submitting} value={category} onchange={(event) => {
+  <PostCategoryField {locale} {category} disabled={submitting} onchange={(event) => {
     const value = event.currentTarget.value;
     if (isPostCategory(value)) {
       category = value;
       scope = defaultPostScope(data.path, category);
     }
-  }}>
-    {#each postCategories as option (option)}<option value={option}>{t(postCategoryLabels[option], locale)}</option>{/each}
-  </select>
+  }} />
   <label for="post-scope">{t('postScope', locale)}</label>
   <select id="post-scope" name="scope" disabled={submitting} value={scope} onchange={(event) => { scope = event.currentTarget.value; }} required>
     {#each [...data.path].reverse() as area (area.id)}
       <option value={area.id}>{locale === 'bn' ? area.display_bn : area.display_en}</option>
     {/each}
   </select>
-  <label for="post-title">{t('postTitleOptional', locale)}</label>
-  <input id="post-title" name="title" disabled={submitting} maxlength="160" />
-  <label for="post-body">{t('postBody', locale)}</label>
-  <textarea id="post-body" name="body" disabled={submitting} rows="5" maxlength="10000" required></textarea>
+  <PostTextFields {locale} disabled={submitting} />
   <p id="post-images-help" class="form-note">{t('postImages', locale)}</p>
   <input id="post-images" class="file-input" aria-describedby="post-images-help" type="file" accept="image/*" multiple
     disabled={preparing || submitting || queue.length === 2}

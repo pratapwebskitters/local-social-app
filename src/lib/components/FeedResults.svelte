@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AuthorMenu from './AuthorMenu.svelte';
   import ShareButton from './ShareButton.svelte';
   import PostImages from './PostImages.svelte';
   import { feedHref, type FeedPage, type PostCategory } from '$lib/data/posts';
@@ -17,6 +18,7 @@
         <span>{post.author_name}</span>
         <span>{locale === 'en' ? post.scope_name_en || post.scope_name : post.scope_name}</span>
         <time datetime={post.created_at}>{formatDate(post.created_at, locale)}</time>
+        {#if post.edited_at}<span>{t('edited', locale)}</span>{/if}
       </div>
       <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
       {#if post.title}<p class="post-excerpt">{post.body}</p>{/if}
@@ -37,6 +39,13 @@
         <ShareButton url={siteOrigin + `/posts/${post.id}`} {locale} />
         <span class="post-meta">{t('views', locale)} {formatCompactCount(post.view_count, locale)}</span>
       </div>
+      {#if signedIn && !banned}
+        {#if post.owned_by_me}
+          <AuthorMenu postId={post.id} {locale} />
+        {:else}
+          <a class="secondary" href={`/posts/${post.id}#report`}>{t('report', locale)}</a>
+        {/if}
+      {/if}
       <p role="alert" class="form-error" data-like-error hidden={likeError !== post.id}>
         {t('likeFailed', locale)}
       </p>

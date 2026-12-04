@@ -11,4 +11,5 @@
 <div class="form-card">
   <p>{t('termsCommunity', locale)}</p>
   <p>{t('termsModeration', locale)}</p>
+  <p>{t('termsDeletion', locale)}</p>
 </div>

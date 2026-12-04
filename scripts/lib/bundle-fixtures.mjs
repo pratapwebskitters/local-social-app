@@ -17,6 +17,8 @@ export const routes = [
   { budget: 15000, label: 'Sign in', path: '/sign-in', staticHtml: true },
   { budget: 15000, label: 'Profile', path: '/profile', cookie: 'member', staticHtml: true },
   { budget: 70000, label: 'Post detail', path: `/posts/${post}`, cookie: 'member' },
+  { budget: 70000, label: 'Edit post', path: `/posts/${post}/manage/edit`, cookie: 'member', staticHtml: true },
+  { budget: 70000, label: 'Delete confirmation', path: `/posts/${post}/manage/delete`, cookie: 'member', staticHtml: true },
   { budget: 70000, label: 'Create post', path: '/posts/new', cookie: 'member' },
   { budget: 70000, label: 'Onboarding', path: '/onboarding', cookie: 'new-member' },
   { budget: 70000, label: 'Directory', path: '/directory' },
@@ -45,7 +47,7 @@ export function fixtureFetch(input) {
     case '/rest/v1/posts':
       return Response.json([{
         id: post, title: 'স্থানীয় খবর', body: 'নমুনা পোস্ট', category: 'news', created_at: createdAt,
-        upvote_count: 1, view_count: 1200, author_id: other, scope_location_id: location.id, post_media: []
+        upvote_count: 1, view_count: 1200, author_id: url.searchParams.has('author_id') ? user : other, scope_location_id: location.id, post_media: []
       }]);
     case '/rest/v1/comments':
       return Response.json([{ id: other, body: 'নমুনা মন্তব্য', created_at: createdAt, author_id: user }]);

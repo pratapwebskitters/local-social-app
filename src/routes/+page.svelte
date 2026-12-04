@@ -38,6 +38,9 @@
     {t('refreshFeed', data.locale)}
   </a>
 
+  {#if data.deleted === 'post' || data.deleted === 'comment'}
+    <p class="empty-state" role="status">{t(data.deleted === 'post' ? 'postDeleted' : 'commentDeleted', data.locale)}</p>
+  {/if}
   {#if data.signedOut}<p class="empty-state" role="status">{t('signedOut', data.locale)}</p>{/if}
   {#if data.reported}<p class="empty-state" role="status">{t('reportSaved', data.locale)}</p>{/if}
 

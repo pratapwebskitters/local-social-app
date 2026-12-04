@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { asset } from '$app/paths';
+  import AuthorMenu from '$lib/components/AuthorMenu.svelte';
   import ShareButton from '$lib/components/ShareButton.svelte';
   import { page } from '$app/state';
   import { enhance } from '$app/forms';
@@ -40,6 +41,7 @@
     <span>{data.post.author_name}</span>
     <span>{locale === 'en' ? data.post.scope_name_en || data.post.scope_name : data.post.scope_name}</span>
     <time datetime={data.post.created_at}>{formatDate(data.post.created_at, locale)}</time>
+    {#if data.post.edited_at}<span>{t('edited', locale)}</span>{/if}
   </div>
   <h1>{heading}</h1>
   <p class="post-body">{data.post.body}</p>
@@ -70,7 +72,10 @@
     <ShareButton url={data.shareUrl} {locale} />
     <span class="post-meta">{t('views', locale)} {formatCompactCount(data.post.view_count, locale)}</span>
   </div>
-  {#if data.signedIn && !data.banned}<div><ReportButton {locale} /></div>{/if}
+  {#if data.signedIn && !data.banned}
+    {#if data.ownedByMe}<AuthorMenu postId={data.post.id} {locale} />
+    {:else}<div id="report"><ReportButton {locale} /></div>{/if}
+  {/if}
   {#if voteFailed}<p role="alert" class="form-error">{t('voteSaveFailed', locale)}</p>{/if}
 </article>
 
@@ -107,13 +112,17 @@
   {#if form?.issue}<p role="alert" class="form-error">{t(form.issue, locale)}</p>{/if}
   {#if data.comments.length === 0}<p class="empty-state">{t('commentsEmpty', locale)}</p>{/if}
   {#each data.comments as comment (comment.id)}
-    <article class="post-card">
+    <article class="post-card" id={`comment-${comment.id}`}>
       <div class="post-meta">
         <span>{comment.author_name}</span>
         <time datetime={comment.created_at}>{formatDate(comment.created_at, locale)}</time>
+        {#if comment.edited_at}<span>{t('edited', locale)}</span>{/if}
       </div>
       <p class="post-body">{comment.body}</p>
-      {#if data.signedIn && !data.banned}<div><ReportButton {locale} commentId={comment.id} /></div>{/if}
+      {#if data.signedIn && !data.banned}
+        {#if comment.ownedByMe}<AuthorMenu postId={data.post.id} commentId={comment.id} {locale} />
+        {:else}<div><ReportButton {locale} commentId={comment.id} /></div>{/if}
+      {/if}
     </article>
   {/each}
 </section>

@@ -16,7 +16,7 @@ export const load: PageServerLoad = async (event) => {
   const { authorId, ...publicDetail } = detail;
   if (session && signInDestination(event) === event.url.pathname) signInDestination(event, true);
   schedulePostView(event, id, authorId);
-  return { ...publicDetail, shareUrl: siteOrigin(event.url) + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
+  return { ...publicDetail, ownedByMe: authorId === session?.id, shareUrl: siteOrigin(event.url) + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
 };
 
 export const actions: Actions = {
