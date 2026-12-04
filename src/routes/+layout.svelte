@@ -12,6 +12,7 @@
   let { data, children }: LayoutProps = $props();
   let locale = $derived(data?.locale ?? 'en');
   let other = $derived(locale === 'en' ? 'bn' : 'en');
+  let inAdmin = $derived(page.route.id?.startsWith('/admin') ?? false);
   let offline = $derived(page.route.id?.startsWith('/offline') ?? false);
   let onProfile = $derived(page.route.id === '/profile');
   let selectedCategory = $derived(page.url.searchParams.get('category'));
@@ -25,6 +26,9 @@
 <header class="app-header">
   <div class="container header-controls">
     <span class="app-wordmark">{t('appName', locale)}</span>
+    {#if inAdmin}
+      <a class="secondary" href="/">{t('adminBackToApp', locale)}</a>
+    {:else}
     <form class="language-control" method="POST" action="/language">
       <input type="hidden" name="returnTo" value={returnTo} />
       <button class="secondary language-switch" type="submit" name="locale" value={other} lang={other}>
@@ -32,8 +36,9 @@
         {t(other === 'bn' ? 'languageBengali' : 'languageEnglish', locale)}
       </button>
     </form>
+    {/if}
     {#if data?.signedIn}
-      {#if data.consoleAccess}<a class="secondary" href="/admin">{t('adminConsole', locale)}</a>{/if}
+      {#if data.consoleAccess && !inAdmin}<a class="secondary" href="/admin">{t('adminConsole', locale)}</a>{/if}
       {#if !onProfile}
         <form method="POST" action="/auth/sign-out">
           <button class="secondary" type="submit">{t('signOut', locale)}</button>
@@ -43,13 +48,13 @@
   </div>
 </header>
 
-<main class="container">
+<main class="container" class:admin-main={inAdmin}>
   <div id="offline-site-notice" hidden></div>
   {#if data?.settings.maintenance_banner_enabled}
     <p class="empty-state" role="status">{locale === 'bn' ? data.settings.maintenance_banner_text_bn
       : data.settings.maintenance_banner_text_en}</p>
   {/if}
-  {#if data?.settings.read_only_mode}<p class="empty-state" role="status">{t('readOnlyNotice', locale)}</p>{/if}
+  {#if data?.settings.read_only_mode}<p class={inAdmin ? "notice-status notice-status-error admin-read-only" : "empty-state"} role="status">{t('readOnlyNotice', locale)}</p>{/if}
   {#if data?.postingLimitedUntil}<p class="empty-state" role="status">
     {t('postingRestrictedUntil', locale)} {formatDate(data.postingLimitedUntil, locale)}
   </p>{/if}
@@ -59,4 +64,4 @@
   {/if}
 </main>
 
-<BottomNav {locale} {createHref} {offline} />
+{#if !inAdmin}<BottomNav {locale} {createHref} {offline} />{/if}

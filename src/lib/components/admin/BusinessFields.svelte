@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { t, type Locale } from '$lib/i18n';
+  import { t } from '$lib/i18n';
   import { businessCategoryLabel, verificationLabel } from '$lib/i18n/labels';
   import type { AdminRow } from '$lib/data/moderation.server';
 
-  let { item, locations, locale }: { item?: AdminRow; locations: AdminRow[]; locale: Locale } = $props();
+  let { item, locations }: { item?: AdminRow; locations: AdminRow[] } = $props();
+  const locale = 'en';
   const categories = ['food','grocery','services','health','clinic','pharmacy','coaching','electrician','transport'];
   let featuredDate = $derived(item?.featured_until
     ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date(item.featured_until)) : '');
@@ -21,7 +22,7 @@
 <label>{t('location', locale)}
   <select name="location_id" value={item?.location_id ?? ''} required>
     <option value="">{t('choose', locale)}</option>
-    {#each locations as location}<option value={location.id}>{locale === 'bn' ? location.display_bn : location.display_en}</option>{/each}
+    {#each locations as location}<option value={location.id}>{location.display_en}</option>{/each}
   </select>
 </label>
 <label>{t('adminAddress', locale)} <input name="address_bn" value={item?.address_bn ?? ''} /></label>

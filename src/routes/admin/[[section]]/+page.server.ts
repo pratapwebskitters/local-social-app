@@ -29,6 +29,8 @@ export const load: PageServerLoad = async (event) => {
     section, admin, filters, items: paginated ? items.slice(0, 25) : items, more: paginated && items.length > 25,
     dashboard: section === 'dashboard' ? await consoleDashboard(event) : null,
     locations: section === 'businesses' ? await consoleData<AdminRow[]>(event, 'location_options') : [],
+    viewCountSetting: section === 'flags'
+      ? (await consoleData<AdminRow[]>(event, 'settings')).find(row => row.key === 'view_counts_enabled') ?? null : null,
     saved: event.url.searchParams.get('saved') === '1',
     viewerId: admin ? event.locals.session?.id : undefined
   };
@@ -138,7 +140,13 @@ export const actions: Actions = {
     }
     const response = await consoleRpc(event, rpc, args);
     if (!response.ok) {
-      const { code } = await response.json().catch(() => ({})) as { code?: string };
+      const { code, details } = await response.json().catch(() => ({})) as { code?: string; details?: string };
+      if (code === 'EG001' && (op === 'save_settings' || op === 'reset_settings') && details) {
+        return fail(400, { issue: 'adminInvalid' as const, field: details });
+      }
+      if (code === 'EG001' && op === 'flag') {
+        return fail(400, { issue: 'adminInvalid' as const, field: get('flag') });
+      }
       if (code === 'EG002') return fail(403, { issue: 'readOnlyNotice' as const });
       if (code === '42501') return fail(403, { issue: 'accessDenied' as const });
       if (code === 'EG010') return fail(400, { issue: 'adminPinLimit' as const });

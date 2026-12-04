@@ -34,10 +34,6 @@ globalThis.fetch=async input=>{
     result[0].category = 'alerts';
     return Response.json(result);
   }
-  if(pathname==='/rest/v1/rpc/admin_query'){
-    const {section}=await input.json();
-    return Response.json(section==='dashboard'?{open_reports:7,hidden_posts:2,users_today:4,users_week:21,posts_today:6,posts_week:45,comments_today:13,comments_week:62,active_posters:12,reports_today:3,reports_week:8,bans:1,categories:{news:19,ask:9,events:12,alerts:5}}:[]);
-  }
   return fixtureFetch(input);
 };
 const extensions={css:'text/css',js:'application/javascript',woff2:'font/woff2',json:'application/json',png:'image/png',jpg:'image/jpeg'};
@@ -90,10 +86,39 @@ try {
      stylesheetSizes.set(pathname,bytes);return bytes;
    }));
    const name=route.label.toLowerCase().replaceAll(' ','-');
-   if (!name.startsWith('admin-') || name === 'admin-dashboard') await screenshot(page, `${width}-${lang}-${name}`);
+   if (!name.startsWith('admin-') || lang === 'en') await screenshot(page, `${width}-${lang}-${name}`);
    const dom=await page.evaluate(()=>({lang:document.documentElement.lang,scrollWidth:document.documentElement.scrollWidth,title:document.querySelector('h1')?.textContent}));
    assert.equal(response.status(), route.status ?? 200, route.path);
-   assert.equal(dom.lang, lang, route.path);
+   const adminRoute = route.path.startsWith('/admin');
+   assert.equal(dom.lang, adminRoute ? 'en' : lang, route.path);
+   if (adminRoute) {
+     assert.equal(fonts.size, 0, 'The English console must use system fonts');
+     assert.equal(await page.locator('.language-switch').count(), 0);
+     if (width === 360) {
+       assert.equal(await page.locator('.admin-mobile-menu').isVisible(), true);
+       await page.locator('.admin-mobile-menu summary').click();
+       await assertWidth(page, width, 'open mobile menu ' + route.path);
+     } else {
+       assert.equal(await page.locator('.admin-sidebar').isVisible(), true);
+     }
+     if (/\/admin\/(posts|reports|comments|users|businesses|locations|logs)$/.test(route.path)) {
+       const table = page.locator('.admin-table');
+       assert.ok(await table.getByRole('row').count() >= 2, route.path);
+       assert.equal(await table.locator('.admin-cell-label').first().isVisible(), width === 360);
+       assert.match(await table.innerText(), /[\u0980-\u09ff]/, 'Bengali content is preserved');
+       for (const disclosure of await table.locator('summary').all()) {
+         const bounds = await disclosure.boundingBox();
+         if (bounds) assert.ok(bounds.width >= 44 && bounds.height >= 44, route.path + ' summary target');
+       }
+       if (width === 360 && await table.locator('details').count()) {
+         const disclosure = table.locator('details summary').first();
+         await disclosure.focus();
+         await disclosure.press('Enter');
+         await assertWidth(page, width, 'expanded admin row ' + route.path);
+         assert.equal(await table.locator('details').first().getAttribute('open'), '');
+       }
+     }
+   }
    assert.ok(dom.scrollWidth <= width, `${route.path} ${lang} scrollWidth ${dom.scrollWidth} > ${width}`);
    if (lang === 'en') assert.equal(fonts.size, 0, `English downloaded Bengali font on ${route.path}`);
    if (route.cookie) {

@@ -40,7 +40,7 @@ export async function fixtureFetch(input) {
       return Response.json({ id: user, identities: [{ provider: 'google' }] });
     case '/rest/v1/profiles':
       return Response.json(role === 'new-member' ? [] : [{
-        display_name: 'নমুনা', location_id: location.id, role: role === 'admin' ? 'admin' : 'user', is_banned: false
+        display_name: 'নমুনা', location_id: location.id, role: ['admin', 'moderator'].includes(role) ? role : 'user', is_banned: false
       }]);
     case '/rest/v1/rpc/list_feed':
       return Response.json([{ scope_rank: 0, item: {
@@ -91,7 +91,40 @@ export async function fixtureFetch(input) {
       return Response.json({});
     case '/rest/v1/rpc/admin_query': {
       const { section } = await input.json();
-      return Response.json(section === 'dashboard' ? {} : []);
+      const common = { id: post, changed_by: 'নমুনা', updated_by: user, updated_at: createdAt };
+      const sample = { ...common, title: 'বাজারের খবর', body: 'স্থানীয় পোস্টের নমুনা।',
+        kind: section === 'comments' ? 'comment' : 'post', category: 'news', author_name: 'নমুনা',
+        author_id: role === 'moderator' ? null : other, created_at: createdAt, hidden: true, deleted: false,
+        pinned: true, banned: false, report_count: 3, keyword_review: false, reasons: { spam: 3 } };
+      const locationOption = { id: location.id, display_en: location.display_en, display_bn: location.display_bn,
+        path: location.path, is_launch_zone: true, bn_verified: true };
+      const fixtures = {
+        dashboard: { open_reports: 7, hidden_posts: 2, users_today: 4, users_week: 21,
+          posts_today: 6, posts_week: 45, comments_today: 13, comments_week: 62, active_posters: 12,
+          reports_today: 3, reports_week: 8, bans: 1, categories: { news: 19, ask: 9, events: 12, alerts: 5 } },
+        reports: [sample], posts: [sample], comments: [sample],
+        users: [{ ...common, id: other, display_name: 'প্রতিবেশী', email: 'member@example.invalid', role: 'user',
+          location_en: location.display_en, created_at: createdAt, is_banned: true, posts: 2, comments: 4,
+          reports: 1, posts_per_day_override: null, history: [] }],
+        settings: [
+          { ...common, key: 'posts_per_day_new_account', group: 'posting', type: 'int', min: 0, max: 1000,
+            value: 3, default: 3, label_en: 'Daily posts for new accounts', label_bn: 'নতুন অ্যাকাউন্টের পোস্ট',
+            description_en: 'Daily allowance during the new-account period.', description_bn: 'দৈনিক সীমা।' },
+          { ...common, key: 'read_only_mode', group: 'site', type: 'bool', value: false, default: false,
+            min: null, max: null, label_en: 'Read-only mode', description_en: 'Pause writes for community members.' },
+          { ...common, key: 'view_counts_enabled', group: 'feed', type: 'bool', value: true, default: true,
+            min: null, max: null, label_en: 'View counts', description_en: 'Record views on detail pages.' }
+        ],
+        flags: [{ key: 'admin_ui', enabled: true, description_en: 'Controls access to the console.' },
+          { key: 'view_counts', enabled: true, description_en: 'Records views on detail pages.' }],
+        keywords: [{ ...common, word: 'fixture', match_type: 'whole_word', action: 'review' }],
+        businesses: [{ ...common, location_id: location.id, name_bn: 'নমুনা দোকান', name_en: 'Sample shop',
+          category: 'food', address_bn: 'নমুনা ঠিকানা', is_featured: true, verified_level: 1 }],
+        locations: [locationOption], location_options: [locationOption],
+        logs: [{ ...common, action: 'setting.save', actor_name: 'নমুনা', target: 'read_only_mode',
+          happened_at: createdAt, old_value: false, new_value: true, reason: 'Fixture change' }]
+      };
+      return Response.json(fixtures[section] ?? []);
     }
     case '/rest/v1/rpc/admin_report_queue':
       return Response.json([{

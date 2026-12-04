@@ -89,7 +89,8 @@ try {
       }), { getClientAddress: () => '127.0.0.1' });
       if (response.status !== status) throw new Error(`Could not render ${label} (${locale}): HTTP ${response.status}`);
       const html = await response.text();
-      if (!html.includes(`<html lang="${locale}">`)) throw new Error(`Wrong document language for ${path} (${locale})`);
+      const documentLocale = path.startsWith('/admin') ? 'en' : locale;
+      if (!html.includes(`<html lang="${documentLocale}">`)) throw new Error(`Wrong document language for ${path} (${locale})`);
       measurements.push(measure(html, path, staticHtml));
     }
     const largest = measurements.reduce((max, current) => current.total > max.total ? current : max);

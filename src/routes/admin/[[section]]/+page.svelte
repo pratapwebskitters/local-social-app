@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { page } from '$app/state';
+  import AdminTable from '$lib/components/admin/AdminTable.svelte';
+  import AdminCell from '$lib/components/admin/AdminCell.svelte';
   import { t, type TranslationKey } from '$lib/i18n';
   import { postCategoryLabels, businessCategoryLabel } from '$lib/i18n/labels';
   import { postCategories } from '$lib/data/posts';
@@ -11,7 +12,7 @@
   import type { PageProps } from './$types';
 
   let { data, form }: PageProps = $props();
-  let locale = $derived(page.data.locale ?? 'en');
+  const locale = 'en';
   const sections: Record<AdminSection, TranslationKey> = {
     dashboard:'adminDashboard', reports:'adminReports', posts:'adminPosts', comments:'comments', settings:'adminSettings',
     flags:'adminFlags', keywords:'adminKeywords', users:'adminUsers', businesses:'directory', locations:'adminLocations', logs:'adminLogs'
@@ -25,18 +26,28 @@
     reported:'adminReports', featured:'directoryFeatured', banned:'authorBanned', user:'adminRoleUser',
     admin:'adminRoleAdmin', moderator:'adminRoleModerator', setting:'adminSettings', post:'reportedPost', comment:'reportedComment'
   };
-  const metrics: Record<string, TranslationKey> = {
-    users_today:'adminUsersToday',users_week:'adminUsersWeek',active_posters:'adminActivePosters',
-    posts_today:'adminPostsToday',posts_week:'adminPostsWeek',comments_today:'adminCommentsToday',comments_week:'adminCommentsWeek',
-    reports_today:'adminReportsToday',reports_week:'adminReportsWeek',open_reports:'adminOpenReports',
-    hidden_posts:'adminHiddenPosts',bans:'adminBans'
+  const dashboardPeriods: { name: TranslationKey; values: [string, TranslationKey][] }[] = [
+    { name: 'adminToday', values: [['users_today','adminUsers'], ['posts_today','adminPosts'],
+      ['comments_today','comments'], ['reports_today','reportTotal']] },
+    { name: 'adminWeek', values: [['users_week','adminUsers'], ['posts_week','adminPosts'],
+      ['comments_week','comments'], ['reports_week','reportTotal'], ['active_posters','adminActivePosters']] }
+  ];
+  const headings: Record<string, TranslationKey[]> = {
+    users: ['publicName', 'adminAccountDetails', 'adminAction'],
+    businesses: ['adminNameEn', 'category', 'adminAction'],
+    locations: ['location', 'adminPath', 'adminAction'],
+    logs: ['adminAction', 'adminAuditTarget', 'adminAuditDetails'],
+    content: ['adminContent', 'adminState', 'adminAction']
   };
+  const danger = new Set(['delete','ban','limit','reset_name','dismiss','remove']);
+  let badField = $derived(form && 'field' in form ? form.field : undefined);
+  const criticalSettings = new Set(['read_only_mode','maintenance_banner_enabled','signups_open','auto_ban_enabled']);
   const actions: Record<string,TranslationKey> = {
     hide:'hideItem',unhide:'unhideItem',pin:'adminPin',unpin:'adminUnpin',delete:'deleteContent',restore:'adminRestore',
     dismiss:'adminDismiss',ban:'banAuthor',unban:'adminUnban',limit:'adminLimit',override:'adminOverride',reset_name:'adminResetName'
   };
   const roles: Record<string, TranslationKey> = {
-    user:'adminRoleUser', admin:'adminRoleAdmin', moderator:'adminRoleModerator', bn:'languageBengali', en:'languageEnglish'
+    user:'adminRoleUser', admin:'adminRoleAdmin', moderator:'adminRoleModerator', bn:'adminLanguageBengali', en:'languageEnglish'
   };
   const flags: Record<string, TranslationKey> = { admin_ui:'adminConsole', view_counts:'views' };
   const directoryCategories = ['food','grocery','services','health','clinic','pharmacy','coaching','electrician','transport'];
@@ -67,16 +78,24 @@
 </script>
 
 <svelte:head><title>{t(sections[data.section], locale)} | {t('adminConsole', locale)}</title></svelte:head>
-<h1>{t(sections[data.section], locale)}</h1>
+<div class="admin-console">
+  {#snippet navigation()}
+    <nav class="admin-nav" aria-label={t('adminConsole', locale)}>
+      {#each (data.admin ? adminSections : ['reports','posts'] as const) as section}
+        <a href={section === 'dashboard' ? '/admin' : '/admin/' + section}
+          aria-current={data.section === section ? 'page' : undefined}>{t(sections[section], locale)}</a>
+      {/each}
+    </nav>
+  {/snippet}
+  <aside class="admin-sidebar">{@render navigation()}</aside>
+  <details class="admin-mobile-menu">
+    <summary class="secondary">{t('adminMenu', locale)} · {t(sections[data.section], locale)}</summary>
+    {@render navigation()}
+  </details>
+  <div class="admin-workspace">
+    <h1>{t(sections[data.section], locale)}</h1>
 
-<nav class="admin-nav" aria-label={t('adminConsole', locale)}>
-  {#each (data.admin ? adminSections : ['reports','posts'] as const) as section}
-    <a href={section === 'dashboard' ? '/admin' : '/admin/' + section}
-      aria-current={data.section === section ? 'page' : undefined}>{t(sections[section], locale)}</a>
-  {/each}
-</nav>
-
-{#if form?.issue}<p class="form-error" role="alert">{t(form.issue, locale)}
+{#if form?.issue}<p class="notice-status notice-status-error" role="alert">{t(form.issue, locale)}
   {#if 'line' in form && form.line}{t('adminCsvLine', locale)} {formatNumber(Number(form.line), locale)}{/if}
 </p>{/if}
 {#if data.saved}<p role="status">{t('moderationSaved', locale)}</p>{/if}
@@ -117,48 +136,72 @@
   {/if}
 
   {#if data.section === 'dashboard' && data.dashboard}
-    <dl class="admin-statistics">
-      {#each Object.entries(metrics) as [key, label]}
-        <div class="post-card"><dt>{t(label, locale)}</dt><dd>{formatNumber(data.dashboard[key] ?? 0, locale)}</dd></div>
-      {/each}
-      {#each postCategories as category}
-        <div class="post-card"><dt>{t(postCategoryLabels[category], locale)}</dt>
-          <dd>{formatNumber(data.dashboard.categories?.[category] ?? 0, locale)}</dd></div>
-      {/each}
-    </dl>
+    <section class="admin-dashboard-section admin-attention">
+      <h2>{t('adminAttention', locale)}</h2>
+      <div class="admin-queues">
+        <a href="/admin/reports"><strong>{formatNumber(data.dashboard.open_reports ?? 0, locale)}</strong>
+          {t('adminOpenReports', locale)}</a>
+        <a href="/admin/posts?filter=hidden"><strong>{formatNumber(data.dashboard.hidden_posts ?? 0, locale)}</strong>
+          {t('adminHiddenPosts', locale)}</a>
+      </div>
+      <p>{t('adminBans', locale)} · {formatNumber(data.dashboard.bans ?? 0, locale)}</p>
+    </section>
+    {#each dashboardPeriods as period}
+      <section class="admin-dashboard-section">
+        <h2>{t(period.name, locale)}</h2>
+        <dl class="admin-metrics">
+          {#each period.values as [key, label]}
+            <div><dt>{t(label, locale)}</dt><dd>{formatNumber(data.dashboard[key] ?? 0, locale)}</dd></div>
+          {/each}
+        </dl>
+      </section>
+    {/each}
+    <section class="admin-dashboard-section">
+      <h2>{t('adminByCategory', locale)}</h2>
+      <dl class="admin-metrics">
+        {#each postCategories as category}
+          <div><dt>{t(postCategoryLabels[category], locale)}</dt><dd>{formatNumber(data.dashboard.categories?.[category] ?? 0, locale)}</dd></div>
+        {/each}
+      </dl>
+    </section>
   {:else if data.section === 'settings'}
     {#each Object.entries(grouped).filter(([, rows]) => rows.length) as [group, rows] (group)}
       <form method="POST" class="form-card">
         <h2>{t(groups[group], locale)}</h2>
         <input type="hidden" name="group" value={group} />
         {#each rows ?? [] as row (row.key)}
-          <div class="setting">
+          <div class="setting" class:admin-critical={criticalSettings.has(row.key)}>
             <label>
-              {locale === 'bn' ? row.label_bn : row.label_en}
+              {row.label_en}
               {#if row.type === 'bool'}
-                <select name={`setting:bool:${row.key}`} value={String(row.value)}>
+                <select name={`setting:bool:${row.key}`} value={String(row.value)} aria-invalid={badField === row.key || undefined} aria-describedby={badField === row.key ? `issue-${row.key}` : undefined}>
                   <option value="true">{t('adminEnabled', locale)}</option>
                   <option value="false">{t('adminDisabled', locale)}</option>
                 </select>
               {:else if row.type === 'enum'}
-                <select name={`setting:enum:${row.key}`} value={row.value}>
+                <select name={`setting:enum:${row.key}`} value={row.value} aria-invalid={badField === row.key || undefined} aria-describedby={badField === row.key ? `issue-${row.key}` : undefined}>
                   {#each row.choices ?? [] as choice}<option value={choice}>{settingValue(choice)}</option>{/each}
                 </select>
               {:else if row.type === 'int'}
-                <input name={`setting:int:${row.key}`} type="number" min={row.min} max={row.max} value={row.value} required />
+                <input name={`setting:int:${row.key}`} type="number" min={row.min} max={row.max} value={row.value} required aria-invalid={badField === row.key || undefined} aria-describedby={badField === row.key ? `issue-${row.key}` : undefined} />
               {:else}
-                <input name={`setting:text:${row.key}`} maxlength={row.max} value={row.value} />
+                <input name={`setting:text:${row.key}`} maxlength={row.max} value={row.value} aria-invalid={badField === row.key || undefined} aria-describedby={badField === row.key ? `issue-${row.key}` : undefined} />
               {/if}
             </label>
-            <p>{locale === 'bn' ? row.description_bn : row.description_en}</p>
+            {#if badField === row.key}<p class="form-error" id={`issue-${row.key}`}>{t('adminFieldInvalid', locale)}</p>{/if}
+            {#if criticalSettings.has(row.key)}<span class="admin-badge admin-badge-danger">{t('adminSensitive', locale)}</span>{/if}
+            <p>{row.description_en}</p>
             <p class="form-note">{t('adminDefault', locale)} {settingValue(row.default)}
               {#if row.min !== null && row.max !== null}
                 · {t('adminAllowed', locale)} {formatNumber(row.min, locale)}–{formatNumber(row.max, locale)}
+              {:else if row.choices?.length}
+                · {t('adminAllowed', locale)} {row.choices.map(settingValue).join(', ')}
+              {:else if row.type === 'bool'}
+                · {t('adminAllowed', locale)} {settingValue(true)}, {settingValue(false)}
               {/if}
             </p>
-            {#if row.updated_by}
-              <p class="form-note">{t('adminLastChanged', locale)} {row.changed_by ?? '—'} · {formatDate(row.updated_at, locale)}</p>
-            {/if}
+            <p class="form-note">{t('adminLastChanged', locale)} {row.changed_by ?? t('adminSystem', locale)}
+              {#if row.updated_at} · {formatDate(row.updated_at, locale)}{/if}</p>
           </div>
         {/each}
         <div class="admin-actions">
@@ -169,20 +212,40 @@
     {/each}
   {:else if data.section === 'flags'}
     {#each data.items as row (row.key)}
+      {@const metadata = row.key === 'view_counts' ? data.viewCountSetting : null}
       <form method="POST" class="form-card">
         <h2>{flags[row.key] ? t(flags[row.key], locale) : row.key}</h2>
-        <p>{locale === 'bn' ? row.description_bn : row.description_en}</p>
-        <input type="hidden" name="op" value="flag" /><input type="hidden" name="flag" value={row.key} />
-        <label>{t('adminState', locale)}
-          <select name="enabled" value={String(row.enabled)} disabled={row.key === 'admin_ui'}>
-            <option value="true">{t('adminEnabled', locale)}</option><option value="false">{t('adminDisabled', locale)}</option>
-          </select>
-        </label>
-        {#if row.key !== 'admin_ui'}<button class="primary">{t('adminSave', locale)}</button>{/if}
+        <div class="setting">
+          <p>{row.description_en}</p>
+          <input type="hidden" name="op" value="flag" /><input type="hidden" name="flag" value={row.key} />
+          <label>{t('adminState', locale)}
+            <select name="enabled" value={String(row.enabled)} disabled={row.key === 'admin_ui'}
+              aria-invalid={badField === row.key || undefined} aria-describedby={badField === row.key ? `issue-${row.key}` : undefined}>
+              <option value="true">{t('adminEnabled', locale)}</option><option value="false">{t('adminDisabled', locale)}</option>
+            </select>
+          </label>
+          {#if badField === row.key}<p class="form-error" id={`issue-${row.key}`}>{t('adminFieldInvalid', locale)}</p>{/if}
+          <p class="form-note">
+            {#if row.key === 'admin_ui' || row.key === 'view_counts'}
+              {t('adminDefault', locale)} {settingValue(row.key === 'view_counts')} ·
+            {/if}
+            {t('adminAllowed', locale)} {settingValue(true)}, {settingValue(false)}
+          </p>
+          {#if metadata}
+            <p class="form-note">{t('adminLastChanged', locale)} {metadata.changed_by ?? t('adminSystem', locale)}
+              {#if metadata.updated_at} · {formatDate(metadata.updated_at, locale)}{/if}</p>
+          {/if}
+        </div>
+        {#if row.key !== 'admin_ui'}
+          <div class="admin-actions">
+            <button class="primary">{t('adminSave', locale)}</button>
+            {#if row.key === 'view_counts'}<button class="secondary" name="reset_flag" value="true">{t('adminReset', locale)}</button>{/if}
+          </div>
+        {/if}
       </form>
     {/each}
   {:else if data.section === 'keywords'}
-    <form method="POST" class="form-card">
+    <form method="POST" class="form-card admin-keyword-test">
       <label>{t('adminTestSentence', locale)} <textarea name="sentence" rows="3" maxlength="10000" required></textarea></label>
       <button class="secondary" name="op" value="test_keyword">{t('adminTest', locale)}</button>
       {#if form?.matches}
@@ -205,7 +268,7 @@
         </select></label>
         <div class="admin-actions">
           <button class="primary" name="operation" value="save">{t(row ? 'adminSave' : 'adminAdd', locale)}</button>
-          {#if row}<button class="secondary" name="operation" value="remove">{t('deleteContent', locale)}</button>{/if}
+          {#if row}<button class="secondary admin-danger" name="operation" value="remove">{t('deleteContent', locale)}</button>{/if}
         </div>
       </form>
     {/snippet}
@@ -213,25 +276,49 @@
     {#each data.items as row (row.id)}{@render keyword(row)}{/each}
   {:else if data.section === 'businesses'}
     <details class="post-card"><summary>{t('adminAddBusiness', locale)}</summary>
-      <form class="form-card" method="POST"><BusinessFields {locale} locations={data.locations} /></form>
+      <form class="form-card" method="POST"><BusinessFields locations={data.locations} /></form>
     </details>
     <form class="form-card" method="POST" enctype="multipart/form-data">
       <label>{t('adminCsv', locale)} <input type="file" name="csv" accept=".csv,text/csv" required /></label>
       <button class="secondary" name="op" value="import">{t('adminImport', locale)}</button>
     </form>
-    {#each data.items as row (row.id)}
-      <details class="post-card">
-        <summary>{locale === 'bn' ? row.name_bn : row.name_en}
-          {#if row.is_hidden} · {t('itemHidden', locale)}{/if}
-        </summary>
-        <form class="form-card" method="POST"><BusinessFields item={row} {locale} locations={data.locations} /></form>
-      </details>
-    {/each}
+    <AdminTable headings={headings.businesses.map(key => t(key, locale))} label={t(sections[data.section], locale)}>
+      {#each data.items as row (row.id)}
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <tr role="row">
+        <AdminCell label={t('adminNameEn', locale)}>
+          <strong>{row.name_en}</strong>
+          {#if row.name_bn}<p lang="bn">{row.name_bn}</p>{/if}
+        </AdminCell>
+        <AdminCell label={t('category', locale)}>
+          <p>{t(businessCategoryLabel(row.category), locale)}</p>
+          {#if row.is_hidden}<span class="admin-badge admin-badge-danger">{t('itemHidden', locale)}</span>{/if}
+          {#if row.is_featured}<span class="admin-badge admin-badge-attention">{t('directoryFeatured', locale)}</span>{/if}
+        </AdminCell>
+        <AdminCell label={t('adminAction', locale)}>
+          <details><summary>{t('editContent', locale)}</summary>
+        <form class="form-card" method="POST"><BusinessFields item={row} locations={data.locations} /></form>
+          </details>
+        </AdminCell>
+        </tr>
+      {/each}
+    </AdminTable>
   {:else if data.section === 'locations'}
-    {#each data.items as row (row.id)}
-      <details class="post-card location" style:--depth={Math.max(0, Math.min(4, row.path.split('/').filter(Boolean).length - 1))}>
-        <summary>{locale === 'bn' ? row.display_bn : row.display_en}</summary>
-        <p class="admin-code">{row.path}</p>
+    <AdminTable headings={headings.locations.map(key => t(key, locale))} label={t(sections[data.section], locale)}>
+      {#each data.items as row (row.id)}
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <tr role="row">
+        <AdminCell label={t('location', locale)}>
+          <strong>{row.display_en}</strong>
+          {#if row.display_bn}<p lang="bn">{row.display_bn}</p>{/if}
+          {#if row.is_launch_zone}<span class="admin-badge">{t('adminLaunchZone', locale)}</span>{/if}
+          {#if row.bn_verified}<span class="admin-badge">{t('adminVerifiedName', locale)}</span>{/if}
+        </AdminCell>
+        <AdminCell label={t('adminPath', locale)}>
+          <code class="admin-code">{row.path}</code>
+        </AdminCell>
+        <AdminCell label={t('adminAction', locale)}>
+          <details><summary>{t('editContent', locale)}</summary>
         <form class="form-card" method="POST">
           <input type="hidden" name="op" value="location" /><input type="hidden" name="id" value={row.id} />
           <label>{t('adminNameBn', locale)} <input name="name_bn" value={row.display_bn} maxlength="120" required /></label>
@@ -240,16 +327,24 @@
           <label><span><input type="checkbox" name="verified" checked={row.bn_verified} /> {t('adminVerifiedName', locale)}</span></label>
           <button class="primary">{t('adminSave', locale)}</button>
         </form>
-      </details>
-    {/each}
+          </details>
+        </AdminCell>
+        </tr>
+      {/each}
+    </AdminTable>
   {:else if data.section === 'users'}
-    {#each data.items as row (row.id)}
-      <article class="post-card">
-        <h2>{row.display_name}</h2>
+    <AdminTable headings={headings.users.map(key => t(key, locale))} label={t(sections[data.section], locale)}>
+      {#each data.items as row (row.id)}
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <tr role="row">
+        <AdminCell label={t('publicName', locale)}>
+          <strong>{row.display_name}</strong>
+        </AdminCell>
+        <AdminCell label={t('adminAccountDetails', locale)}>
         {#if row.email}<p>{row.email}</p>{/if}
-        <p>{t(roles[row.role], locale)} · {locale === 'bn' ? row.location_bn : row.location_en}</p>
+        <p>{t(roles[row.role], locale)} · {row.location_en}</p>
         <p class="post-meta">{t('adminJoined', locale)} {formatDate(row.created_at, locale)}
-          {#if row.is_banned} · {t('authorBanned', locale)}{/if}
+          {#if row.is_banned} <span class="admin-badge admin-badge-danger">{t('adminBannedStatus', locale)}</span>{/if}
         </p>
         <p>{t('adminPosts', locale)} {formatNumber(row.posts, locale)} · {t('comments', locale)} {formatNumber(row.comments, locale)} ·
           {t('reportTotal', locale)} {formatNumber(row.reports, locale)}</p>
@@ -261,9 +356,11 @@
             {#if history.reason} · {history.reason}{/if}</p>
           {/each}
         </details>{/if}
+        </AdminCell>
+        <AdminCell label={t('adminAction', locale)}>
         {#each [row.id === data.viewerId ? null : row.is_banned ? 'unban' : 'ban', row.id === data.viewerId ? null : 'limit', 'override', 'reset_name'] as operation}
           {#if operation}
-            <details><summary>{t(actions[operation], locale)}</summary>
+            <details><summary class:admin-danger={danger.has(operation)}>{t(actions[operation], locale)}</summary>
               <form class="form-card" method="POST">
                 <input type="hidden" name="op" value="user" /><input type="hidden" name="id" value={row.id} />
                 <input type="hidden" name="operation" value={operation} />
@@ -275,33 +372,57 @@
                   <p class="form-note">{t(operation === 'limit' ? 'adminLimitNote' : 'adminOverrideNote', locale)}</p>
                 {/if}
                 <label>{t('adminReason', locale)} <input name="reason" required maxlength="500" /></label>
-                <button class="secondary">{t(actions[operation], locale)}</button>
+                <button class="secondary" class:admin-danger={danger.has(operation)}>{t(actions[operation], locale)}</button>
               </form>
             </details>
           {/if}
         {/each}
-      </article>
-    {/each}
+        </AdminCell>
+        </tr>
+      {/each}
+    </AdminTable>
   {:else if data.section === 'logs'}
-    {#each data.items as row (row.id)}
-      <details class="post-card">
-        <summary><span class="admin-code">{row.action}</span> · {formatDate(row.happened_at, locale)}</summary>
-        <p>{row.actor_name ?? t('adminSystem', locale)} · <span class="admin-code">{row.target}</span></p>
-        {#if row.reason}<p>{row.reason}</p>{/if}
+    <AdminTable headings={headings.logs.map(key => t(key, locale))} label={t(sections[data.section], locale)}>
+      {#each data.items as row (row.id)}
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <tr role="row">
+        <AdminCell label={t('adminAction', locale)}>
+          <strong class="admin-code">{row.action}</strong>
+          <p>{formatDate(row.happened_at, locale)}</p>
+        </AdminCell>
+        <AdminCell label={t('adminAuditTarget', locale)}>
+          <p>{row.actor_name ?? t('adminSystem', locale)}</p>
+          <code class="admin-code">{row.target}</code>
+          {#if row.reason}<p>{row.reason}</p>{/if}
+        </AdminCell>
+        <AdminCell label={t('adminAuditDetails', locale)}>
+          <details><summary>{t('adminAuditDetails', locale)}</summary>
         <h3>{t('adminBefore', locale)}</h3><pre>{JSON.stringify(row.old_value, null, 2)}</pre>
         <h3>{t('adminAfter', locale)}</h3><pre>{JSON.stringify(row.new_value, null, 2)}</pre>
-      </details>
-    {/each}
+          </details>
+        </AdminCell>
+        </tr>
+      {/each}
+    </AdminTable>
   {:else if data.section === 'reports' || data.section === 'posts' || data.section === 'comments'}
-    {#each data.items as row (row.id)}
-      <article class="post-card">
-        <h2>{row.title || t(row.kind === 'post' ? 'reportedPost' : 'reportedComment', locale)}</h2>
-        <p class="post-meta">{row.author_name} · {formatDate(row.created_at, locale)}
-          {#if row.hidden} · {t('itemHidden', locale)}{/if}
-          {#if row.deleted} · {t('adminDeleted', locale)}{/if}
-          {#if row.pinned} · {t('adminPinned', locale)}{/if}
-        </p>
-        <p>{row.body}</p>
+    <AdminTable headings={headings.content.map(key => t(key, locale))} label={t(sections[data.section], locale)}>
+      {#each data.items as row (row.id)}
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <tr role="row">
+        <AdminCell label={t('adminContent', locale)}>
+          <strong>{row.title || t(row.kind === 'post' ? 'reportedPost' : 'reportedComment', locale)}</strong>
+          <p class="post-meta">{row.author_name} · {formatDate(row.created_at, locale)}</p>
+          <p class="post-body">{row.body}</p>
+        </AdminCell>
+        <AdminCell label={t('adminState', locale)}>
+          <div class="admin-actions">
+            {#if row.hidden}<span class="admin-badge admin-badge-danger">{t('itemHidden', locale)}</span>{/if}
+            {#if row.deleted}<span class="admin-badge admin-badge-danger">{t('adminDeleted', locale)}</span>{/if}
+            {#if row.pinned}<span class="admin-badge">{t('adminPinned', locale)}</span>{/if}
+            {#if row.banned}<span class="admin-badge admin-badge-danger">{t('adminBannedStatus', locale)}</span>{/if}
+            {#if row.report_count || row.keyword_review}<span class="admin-badge admin-badge-attention">{t('adminReportedStatus', locale)}</span>{/if}
+            {#if !row.hidden && !row.deleted}<span class="admin-badge">{t('itemVisible', locale)}</span>{/if}
+          </div>
         {#if row.report_count || row.keyword_review}
           <p>{t('reportTotal', locale)} {formatNumber(row.report_count, locale)}
             {#if row.keyword_review} · {t('adminKeywordReview', locale)}{/if}
@@ -312,6 +433,8 @@
             {/each}
           </ul>
         {/if}
+        </AdminCell>
+        <AdminCell label={t('adminAction', locale)}>
         <div class="admin-actions">
           {#each [row.hidden ? 'unhide' : 'hide', row.deleted ? 'restore' : 'delete',
             row.kind === 'post' && !row.deleted ? (row.pinned ? 'unpin' : 'pin') : null,
@@ -319,7 +442,7 @@
             {#if operation}
               <form method="POST">
                 <input type="hidden" name="op" value="content" /><input type="hidden" name="id" value={row.id} />
-                <button class="secondary" name="operation" value={operation}>{t(actions[operation], locale)}</button>
+                <button class="secondary" class:admin-danger={danger.has(operation)} name="operation" value={operation}>{t(actions[operation], locale)}</button>
               </form>
             {/if}
           {/each}
@@ -329,12 +452,14 @@
             <form class="form-card" method="POST">
               <input type="hidden" name="op" value="user" /><input type="hidden" name="id" value={row.author_id} />
               <label>{t('adminReason', locale)} <input name="reason" maxlength="500" required /></label>
-              <button class="secondary" name="operation" value="ban">{t('banAuthor', locale)}</button>
+              <button class="secondary admin-danger" name="operation" value="ban">{t('banAuthor', locale)}</button>
             </form>
           </details>
         {/if}
-      </article>
-    {/each}
+        </AdminCell>
+        </tr>
+      {/each}
+    </AdminTable>
   {/if}
   {#if filtersVisible && !data.items.length}<p class="empty-state">{t('adminEmpty', locale)}</p>{/if}
   <div class="admin-actions">
@@ -342,17 +467,5 @@
     {#if data.more}<a class="secondary" href={link(data.filters.page + 1)}>{t('adminNext', locale)}</a>{/if}
   </div>
 {/if}
-
-<style>
-  .admin-nav,.admin-actions { display:flex; flex-wrap:wrap; gap:0.375rem; }
-  .admin-nav a { display:inline-flex; min-height:44px; align-items:center; padding:0.25rem 0.5rem; color:var(--green); }
-  .admin-nav a[aria-current] { font-weight:700; text-decoration-thickness:3px; }
-  form.form-card, article, details.post-card, .admin-statistics { margin-block:0.75rem; }
-  .admin-statistics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.5rem; }
-  dt,dd { margin:0; }
-  dd { font-size:1.5rem; }
-  .setting { display:grid; gap:0.25rem; border-top:1px solid var(--border); padding-block:0.75rem; overflow-wrap:anywhere; }
-  .admin-code,pre { overflow-wrap:anywhere; white-space:pre-wrap; }
-  summary { min-height:44px; padding-block:0.55rem; cursor:pointer; }
-  .location { margin-inline-start:calc(var(--depth)*0.35rem); }
-</style>
+  </div>
+</div>

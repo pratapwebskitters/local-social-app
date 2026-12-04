@@ -27,6 +27,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     event.locals.settings = await publicSiteSettings(event.fetch);
     if (!offlineLocale && !event.cookies.get(localeCookie)) event.locals.locale = event.locals.settings.default_language;
   }
+  if (adminRoute) event.locals.locale = 'en';
   const render = async () => {
     const response = await resolve(event, {
       transformPageChunk: ({ html }) => html.replace('<html lang="en">', `<html lang="${event.locals.locale}">`)
