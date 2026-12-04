@@ -4,6 +4,10 @@
   "main": ".svelte-kit/cloudflare/_worker.js",
   "compatibility_date": "2026-11-29",
   "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "vars": {
+    "PUBLIC_SITE_URL": "https://local-social-app.pratap-maity.workers.dev"
+  },
   "assets": {
     "binding": "ASSETS",
     "directory": ".svelte-kit/cloudflare"

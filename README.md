@@ -23,7 +23,10 @@ and the profile table.
    `http://localhost:5173/auth/callback` and `https://<app-domain>/auth/callback`.
    Use the actual local origin and port printed by Vite.
 4. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` as runtime variables in the
-   deployed Cloudflare Worker’s settings.
+   deployed Cloudflare Worker’s settings. Wrangler preserves dashboard variables
+   through `keep_vars`. It declares `PUBLIC_SITE_URL` as a public runtime binding.
+   Supabase variables are read at runtime and the app currently derives its
+   origin from the request URL.
 
 The app exchanges the authorization code using PKCE and keeps the session in
 HTTP-only cookies. Signed-in users complete onboarding before accessing community
