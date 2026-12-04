@@ -7,7 +7,7 @@ design must allow adding more towns/districts later by adding DATA, not code.
 
 ## Users and conditions
 - Low-end Android phones, patchy 4G, limited data. Mostly Bengali speakers.
-- Solo developer, near-zero budget: free tiers only (Cloudflare Pages, Supabase free, Google OAuth).
+- Solo developer, near-zero budget: free tiers only (Cloudflare Workers, Supabase free, Google OAuth).
 
 ## Stack (do not change without asking)
 - SvelteKit (Svelte 5, TypeScript), adapter-cloudflare

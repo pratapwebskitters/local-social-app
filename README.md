@@ -22,8 +22,8 @@ and the profile table.
    app callbacks to the redirect allow list, for example
    `http://localhost:5173/auth/callback` and `https://<app-domain>/auth/callback`.
    Use the actual local origin and port printed by Vite.
-4. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` as Cloudflare
-   Pages environment variables for the deployed site.
+4. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` as runtime variables in the
+   deployed Cloudflare Worker’s settings.
 
 The app exchanges the authorization code using PKCE and keeps the session in
 HTTP-only cookies. Signed-in users complete onboarding before accessing community
@@ -35,19 +35,27 @@ Review the privacy and terms pages before publishing the first consent version.
 
 - `npm run check` runs strict Svelte and TypeScript diagnostics.
 - `npm test` checks name validation and location path derivation.
-- `npm run build` builds the Cloudflare Pages output. Prerendering uses a local
+- `npm run build` builds the Cloudflare Workers output. Prerendering uses a local
   Cloudflare emulator that needs permission to bind to loopback.
 - `npm run check:size` builds and lists cold-load gzipped JavaScript for the
   feed, offline, privacy, terms, post detail, composer, onboarding, directory,
   and admin. It enforces 15 kB for the feed and read-only pages and 70 kB for
   the five interactive routes. See the [bundle report](docs/bundle-report.md).
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-Set the build command to `npm run check:size` and the output directory to
-`.svelte-kit/cloudflare`. The adapter writes the Pages worker and routing files
-into that directory. Enable the `nodejs_compat` compatibility flag in Pages
-and use HTTPS in production for service worker support.
+In the Worker’s **Settings → Builds**, use the repository root and enter:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run check:size` |
+| Deploy command | `npx wrangler deploy` |
+
+The checked-in `wrangler.jsonc` targets the Worker named `local-social-app`.
+Match its `name` to the Worker connected in the dashboard. The adapter writes
+the Worker entry to `.svelte-kit/cloudflare/_worker.js` and static assets to
+`.svelte-kit/cloudflare`, bound as `ASSETS`. Use HTTPS in production for service
+worker support.
 
 The production service worker caches the app shell and will precache
 `static/locations.v2.json` when the versioned location data is supplied.
