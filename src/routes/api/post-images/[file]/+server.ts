@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { Locale } from '$lib/i18n';
 import { localizedError } from '$lib/i18n/errors.server';
 import { previewDimensions } from '$lib/data/post-preview';
-import { imageByteLimit, previewByteLimit, imageFormat, isImageFilename, isPreviewFilename, storePostImage } from '$lib/data/posts';
+import { previewByteLimit, imageFormat, isImageFilename, isPreviewFilename, storePostImage } from '$lib/data/posts';
 import { postRequest } from '$lib/data/supabase.server';
 import type { RequestHandler } from './$types';
 
@@ -34,7 +34,7 @@ export const POST: RequestHandler = async (event) => {
   if (event.request.headers.get('origin') !== event.url.origin || !session) localizedError(locale, 403);
   if (!isImageFilename(file)) localizedError(locale, 400);
   const preview = isPreviewFilename(file);
-  const bytes = await readImage(event.request, locale, preview ? previewByteLimit : imageByteLimit);
+  const bytes = await readImage(event.request, locale, preview ? previewByteLimit : event.locals.settings.max_image_kb * 1024);
   const format = imageFormat(bytes);
   if (!format || !file.endsWith(`.${format.extension}`)) localizedError(locale, 415);
 

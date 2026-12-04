@@ -27,7 +27,8 @@
       <p>{t('deleteConfirmText', locale)}</p>
     {:else if data.post}
       <PostCategoryField {locale} category={data.post.category} />
-      <PostTextFields {locale} title={data.post.title} body={data.post.body} />
+      <PostTextFields {locale} title={data.post.title} body={data.post.body}
+        titleMax={page.data.settings.post_title_max} bodyMax={page.data.settings.post_body_max} />
       {#each data.post.post_media as image}
         {#if image.kind === 'image' && image.object_path}
           <label class="existing-image">

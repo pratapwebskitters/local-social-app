@@ -13,121 +13,108 @@ build for machine-readable output.
 
 | Route | Gzipped bytes | Budget bytes | Initial entries | Result |
 | --- | ---: | ---: | ---: | --- |
-| Feed (`/`) | 2,238 | 15,000 | 2 | Pass |
+| Feed (`/`) | 2,176 | 15,000 | 2 | Pass |
 | Offline (`/offline`) | 0 | 15,000 | 0 | Pass |
 | Privacy (`/privacy`) | 0 | 15,000 | 0 | Pass |
 | Grievance (`/grievance`) | 0 | 15,000 | 0 | Pass |
 | Terms (`/terms`) | 0 | 15,000 | 0 | Pass |
 | Sign in (`/sign-in`) | 0 | 15,000 | 0 | Pass |
 | Profile (`/profile`) | 0 | 15,000 | 0 | Pass |
-| Post detail (`/posts/[id]`) | 60,001 | 70,000 | 28 | Pass |
+| Post detail (`/posts/[id]`) | 64,683 | 70,000 | 29 | Pass |
 | Edit post (`/posts/[id]/manage/edit`) | 0 | 70,000 | 0 | Pass |
 | Delete confirmation (`/posts/[id]/manage/delete`) | 0 | 70,000 | 0 | Pass |
-| Create post (`/posts/new`) | 56,481 | 70,000 | 27 | Pass |
-| Onboarding (`/onboarding`) | 55,382 | 70,000 | 23 | Pass |
-| Directory (`/directory`) | 51,305 | 70,000 | 21 | Pass |
-| Admin (`/admin`) | 52,457 | 70,000 | 23 | Pass |
+| Create post (`/posts/new`) | 61,094 | 70,000 | 27 | Pass |
+| Onboarding (`/onboarding`) | 60,234 | 70,000 | 24 | Pass |
+| Directory (`/directory`) | 56,093 | 70,000 | 22 | Pass |
+| Admin dashboard (`/admin`) | 0 | 70,000 | 0 | Pass |
+| Admin settings (`/admin/settings`) | 0 | 70,000 | 0 | Pass |
+| Admin flags (`/admin/flags`) | 0 | 70,000 | 0 | Pass |
+| Admin keywords (`/admin/keywords`) | 0 | 70,000 | 0 | Pass |
+| Admin reports (`/admin/reports`) | 0 | 70,000 | 0 | Pass |
+| Admin posts (`/admin/posts`) | 0 | 70,000 | 0 | Pass |
+| Admin comments (`/admin/comments`) | 0 | 70,000 | 0 | Pass |
+| Admin businesses (`/admin/businesses`) | 0 | 70,000 | 0 | Pass |
+| Admin locations (`/admin/locations`) | 0 | 70,000 | 0 | Pass |
+| Admin users (`/admin/users`) | 0 | 70,000 | 0 | Pass |
+| Admin logs (`/admin/logs`) | 0 | 70,000 | 0 | Pass |
 
-## Shared chunks
+## Initial chunks
 
-The five hydrated routes each load these chunks.
+Admin, edit and delete confirmation, and the read-only pages above render without initial client JavaScript. The remaining routes load the chunks listed below.
 
-| Module | File | Gzipped bytes |
-| --- | --- | ---: |
-| index-client | `_app/immutable/chunks/DWEibFYH.js` | 15,211 |
-| entry | `_app/immutable/chunks/I9sF1oqH.js` | 10,803 |
-| index | `_app/immutable/chunks/C0MCCXOZ.js` | 7,822 |
-| entry/app | `_app/immutable/entry/app.BbA7jCup.js` | 3,588 |
-| attributes | `_app/immutable/chunks/c4TA4vRp.js` | 2,889 |
-| state.svelte | `_app/immutable/chunks/CFY1pyHq.js` | 2,836 |
-| nodes/0 | `_app/immutable/nodes/0.BFfHyA1z.js` | 1,229 |
-| routing | `_app/immutable/chunks/DhUA9Vhk.js` | 1,096 |
-| if | `_app/immutable/chunks/D_QvMHsA.js` | 892 |
-| props | `_app/immutable/chunks/DqPSrKC1.js` | 599 |
-| LegalLinks | `_app/immutable/chunks/dvi61IMG.js` | 373 |
-| svelte-head | `_app/immutable/chunks/KkmbDMux.js` | 323 |
-| client | `_app/immutable/chunks/FFIlhhLp.js` | 301 |
-| this | `_app/immutable/chunks/CWhHxG44.js` | 290 |
-| snippet | `_app/immutable/chunks/Cb1r17oR.js` | 170 |
-| index | `_app/immutable/chunks/CXAvkJnX.js` | 142 |
-| disclose-version | `_app/immutable/chunks/o9mSae_D.js` | 137 |
-| entry/start | `_app/immutable/entry/start.B2GV1pKd.js` | 108 |
+### Shared by the hydrated routes
+
+| Chunk | Gzipped bytes |
+| --- | ---: |
+| `_app/immutable/chunks/D1su-BZz.js` | 15,273 |
+| `_app/immutable/chunks/COw1PNf8.js` | 11,619 |
+| `_app/immutable/chunks/q76YYY9H.js` | 10,798 |
+| `_app/immutable/entry/app.BckT-0NW.js` | 3,625 |
+| `_app/immutable/chunks/RZsxMg14.js` | 2,906 |
+| `_app/immutable/chunks/DK4ISTSC.js` | 2,835 |
+| `_app/immutable/nodes/0.C4ekEoCL.js` | 1,600 |
+| `—` | 1,265 |
+| `_app/immutable/chunks/Br6E16Gt.js` | 1,097 |
+| `_app/immutable/chunks/BXlFc9JD.js` | 891 |
+| `_app/immutable/chunks/Br5AfeJx.js` | 599 |
+| `_app/immutable/chunks/DVDCrm9d.js` | 372 |
+| `_app/immutable/chunks/Nn9-591W.js` | 324 |
+| `_app/immutable/chunks/BwugW2Pk.js` | 322 |
+| `_app/immutable/chunks/6dUf2OaY.js` | 301 |
+| `_app/immutable/chunks/Il84UV_I.js` | 289 |
+| `_app/immutable/chunks/zhS7d4pb.js` | 169 |
+| `_app/immutable/chunks/CE3EeMFe.js` | 145 |
+| `_app/immutable/chunks/CRVdLUv2.js` | 137 |
+| `_app/immutable/entry/start.DN4Ci-Mw.js` | 108 |
 
 ### Feed
 
-The feed loads two small scripts without Svelte hydration. The three legal pages, edit and delete confirmation also render without hydration.
-
-| Module | File | Gzipped bytes |
-| --- | --- | ---: |
-| Post actions | `post-actions.js` | 1,154 |
-| Feed interactions | `feed.js` | 1,084 |
+| Chunk | Gzipped bytes |
+| --- | ---: |
+| `post-actions.js` | 1,092 |
+| `feed.js` | 1,084 |
 
 ### Post detail
 
-These entries load alongside the shared chunks.
-
-| Module | File | Gzipped bytes |
-| --- | --- | ---: |
-| nodes/10 | `_app/immutable/nodes/10.DGzrBVDw.js` | 5,002 |
-| PostImages | `_app/immutable/chunks/BW-ezIIZ.js` | 1,712 |
-| Post actions | `post-actions.js` | 1,154 |
-| Inline scripts | `—` | 1,086 |
-| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
-| posts | `_app/immutable/chunks/DGFC7Atm.js` | 335 |
-| format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
-| labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
-| comment-links | `_app/immutable/chunks/CRO3MLMq.js` | 174 |
-| reports | `_app/immutable/chunks/B4f30OlR.js` | 114 |
+| Chunk | Gzipped bytes |
+| --- | ---: |
+| `_app/immutable/nodes/10.DXX-yAHK.js` | 5,059 |
+| `_app/immutable/chunks/4dcNGlYR.js` | 1,543 |
+| `post-actions.js` | 1,092 |
+| `_app/immutable/chunks/g9PH_h8P.js` | 1,017 |
+| `_app/immutable/chunks/DQzEK6sB.js` | 406 |
+| `_app/immutable/chunks/CxSmj9oT.js` | 324 |
+| `_app/immutable/chunks/r96sQEfb.js` | 279 |
+| `_app/immutable/chunks/CRO3MLMq.js` | 174 |
+| `_app/immutable/chunks/B4f30OlR.js` | 114 |
 
 ### Create post
 
-These entries load alongside the shared chunks.
-
-| Module | File | Gzipped bytes |
-| --- | --- | ---: |
-| nodes/12 | `_app/immutable/nodes/12.Nm1KhWdm.js` | 3,182 |
-| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
-| Inline scripts | `—` | 932 |
-| PostTextFields | `_app/immutable/chunks/GeI7KF1F.js` | 761 |
-| select | `_app/immutable/chunks/DXcq5esb.js` | 585 |
-| posts | `_app/immutable/chunks/DGFC7Atm.js` | 335 |
-| format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
-| labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
-| locations | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
+| Chunk | Gzipped bytes |
+| --- | ---: |
+| `_app/immutable/nodes/12.r9SNQqVj.js` | 3,297 |
+| `_app/immutable/chunks/g9PH_h8P.js` | 1,017 |
+| `_app/immutable/chunks/yjh51Nuz.js` | 786 |
+| `_app/immutable/chunks/0zPt9YU4.js` | 584 |
+| `_app/immutable/chunks/CxSmj9oT.js` | 324 |
+| `_app/immutable/chunks/r96sQEfb.js` | 279 |
+| `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
 ### Onboarding
 
-These entries load alongside the shared chunks.
-
-| Module | File | Gzipped bytes |
-| --- | --- | ---: |
-| nodes/9 | `_app/immutable/nodes/9.BpU1QNev.js` | 4,137 |
-| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
-| select | `_app/immutable/chunks/DXcq5esb.js` | 585 |
-| Inline scripts | `—` | 577 |
-| locations | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
+| Chunk | Gzipped bytes |
+| --- | ---: |
+| `_app/immutable/nodes/9.DnEWNIc7.js` | 4,182 |
+| `_app/immutable/chunks/g9PH_h8P.js` | 1,017 |
+| `_app/immutable/chunks/0zPt9YU4.js` | 584 |
+| `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
 ### Directory
 
-These entries load alongside the shared chunks.
-
-| Module | File | Gzipped bytes |
-| --- | --- | ---: |
-| nodes/4 | `_app/immutable/nodes/4.BxpS_2Af.js` | 1,451 |
-| Inline scripts | `—` | 766 |
-| labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
-
-### Admin
-
-These entries load alongside the shared chunks.
-
-| Module | File | Gzipped bytes |
-| --- | --- | ---: |
-| nodes/3 | `_app/immutable/nodes/3.D5cJiQon.js` | 1,479 |
-| forms | `_app/immutable/chunks/Bw3jqGMG.js` | 1,012 |
-| Inline scripts | `—` | 719 |
-| format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
-| reports | `_app/immutable/chunks/B4f30OlR.js` | 114 |
+| Chunk | Gzipped bytes |
+| --- | ---: |
+| `_app/immutable/nodes/4.CsWT_zUn.js` | 1,452 |
+| `_app/immutable/chunks/r96sQEfb.js` | 279 |
 
 ## Feed with and without JavaScript
 

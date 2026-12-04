@@ -1,3 +1,4 @@
+import { isRuleIssue } from '$lib/data/rule-failures';
 import { takeSignOutConfirmation } from '$lib/data/auth.server';
 import { siteOrigin } from '$lib/data/post-engagement.server';
 import { isPostCategory, listFeed, readFeedCursor } from '$lib/data/posts';
@@ -19,6 +20,7 @@ export const load: PageServerLoad = async (event) => {
   }
   const deleted = event.cookies.get('egra-delete-confirmation');
   if (deleted) event.cookies.delete('egra-delete-confirmation', { path: '/' });
+  const likeIssue = event.url.searchParams.get('like-issue');
   const { locale } = event.locals;
   return {
     category, locale, deleted,
@@ -28,6 +30,7 @@ export const load: PageServerLoad = async (event) => {
     banned: Boolean(event.locals.profile?.is_banned),
     siteOrigin: siteOrigin(event.url),
     feedQuery: event.url.searchParams.toString(),
+    likeIssue: isRuleIssue(likeIssue) ? likeIssue : undefined,
     likeError: event.url.searchParams.get('like-error'),
     feed: hasSupabase()
       ? await listFeed(postRequest(event), category, cursor)

@@ -3,12 +3,12 @@
   import { enhance } from '$app/forms';
   import { onDestroy, untrack } from 'svelte';
   import { defaultPostScope } from '$lib/data/locations';
-  import { imageByteLimit, previewByteLimit, sharePreviewFilename, isPostCategory } from '$lib/data/posts';
+  import { previewByteLimit, sharePreviewFilename, isPostCategory } from '$lib/data/posts';
   import PostCategoryField from '$lib/components/PostCategoryField.svelte';
   import PostTextFields from '$lib/components/PostTextFields.svelte';
   import { t } from '$lib/i18n';
   import { loadImageModule } from '$lib/media/load-image-module';
-  import { formatProgress } from '$lib/i18n/format';
+  import { formatNumber, formatProgress } from '$lib/i18n/format';
   import type { PageProps } from './$types';
 
   let locale = $derived(page.data.locale ?? 'en');
@@ -36,7 +36,7 @@
   async function addImages(selected: File[]) {
     if (!selected.length || preparing || submitting) return;
     retryFiles = [];
-    const remaining = 2 - queue.length;
+    const remaining = data.settings.max_images_per_post - queue.length;
     issue = selected.length > remaining ? 'photoLimit' : null;
     if (remaining === 0) return;
 
@@ -45,7 +45,7 @@
       const { compressImage } = await loadImageModule('compress-image.js');
       for (const image of selected.slice(0, remaining)) {
         try {
-          const blob = await compressImage(image, imageByteLimit);
+          const blob = await compressImage(image, data.settings.max_image_kb * 1024);
           if (destroyed) break;
           const extension = blob.type === 'image/webp' ? 'webp' : 'jpg';
           queue.push({
@@ -166,10 +166,10 @@
       <option value={area.id}>{locale === 'bn' ? area.display_bn : area.display_en}</option>
     {/each}
   </select>
-  <PostTextFields {locale} disabled={submitting} />
-  <p id="post-images-help" class="form-note">{t('postImages', locale)}</p>
+  <PostTextFields {locale} disabled={submitting} titleMax={data.settings.post_title_max} bodyMax={data.settings.post_body_max} />
+  <p id="post-images-help" class="form-note">{t('configuredImageHelp', locale).replace('{count}', formatNumber(data.settings.max_images_per_post, locale)).replace('{size}', formatNumber(data.settings.max_image_kb, locale))}</p>
   <input id="post-images" class="file-input" aria-describedby="post-images-help" type="file" accept="image/*" multiple
-    disabled={preparing || submitting || queue.length === 2}
+    disabled={preparing || submitting || queue.length >= data.settings.max_images_per_post}
     onchange={(event) => {
       const files = [...(event.currentTarget.files ?? [])];
       event.currentTarget.value = '';

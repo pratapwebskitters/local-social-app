@@ -25,7 +25,8 @@
     loadStatus = 'loading';
     try {
       const tree = await loadLocationTree(fetch, asset('/locations.v2.json'));
-      locations = tree.locations;
+      const changed = new Map(data.changed.map(row => [row.id, row]));
+      locations = tree.locations.map(location => ({ ...location, ...changed.get(location.id) }));
       loadStatus = 'ready';
     } catch {
       loadStatus = 'error';

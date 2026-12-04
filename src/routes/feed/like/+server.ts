@@ -1,6 +1,8 @@
 import { json, redirect } from '@sveltejs/kit';
 import { feedHref, isPostCategory, isUuid, readFeedCursor, setUpvote } from '$lib/data/posts';
 import { postRequest } from '$lib/data/supabase.server';
+import { isRuleIssue } from '$lib/data/rule-failures';
+import { t } from '$lib/i18n';
 import { localizedError } from '$lib/i18n/errors.server';
 import type { RequestHandler } from './$types';
 
@@ -28,14 +30,20 @@ export const POST: RequestHandler = async (event) => {
     href = '/';
   }
 
-  let saved = false;
+  let result: Awaited<ReturnType<typeof setUpvote>> = 'failed';
   if (!locals.profile?.is_banned) {
-    saved = await setUpvote(postRequest(event), id, locals.session.id, vote === 'yes').catch(() => false);
+    result = await setUpvote(postRequest(event), id, locals.session.id, vote === 'yes').catch(() => 'failed' as const);
   }
-  if (enhanced) return new Response(null, { status: saved ? 204 : locals.profile?.is_banned ? 403 : 400 });
+  const saved = result === 'saved';
+  if (enhanced) {
+    if (saved) return new Response(null, { status: 204 });
+    const issue = locals.profile?.is_banned ? 'accountBanned' : isRuleIssue(result) ? result : 'likeFailed';
+    return json({ message: t(issue, locals.locale) }, { status: locals.profile?.is_banned ? 403 : 400 });
+  }
 
   const back = new URL(href, url.origin);
   if (!saved) back.searchParams.set('like-error', id);
+  if (isRuleIssue(result)) back.searchParams.set('like-issue', result);
   back.hash = 'post-' + id;
   redirect(303, back.pathname + back.search + back.hash);
 };

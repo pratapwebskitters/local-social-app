@@ -2,6 +2,7 @@
   import { page } from '$app/state';
   import LegalLinks from '$lib/components/LegalLinks.svelte';
   import BottomNav from '$lib/components/BottomNav.svelte';
+  import { formatDate } from '$lib/i18n/format';
   import { t } from '$lib/i18n';
   import type { LayoutProps } from './$types';
   import './app.css';
@@ -22,6 +23,7 @@
       </button>
     </form>
     {#if data?.signedIn}
+      {#if data.consoleAccess}<a class="secondary" href="/admin">{t('adminConsole', locale)}</a>{/if}
       <form method="POST" action="/auth/sign-out">
         <button class="secondary" type="submit">{t('signOut', locale)}</button>
       </form>
@@ -30,6 +32,15 @@
 </header>
 
 <main class="container">
+  <div id="offline-site-notice" hidden></div>
+  {#if data?.settings.maintenance_banner_enabled}
+    <p class="empty-state" role="status">{locale === 'bn' ? data.settings.maintenance_banner_text_bn
+      : data.settings.maintenance_banner_text_en}</p>
+  {/if}
+  {#if data?.settings.read_only_mode}<p class="empty-state" role="status">{t('readOnlyNotice', locale)}</p>{/if}
+  {#if data?.postingLimitedUntil}<p class="empty-state" role="status">
+    {t('postingRestrictedUntil', locale)} {formatDate(data.postingLimitedUntil, locale)}
+  </p>{/if}
   {@render children()}
   {#if !['/privacy', '/terms', '/grievance'].includes(page.url.pathname) && !page.params.document}
     <footer><LegalLinks {locale} /></footer>

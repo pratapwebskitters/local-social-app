@@ -45,7 +45,7 @@
   {#if data.reported}<p class="empty-state" role="status">{t('reportSaved', data.locale)}</p>{/if}
 
   <FeedResults feed={data.feed} category={data.category} locale={data.locale} signedIn={data.signedIn}
-    banned={data.banned} siteOrigin={data.siteOrigin} feedQuery={data.feedQuery} likeError={data.likeError} />
+    banned={data.banned} siteOrigin={data.siteOrigin} feedQuery={data.feedQuery} likeError={data.likeError} likeIssue={data.likeIssue} />
   <p data-feed-error role="alert" class="form-error" hidden>{t('feedLoadFailed', data.locale)}</p>
 </div>
 

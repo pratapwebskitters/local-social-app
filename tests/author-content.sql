@@ -64,7 +64,8 @@ select pg_temp.assert(
 reset role;
 update auth.users set created_at = now() - interval '1 day' where id = '62000000-0000-0000-0000-000000000002';
 insert into egra_private.daily_post_usage(account_id, day, used)
-values ('62000000-0000-0000-0000-000000000002', (now() at time zone 'Asia/Kolkata')::date, 3);
+values ('62000000-0000-0000-0000-000000000002', (now() at time zone 'Asia/Kolkata')::date, 3)
+on conflict (account_id,day) do update set used=excluded.used;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '62000000-0000-0000-0000-000000000002', true);
 do $$

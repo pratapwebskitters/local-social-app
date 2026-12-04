@@ -2,14 +2,21 @@ import { signInDestination } from '$lib/data/auth.server';
 import { fail, redirect } from '@sveltejs/kit';
 import { createProfile } from '$lib/data/profiles.server';
 import { isSelectableLocation } from '$lib/data/locations';
-import { locationTree } from '$lib/data/locations.server';
+import { locationLabels, locationTree } from '$lib/data/locations.server';
 import { validatePublicName } from '$lib/text/names';
 import { suggestName } from '$lib/text/suggestions';
 import type { Actions, PageServerLoad } from './$types';
 
 const consentVersion = 'v2';
 
-export const load: PageServerLoad = ({ locals }) => ({ suggestion: suggestName(locals.locale) });
+export const load: PageServerLoad = async ({ fetch, locals }) => {
+  const labels = new Map(locationTree.locations.map(row => [row.id, row]));
+  const changed = (await locationLabels(fetch)).filter(row => {
+    const saved = labels.get(row.id);
+    return saved && (row.display_bn !== saved.display_bn || row.display_en !== saved.display_en);
+  });
+  return { suggestion: suggestName(locals.locale), changed };
+};
 
 export const actions: Actions = {
   default: async (event) => {
@@ -33,6 +40,8 @@ export const actions: Actions = {
     }, consentVersion);
 
     if (result === 'created' || result === 'alreadyExists') redirect(303, signInDestination(event, true));
+    if (result === 'closed') return fail(403, { issue: 'signupsClosed' as const });
+    if (result === 'readOnly') return fail(403, { issue: 'readOnlyNotice' as const });
     return fail(result === 'rejected' ? 400 : 503, { issue: 'profileSaveFailed' as const });
   }
 };

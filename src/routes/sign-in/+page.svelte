@@ -11,6 +11,7 @@
 
 <h1>{t('signIn', locale)}</h1>
 <form method="POST" class="form-card">
+  {#if !data.signupsOpen}<p role="status">{t('signupsClosed', locale)}</p>{/if}
   {#if data.failed}
     <p role="alert" class="form-error">{t('signInFailed', locale)}</p>
   {/if}

@@ -1,3 +1,5 @@
+import { ruleIssue, type RuleIssue } from './rule-failures.ts';
+
 export const postCategories = ['news', 'ask', 'events', 'alerts'] as const;
 export type PostCategory = (typeof postCategories)[number];
 
@@ -10,7 +12,7 @@ export const sharePreviewFilename = (bodyFilename: string) => bodyFilename.repla
 function imageBucket(path: string): 'images' | 'post-previews' {
   return isPreviewFilename(path.slice(path.lastIndexOf('/') + 1)) ? 'post-previews' : 'images';
 }
-const pageSize = 12;
+const legacyPageSize = 12;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const imageFilenamePattern = /^[a-z0-9_-]{1,100}\.(webp|jpg)$/i;
 
@@ -29,6 +31,8 @@ export type Post = {
 };
 
 export type FeedPost = Post & {
+  page_size?: number;
+  pinned?: boolean;
   owned_by_me: boolean | null;
   like_count: number;
   comment_count: number;
@@ -98,6 +102,7 @@ export async function listFeed(request: PostRequest, category: PostCategory | nu
     }
   }));
 
+  const pageSize = result[0]?.item.page_size ?? legacyPageSize;
   const page = result.slice(0, pageSize);
   const last = page.at(-1);
   return {
@@ -255,12 +260,12 @@ export async function setUpvote(request: PostRequest, postId: string, voterId: s
       headers: { Prefer: 'resolution=ignore-duplicates' }
     })
     : await request(rest('upvotes', { post_id: `eq.${postId}`, user_id: `eq.${voterId}` }), { method: 'DELETE' });
-  return response.ok;
+  return response.ok ? 'saved' : ruleIssue(await response.json().catch(() => null)) ?? 'failed';
 }
 
 export async function submitReport(
   request: PostRequest, kind: 'post' | 'comment', id: string, reason: string
-): Promise<'saved' | 'duplicate' | 'failed'> {
+): Promise<'saved' | 'duplicate' | 'failed' | RuleIssue> {
   const target = kind === 'post' ? 'post_id' : 'comment_id';
   const response = await request('/rest/v1/reports', {
     method: 'POST',
@@ -268,13 +273,15 @@ export async function submitReport(
   });
   if (response.ok) return 'saved';
   if (response.status === 409) return 'duplicate';
-  return 'failed';
+  return ruleIssue(await response.json().catch(() => null)) ?? 'failed';
 }
 
-type WriteFailure = 'replyUnavailable' | 'blocked' | 'banned' | 'rateLimited' | 'invalidScope' | 'invalidImages' | 'failed';
+type WriteFailure = RuleIssue | 'replyUnavailable' | 'blocked' | 'banned' | 'rateLimited' | 'invalidScope' | 'invalidImages' | 'failed';
 
 async function writeFailure(response: Response): Promise<WriteFailure> {
   const result = await response.json().catch(() => null);
+  const configuredIssue = ruleIssue(result);
+  if (configuredIssue) return configuredIssue;
   if (result?.code === 'PEG05') return 'replyUnavailable';
   if (result?.code === 'PEG04') return 'rateLimited';
   if (result?.code === 'PAB01') return 'blocked';

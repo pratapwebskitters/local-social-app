@@ -153,7 +153,7 @@
   {#if data.discussion.threads.length === 0}<p class="empty-state">{t('commentsEmpty', locale)}</p>{/if}
   {#each data.discussion.threads as thread (thread.id)}
     {@const expanded = data.discussion.expandedRoot === thread.id}
-    <CommentItem comment={thread} postId={data.post.id} {locale} signedIn={data.signedIn} banned={data.banned}>
+    <CommentItem comment={thread} postId={data.post.id} {locale} signedIn={data.signedIn} banned={data.banned} repliesAllowed={page.data.settings.replies_enabled}>
       {#snippet controls()}
         {#if thread.replyCount > 0}
           <div class="comment-pagination">
@@ -168,7 +168,7 @@
     {#if expanded && thread.replyCount > 0}
       <div class="replies" id={`replies-${thread.id}`}>
         {#each thread.replies as reply (reply.id)}
-          <CommentItem comment={reply} postId={data.post.id} {locale} signedIn={data.signedIn} banned={data.banned} />
+          <CommentItem comment={reply} postId={data.post.id} {locale} signedIn={data.signedIn} banned={data.banned} repliesAllowed={page.data.settings.replies_enabled} />
         {/each}
         <div class="comment-pagination">
           {#if data.discussion.replyPage > 1}

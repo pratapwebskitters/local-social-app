@@ -2,15 +2,16 @@
   import AuthorMenu from './AuthorMenu.svelte';
   import ShareButton from './ShareButton.svelte';
   import PostImages from './PostImages.svelte';
+  import type { RuleIssue } from '$lib/data/rule-failures';
   import { previewText } from '$lib/data/post-preview';
   import { commentHref } from '$lib/data/comment-links';
   import { feedHref, type FeedPage, type PostCategory } from '$lib/data/posts';
   import { t, type Locale } from '$lib/i18n';
   import { formatCompactCount, formatDate, formatNumber } from '$lib/i18n/format';
 
-  let { feed, category, locale, signedIn, banned, siteOrigin, feedQuery, likeError }:
+  let { feed, category, locale, signedIn, banned, siteOrigin, feedQuery, likeError, likeIssue }:
     { feed: FeedPage; category: PostCategory | null; locale: Locale; signedIn: boolean;
-      banned: boolean; siteOrigin: string; feedQuery: string; likeError?: string | null } = $props();
+      banned: boolean; siteOrigin: string; feedQuery: string; likeError?: string | null; likeIssue?: RuleIssue } = $props();
 </script>
 
 <div class="feed-results" data-feed-results>
@@ -20,6 +21,7 @@
         <span>{post.author_name}</span>
         <span>{locale === 'en' ? post.scope_name_en || post.scope_name : post.scope_name}</span>
         <time datetime={post.created_at}>{formatDate(post.created_at, locale)}</time>
+        {#if post.pinned}<span>{t('adminPinned', locale)}</span>{/if}
         {#if post.edited_at}<span>{t('edited', locale)}</span>{/if}
       </div>
       <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
@@ -48,8 +50,8 @@
           <a class="secondary" href={`/posts/${post.id}#report`}>{t('report', locale)}</a>
         {/if}
       {/if}
-      <p role="alert" class="form-error" data-like-error hidden={likeError !== post.id}>
-        {t('likeFailed', locale)}
+      <p role="alert" class="form-error" data-like-error={t('likeFailed', locale)} hidden={likeError !== post.id}>
+        {t(likeError === post.id && likeIssue ? likeIssue : 'likeFailed', locale)}
       </p>
     </article>
   {:else}

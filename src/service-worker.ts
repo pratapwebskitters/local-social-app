@@ -6,6 +6,7 @@ const worker = self as unknown as ServiceWorkerGlobalScope;
 const cachePrefix = 'egra-shell-';
 const cacheName = cachePrefix + 'locations-v2-' + version;
 const offlinePage = (locale: 'en' | 'bn') => `${base}/offline/${locale}`;
+const offlineNotice = base + '/offline-site-notice';
 const offlinePreference = base + '/offline-language';
 const legalPages = ['/privacy', '/terms', '/grievance'];
 const shell = new Set([
@@ -50,6 +51,25 @@ worker.addEventListener('activate', (event) => {
   );
 });
 
+async function showOfflineNotice(cache: Cache, response: Response, locale: 'en' | 'bn') {
+  const cached = await cache.match(offlineNotice);
+  if (!cached) return response;
+  try {
+    const notices = JSON.parse(decodeURIComponent(await cached.text())) as [string[], string[]];
+    const messages = notices[locale === 'en' ? 0 : 1].filter(Boolean);
+    if (!messages.length) return response;
+    const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const html = (await response.clone().text()).replace(/<div id="offline-site-notice" hidden(?:="")?><\/div>/,
+      () => messages.map(message => `<p class="empty-state" role="status">${escape(message)}</p>`).join(''));
+    const headers = new Headers(response.headers);
+    headers.delete('content-length');
+    headers.delete('content-encoding');
+    return new Response(html, { status: response.status, headers });
+  } catch {
+    return response;
+  }
+}
+
 worker.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -63,6 +83,8 @@ worker.addEventListener('fetch', (event) => {
           try {
             const cache = await caches.open(cacheName);
             await cache.put(offlinePreference, new Response(locale));
+            const notice = response.headers.get('x-egra-notice');
+            if (notice) await cache.put(offlineNotice, new Response(notice));
           } catch { /* Storage is optional for online navigation. */ }
         }
         return response;
@@ -78,7 +100,8 @@ worker.addEventListener('fetch', (event) => {
         const fallback = (legalPages.some(document => path === base + document))
           ? offlinePage(locale) + path.slice(base.length)
           : offlinePage(locale);
-        return (await cache.match(path)) ?? (await cache.match(fallback)) ?? Response.error();
+        const response = (await cache.match(path)) ?? (await cache.match(fallback));
+        return response ? showOfflineNotice(cache, response, locale) : Response.error();
       })
     );
   } else if (shell.has(url.pathname) || buildPaths.has(url.pathname)) {

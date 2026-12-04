@@ -1,4 +1,4 @@
-import { booleanField, parseCsv, productionCheck, requiredText, slugPattern } from './seed-csv.mjs';
+import { booleanField, parseCsv, productionCheck, requiredText, slugPattern } from '../../src/lib/data/seed-csv.mjs';
 
 const categories = new Set([
   'food', 'grocery', 'services', 'health', 'clinic', 'pharmacy', 'coaching', 'electrician', 'transport'

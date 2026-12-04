@@ -6,7 +6,7 @@ type Session = { id: string; accessToken: string };
 
 export async function getProfile(fetcher: typeof fetch, session: Session): Promise<ViewerProfile | null> {
   const query = new URLSearchParams({
-    select: 'display_name,location_id,role,is_banned',
+    select: 'display_name,location_id,role,is_banned,posting_limited_until',
     id: `eq.${session.id}`,
     limit: '1'
   });
@@ -21,7 +21,7 @@ export async function createProfile(
   session: Session,
   profile: Profile,
   consentVersion: string
-): Promise<'created' | 'alreadyExists' | 'rejected' | 'unavailable'> {
+): Promise<'created' | 'alreadyExists' | 'rejected' | 'unavailable' | 'closed' | 'readOnly'> {
   const response = await supabaseRequest(fetcher, '/rest/v1/profiles', {
     accessToken: session.accessToken,
     method: 'POST',
@@ -34,6 +34,11 @@ export async function createProfile(
   });
   if (response.ok) return 'created';
   if (response.status === 409 && await getProfile(fetcher, session)) return 'alreadyExists';
-  if ([400, 403, 409].includes(response.status)) return 'rejected';
+  if ([400, 403, 409].includes(response.status)) {
+    const result = await response.json().catch(() => null);
+    if (result?.code === 'EG003') return 'closed';
+    if (result?.code === 'EG002') return 'readOnly';
+    return 'rejected';
+  }
   return 'unavailable';
 }

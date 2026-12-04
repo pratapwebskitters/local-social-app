@@ -23,10 +23,13 @@ export const routes = [
   { budget: 70000, label: 'Create post', path: '/posts/new', cookie: 'member' },
   { budget: 70000, label: 'Onboarding', path: '/onboarding', cookie: 'new-member' },
   { budget: 70000, label: 'Directory', path: '/directory' },
-  { budget: 70000, label: 'Admin', path: '/admin', cookie: 'admin' }
+  ...['dashboard', 'settings', 'flags', 'keywords', 'reports', 'posts', 'comments', 'businesses', 'locations', 'users', 'logs'].map(section => ({
+    budget: 70000, label: 'Admin ' + section, path: section === 'dashboard' ? '/admin' : '/admin/' + section,
+    cookie: 'admin', staticHtml: true
+  }))
 ];
 
-export function fixtureFetch(input) {
+export async function fixtureFetch(input) {
   const url = new URL(input.url);
   if (url.origin !== backend) throw new Error(`Unexpected bundle-audit request to ${url.origin}`);
   const role = input.headers.get('authorization')?.split(' ').at(-1);
@@ -71,6 +74,12 @@ export function fixtureFetch(input) {
       }] });
     case '/rest/v1/feature_flags':
       return Response.json([{ enabled: true }]);
+    case '/rest/v1/rpc/app_public_settings':
+      return Response.json({});
+    case '/rest/v1/rpc/admin_query': {
+      const { section } = await input.json();
+      return Response.json(section === 'dashboard' ? {} : []);
+    }
     case '/rest/v1/rpc/admin_report_queue':
       return Response.json([{
         kind: 'post', target_id: post, post_id: post, author_id: other, author_name: 'প্রতিবেশী',

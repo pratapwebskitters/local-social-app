@@ -1,12 +1,3 @@
-const counters = new Map();
-
-function number(value, locale) {
-  if (!counters.has(locale)) {
-    counters.set(locale, new Intl.NumberFormat(locale === 'bn' ? 'bn-IN' : 'en-IN'));
-  }
-  return counters.get(locale).format(value);
-}
-
 document.addEventListener('submit', async (event) => {
   const form = event.target;
   if (!form.matches('[data-feed-like]') || form.dataset.signedIn !== 'true') return;
@@ -23,7 +14,7 @@ document.addEventListener('submit', async (event) => {
 
   function update(value, pressed) {
     count.dataset.likeCount = String(value);
-    count.textContent = number(value, document.documentElement.lang);
+    count.textContent = value.toLocaleString(document.documentElement.lang + '-IN');
     button.setAttribute('aria-pressed', String(pressed));
     vote.value = pressed ? 'no' : 'yes';
   }
@@ -33,14 +24,13 @@ document.addEventListener('submit', async (event) => {
   update(Math.max(0, previous + (liked ? 1 : -1)), liked);
   try {
     const response = await fetch(form.action, { method: 'POST', body: payload, headers: { Accept: 'application/json' } });
-    if (response.status === 401) {
-      const { signIn } = await response.json();
-      location.assign(signIn);
-      return;
-    }
-    if (response.status !== 204) throw new Error('Like failed');
-  } catch {
+    if (response.status === 204) return;
+    const { signIn, message } = await response.json();
+    if (signIn) return location.assign(signIn);
+    throw message;
+  } catch (message) {
     update(previous, !liked);
+    alert.textContent = typeof message === 'string' ? message : alert.dataset.likeError;
     alert.hidden = false;
   } finally {
     button.disabled = false;

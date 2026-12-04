@@ -1,8 +1,9 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { defaultPostScope, deriveLocationPath } from '$lib/data/locations';
-import { locationTree } from '$lib/data/locations.server';
+import { locationLabels, locationTree } from '$lib/data/locations.server';
 import { isImageFilename, isPreviewFilename, sharePreviewFilename, isPostCategory, isUuid, publishPost } from '$lib/data/posts';
 import { postRequest } from '$lib/data/supabase.server';
+import { isRuleIssue } from '$lib/data/rule-failures';
 import { normalizeText } from '$lib/text/names';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -12,13 +13,15 @@ function scopes(location: string) {
   return path;
 }
 
-export const load: PageServerLoad = (event) => {
+export const load: PageServerLoad = async (event) => {
   const profile = event.locals.profile;
   if (!profile) redirect(303, '/onboarding');
   const requested = event.url.searchParams.get('category');
   const category = isPostCategory(requested) ? requested : 'news';
-  const path = scopes(profile.location_id).map(({ id, level, display_bn, display_en }) => ({ id, level, display_bn, display_en }));
-  return { category, banned: profile.is_banned, draftId: crypto.randomUUID(), path };
+  const ancestors = scopes(profile.location_id);
+  const live = new Map((await locationLabels(event.fetch, ancestors.map(row => row.id))).map(row => [row.id, row]));
+  const path = ancestors.map(row => ({ ...row, ...live.get(row.id) })).map(({ id, level, display_bn, display_en }) => ({ id, level, display_bn, display_en }));
+  return { category, banned: profile.is_banned, draftId: crypto.randomUUID(), path, settings: event.locals.settings };
 };
 
 export const actions: Actions = {
@@ -40,7 +43,7 @@ export const actions: Actions = {
     const body = normalizeText(value('body'), false);
 
     if (!isUuid(id) || !isPostCategory(category)) return fail(400, { issue: 'postSaveFailed' as const });
-    if (!body || [...body].length > 10_000 || [...title].length > 160) {
+    if (!body || [...body].length > event.locals.settings.post_body_max || [...title].length > event.locals.settings.post_title_max) {
       return fail(400, { issue: 'postTextInvalid' as const });
     }
 
@@ -57,7 +60,7 @@ export const actions: Actions = {
       }
       images.push(`${session.id}/${file}`);
     }
-    if (images.length > 2 || new Set(images).size !== images.length) {
+    if (images.length > event.locals.settings.max_images_per_post || new Set(images).size !== images.length) {
       return fail(400, { issue: 'postImagesInvalid' as const });
     }
 
@@ -66,6 +69,7 @@ export const actions: Actions = {
       sharePreviewFilename(images[0]) === `${session.id}/${previewName}` ? `${session.id}/${previewName}` : undefined;
     const published = await publishPost(postRequest(event), { id, category, scope, title, body, images, preview });
     if (typeof published === 'string') {
+      if (isRuleIssue(published)) return fail(400, { issue: published });
       const issues = {
         blocked: 'textBlocked', banned: 'accountBanned', rateLimited: 'postRateLimit',
         invalidScope: 'postScopeInvalid', invalidImages: 'postImagesInvalid', replyUnavailable: 'postSaveFailed', failed: 'postSaveFailed'

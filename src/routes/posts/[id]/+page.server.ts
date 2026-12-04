@@ -4,6 +4,7 @@ import { schedulePostView, siteOrigin } from '$lib/data/post-engagement.server';
 import { postPreview } from '$lib/data/post-preview.server';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { addComment, commentThreads, isUuid, loadPostDetail, setUpvote, submitReport } from '$lib/data/posts';
+import { isRuleIssue } from '$lib/data/rule-failures';
 import { isReportReason } from '$lib/data/reports';
 import { postRequest } from '$lib/data/supabase.server';
 import { normalizeText } from '$lib/text/names';
@@ -31,8 +32,8 @@ export const load: PageServerLoad = async (event) => {
   const origin = siteOrigin(event.url);
   const preview = await postPreview(event, origin, detail.post);
   schedulePostView(event, id, authorId);
-  return { ...publicDetail, discussion, replyTarget: isUuid(reply) && discussion.focusName ? reply : null,
-    focusComposer: query.has('comment') || isUuid(reply), replyMissing: isUuid(reply) && !discussion.focusName, ownedByMe: authorId === session?.id, preview, shareUrl: origin + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
+  return { ...publicDetail, discussion, replyTarget: event.locals.settings.replies_enabled && isUuid(reply) && discussion.focusName ? reply : null,
+    focusComposer: query.has('comment') || isUuid(reply), replyMissing: event.locals.settings.replies_enabled && isUuid(reply) && !discussion.focusName, ownedByMe: authorId === session?.id, preview, shareUrl: origin + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
 };
 
 export const actions: Actions = {
@@ -46,6 +47,7 @@ export const actions: Actions = {
     if (!isReportReason(reason) || !isUuid(target)) return fail(400, { issue: 'reportFailed' as const });
 
     const result = await submitReport(postRequest(event), commentId ? 'comment' : 'post', target, reason);
+    if (isRuleIssue(result)) return fail(400, { issue: result });
     if (result === 'failed') return fail(400, { issue: 'reportFailed' as const });
     if (!commentId && result === 'saved') redirect(303, '/?reported=1');
     return { duplicate: result === 'duplicate' };
@@ -63,6 +65,7 @@ export const actions: Actions = {
     if (!body || [...body].length > 10_000) return fail(400, { body, issue: 'commentTextInvalid' as const });
     const result = await addComment(postRequest(event), id, body, parent);
     if (typeof result === 'string') {
+      if (isRuleIssue(result)) return fail(400, { body, issue: result });
       if (result === 'banned') return fail(403, { body, issue: 'accountBanned' as const });
       if (result === 'rateLimited') return fail(429, { body, issue: 'replyRateLimit' as const });
       if (result === 'blocked') return fail(400, { body, issue: 'textBlocked' as const });
@@ -79,9 +82,8 @@ export const actions: Actions = {
     const form = await event.request.formData();
     const vote = form.get('vote');
     if (vote !== 'yes' && vote !== 'no') return fail(400, { issue: 'voteSaveFailed' as const });
-    if (!await setUpvote(postRequest(event), event.params.id, session.id, vote === 'yes')) {
-      return fail(400, { issue: 'voteSaveFailed' as const });
-    }
+    const result = await setUpvote(postRequest(event), event.params.id, session.id, vote === 'yes');
+    if (result !== 'saved') return fail(400, { issue: isRuleIssue(result) ? result : 'voteSaveFailed' as const });
     return { voted: true };
   }
 };
