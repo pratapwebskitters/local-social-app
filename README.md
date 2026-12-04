@@ -37,11 +37,10 @@ Review the privacy and terms pages before publishing the first consent version.
 - `npm test` checks name validation and location path derivation.
 - `npm run build` builds the Cloudflare Pages output. Prerendering uses a local
   Cloudflare emulator that needs permission to bind to loopback.
-- `npm run check:size` builds and checks the cold-load JavaScript for the
-  server-rendered feed. It sums the gzipped sizes of the initial modules and their
-  static dependencies, counting each file once, plus gzipped inline bootstrap
-  code. The command fails above 50,000 bytes. It excludes the service worker
-  and its background precache, which start after the page load.
+- `npm run check:size` builds and lists cold-load gzipped JavaScript for the
+  feed, offline, privacy, terms, post detail, composer, onboarding, directory,
+  and admin. It enforces 15 kB for the feed and read-only pages and 70 kB for
+  the five interactive routes. See the [bundle report](docs/bundle-report.md).
 
 ## Cloudflare Pages
 
@@ -51,7 +50,7 @@ into that directory. Enable the `nodejs_compat` compatibility flag in Pages
 and use HTTPS in production for service worker support.
 
 The production service worker caches the app shell and will precache
-`static/locations.v1.json` when the versioned location data is supplied.
+`static/locations.v2.json` when the versioned location data is supplied.
 
 ## Database migrations and locations
 
@@ -62,14 +61,11 @@ The production service worker caches the app shell and will precache
    using standard libpq settings such as `PGHOST`, `PGPORT`, `PGUSER`,
    `PGDATABASE`, `PGSSLMODE`, and a password file. Run
    `npm run seed:locations` to import [the CSV](data/locations.csv) and
-   regenerate `static/locations.v1.json`. The loader uses PostgreSQL 15 or
+   regenerate `static/locations.v2.json`. The loader uses PostgreSQL 15 or
    newer. Use the database connection details, rather than the Supabase API key.
-3. Replace the clearly marked placeholders with verified data before enabling
-   any launch zone. Set `is_launch_zone` in the database and rerun the loader
-   to include those flags in the export. Keep parent references and slugs
-   stable once real location IDs are in use. Seed slugs come from the English
-   names and must be globally unique within the CSV. A ward number can be left
-   blank while placeholder data is in use.
+3. Set launch zones and verification flags in the CSV. Keep explicit slugs and
+   parent references stable once location IDs are in use. Each slug must be
+   unique within the CSV.
 
 Location paths are slash-delimited and include the location itself. A post
 retains its publishing location and scope. The scope can be the publishing
@@ -92,6 +88,13 @@ Unused or abandoned uploads can be removed through Storage.
 
 ## Feed and posts
 
+The feed and offline shell render on the server. A small standalone script
+adds pull-to-refresh and cursor pagination to the feed. The opening feed
+defaults to Bengali. Selecting English loads its dictionary on demand on
+the server and preserves the selection when filtering or loading more.
+Run `npm run check:size` for the sorted initial module sizes.
+
+
 Apply migration `0005_feed_and_publish.sql` before using the feed and composer.
 The signed-in feed moves from the viewer's deepest location through its
 ancestors. Each area is newest first. Visitors without a location see a public
@@ -102,3 +105,49 @@ The composer compresses up to two photos in the browser to 80 KiB each.
 It uses WebP when supported and JPEG as a fallback. Upload progress is shown
 per photo. Retry in the same draft to resend only failed uploads. The upload
 queue is held in memory, so leaving the composer clears the queue.
+
+## Moderation
+
+Apply migrations 0006 and 0007 for the abuse filter and report dashboard.
+Reports are unique per account and item. A third distinct report hides a post
+while retaining the post and its reports for review. Comments can be hidden
+from the dashboard.
+
+The Bengali and English keyword list lives in
+[`0006_abuse_keywords.sql`](supabase/migrations/0006_abuse_keywords.sql).
+After deploying it, use a new migration to update the list. The database
+checks normalized post titles, post bodies, and comments.
+
+Set `feature_flags.admin_ui` to true to enable `/admin` for accounts with the
+`admin` role. The dashboard shows up to 100 recently reported items.
+
+## Business directory
+
+Apply migration `0008_business_directory.sql` and seed locations before importing
+businesses. With the same operator connection used for the location seed, run
+`npm run seed:businesses` to import [the CSV](data/businesses.csv). It includes
+five sample listings marked as placeholders.
+
+For real listings, provide the Bengali display name and address, a category
+slug, and a location slug from the location tree. Keep each `listing_key`
+stable so a repeat import updates the same listing. Phone is required and WhatsApp is optional. Each supplied number
+must be a 10-digit Indian mobile number starting with 6–9. The importer adds
+the country code. An invalid number or unknown location rolls back the whole import.
+
+A listing appears as featured while `is_featured` is true and
+`featured_until` is in the future. The directory is read-only.
+
+Apply migration `0009_seed_metadata.sql` before running the updated importers.
+Pass `-- --prod` to either npm seed command to reject placeholder rows.
+Unverified Bengali location names produce a warning. The seed records retain
+location and business flags. CSV editorial notes stay in the source files.
+Existing records absent from a CSV remain in the database. The location export
+includes only rows from the current location CSV. Business verification maps
+`none` to 0, `phone_called` to 1, and `visited` to 2.
+
+To exercise repeat imports, run `EGRA_TEST_IMPORT_DATABASE=1 npm test` with
+libpq settings pointing to a disposable migrated database.
+
+Apply migration `0010_public_post_image_visibility.sql` before deploying the
+public media cache. Visible post images cache for one hour. Hidden and
+banned-author images return an uncached 404 on a fresh origin request.

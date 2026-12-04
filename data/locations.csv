@@ -1,9 +1,65 @@
-level,parent_slug,name_bn,name_en,ward_no
-district,,পূর্ব মেদিনীপুর,Purba Medinipur,
-subdivision,purba-medinipur,এগরা,Egra,
-municipality,egra,এগরা পৌরসভা,Egra Municipality,
-ward,egra-municipality,PLACEHOLDER — ওয়ার্ড,PLACEHOLDER Ward,
-block,egra,PLACEHOLDER — ব্লক,PLACEHOLDER Block,
-gram_panchayat,placeholder-block,PLACEHOLDER — গ্রাম পঞ্চায়েত,PLACEHOLDER Gram Panchayat,
-village,placeholder-gram-panchayat,PLACEHOLDER — গ্রাম,PLACEHOLDER Village,
-para,placeholder-village,PLACEHOLDER — পাড়া,PLACEHOLDER Para,
+slug,level,parent_slug,name_bn,name_en,ward_no,is_launch_zone,is_placeholder,bn_verified,notes
+pm,district,,পূর্ব মেদিনীপুর,Purba Medinipur,,false,false,true,
+egra-sub,subdivision,pm,এগরা মহকুমা,Egra Subdivision,,true,false,true,
+egra-mun,municipality,egra-sub,এগরা পৌরসভা,Egra Municipality,,true,false,true,14 wards per Census 2011 and municipality history page; verify current ward list with the municipality office
+egra-mun-ward-1,ward,egra-mun,ওয়ার্ড ১,Ward 1,1,true,false,true,
+egra-mun-ward-2,ward,egra-mun,ওয়ার্ড ২,Ward 2,2,true,false,true,
+egra-mun-ward-3,ward,egra-mun,ওয়ার্ড ৩,Ward 3,3,true,false,true,
+egra-mun-ward-4,ward,egra-mun,ওয়ার্ড ৪,Ward 4,4,true,false,true,
+egra-mun-ward-5,ward,egra-mun,ওয়ার্ড ৫,Ward 5,5,true,false,true,
+egra-mun-ward-6,ward,egra-mun,ওয়ার্ড ৬,Ward 6,6,true,false,true,
+egra-mun-ward-7,ward,egra-mun,ওয়ার্ড ৭,Ward 7,7,true,false,true,
+egra-mun-ward-8,ward,egra-mun,ওয়ার্ড ৮,Ward 8,8,true,false,true,
+egra-mun-ward-9,ward,egra-mun,ওয়ার্ড ৯,Ward 9,9,true,false,true,
+egra-mun-ward-10,ward,egra-mun,ওয়ার্ড ১০,Ward 10,10,true,false,true,
+egra-mun-ward-11,ward,egra-mun,ওয়ার্ড ১১,Ward 11,11,true,false,true,
+egra-mun-ward-12,ward,egra-mun,ওয়ার্ড ১২,Ward 12,12,true,false,true,
+egra-mun-ward-13,ward,egra-mun,ওয়ার্ড ১৩,Ward 13,13,true,false,true,
+egra-mun-ward-14,ward,egra-mun,ওয়ার্ড ১৪,Ward 14,14,true,false,true,
+egra-1,block,egra-sub,এগরা-১ ব্লক,Egra I Block,,true,false,false,English name from public sources; verify Bengali spelling
+egra-1-barida,gram_panchayat,egra-1,বড়িদা,Barida,,true,false,false,Bengali name is a transliteration - verify
+egra-1-chhatri,gram_panchayat,egra-1,ছাতরি,Chhatri,,true,false,false,Bengali name is a transliteration - verify
+egra-1-jerthan,gram_panchayat,egra-1,জেঠান,Jerthan,,true,false,false,Bengali name is a transliteration - verify
+egra-1-jumki,gram_panchayat,egra-1,জুমকি,Jumki,,true,false,false,Bengali name is a transliteration - verify
+egra-1-kasba-egra,gram_panchayat,egra-1,কসবা এগরা,Kasba Egra,,true,false,false,Bengali name is a transliteration - verify
+egra-1-panchrol,gram_panchayat,egra-1,পাঁচরোল,Panchrol,,true,false,false,Bengali name is a transliteration - verify
+egra-1-rishi-bankimchandra,gram_panchayat,egra-1,ঋষি বঙ্কিমচন্দ্র,Rishi Bankimchandra,,true,false,false,Bengali name is a transliteration - verify
+egra-1-sahara,gram_panchayat,egra-1,সাহারা,Sahara,,true,false,false,Bengali name is a transliteration - verify
+egra-2,block,egra-sub,এগরা-২ ব্লক,Egra II Block,,true,false,false,English name from public sources; verify Bengali spelling
+egra-2-basudevpur,gram_panchayat,egra-2,বাসুদেবপুর,Basudevpur,,true,false,false,Bengali name is a transliteration - verify
+egra-2-bathuary,gram_panchayat,egra-2,বাথুয়ারি,Bathuary,,true,false,false,Bengali name is a transliteration - verify
+egra-2-deshbandhu,gram_panchayat,egra-2,দেশবন্ধু,Deshbandhu,,true,false,false,Bengali name is a transliteration - verify
+egra-2-dubda,gram_panchayat,egra-2,দুবদা,Dubda,,true,false,false,Bengali name is a transliteration - verify
+egra-2-manjushree,gram_panchayat,egra-2,মঞ্জুশ্রী,Manjushree,,true,false,false,Bengali name is a transliteration - verify
+egra-2-paniparul,gram_panchayat,egra-2,পানিপারুল,Paniparul,,true,false,false,Bengali name is a transliteration - verify
+egra-2-sarbodaya,gram_panchayat,egra-2,সর্বোদয়,Sarbodaya,,true,false,false,Bengali name is a transliteration - verify
+egra-2-vivekananda,gram_panchayat,egra-2,বিবেকানন্দ,Vivekananda,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1,block,egra-sub,ভগবানপুর-১ ব্লক,Bhagabanpur I Block,,true,false,false,English name from public sources; verify Bengali spelling
+bhagabanpur-1-benodia,gram_panchayat,bhagabanpur-1,বেনুদিয়া,Benodia,,true,false,false,Bengali name is a transliteration - verify; also spelled Benudia
+bhagabanpur-1-gurgram,gram_panchayat,bhagabanpur-1,গুড়গ্রাম,Gurgram,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-kalaberia,gram_panchayat,bhagabanpur-1,কালাবেড়িয়া,Kalaberia,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-shimulia,gram_panchayat,bhagabanpur-1,শিমুলিয়া,Shimulia,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-bhagabanpur,gram_panchayat,bhagabanpur-1,ভগবানপুর,Bhagabanpur,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-kajlagarh,gram_panchayat,bhagabanpur-1,কাজলাগড়,Kajlagarh,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-mahammadpur-1,gram_panchayat,bhagabanpur-1,মহম্মদপুর-১,Mahammadpur I,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-bivisanpur,gram_panchayat,bhagabanpur-1,বিভীষণপুর,Bivisanpur,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-kakra,gram_panchayat,bhagabanpur-1,কাকড়া,Kakra,,true,false,false,Bengali name is a transliteration - verify
+bhagabanpur-1-mahammadpur-2,gram_panchayat,bhagabanpur-1,মহম্মদপুর-২,Mahammadpur II,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1,block,egra-sub,পটাশপুর-১ ব্লক,Patashpur I Block,,true,false,false,English name from public sources; verify Bengali spelling
+patashpur-1-amarshi-1,gram_panchayat,patashpur-1,আমরসি-১,Amarshi I,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-amarshi-2,gram_panchayat,patashpur-1,আমরসি-২,Amarshi II,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-barhat,gram_panchayat,patashpur-1,বড়হাট,Barhat,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-brajalalpur,gram_panchayat,patashpur-1,ব্রজলালপুর,Brajalalpur,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-chistipur-1,gram_panchayat,patashpur-1,চিস্তিপুর-১,Chistipur I,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-chistipur-2,gram_panchayat,patashpur-1,চিস্তিপুর-২,Chistipur II,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-gokulpur,gram_panchayat,patashpur-1,গোকুলপুর,Gokulpur,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-gopalpur,gram_panchayat,patashpur-1,গোপালপুর,Gopalpur,,true,false,false,Bengali name is a transliteration - verify
+patashpur-1-naipur,gram_panchayat,patashpur-1,নাইপুর,Naipur,,true,false,false,Bengali name is a transliteration - verify
+patashpur-2,block,egra-sub,পটাশপুর-২ ব্লক,Patashpur II Block,,true,false,false,English name from public sources; verify Bengali spelling
+patashpur-2-argoal,gram_panchayat,patashpur-2,আড়গোয়াল,Argoal,,true,false,false,Bengali name is a transliteration - verify; also spelled Argoyal
+patashpur-2-mathura,gram_panchayat,patashpur-2,মথুরা,Mathura,,true,false,false,Bengali name is a transliteration - verify
+patashpur-2-patashpur,gram_panchayat,patashpur-2,পটাশপুর,Patashpur,,true,false,false,Bengali name is a transliteration - verify
+patashpur-2-srirampur,gram_panchayat,patashpur-2,শ্রীরামপুর,Srirampur,,true,false,false,Bengali name is a transliteration - verify
+patashpur-2-khar,gram_panchayat,patashpur-2,খড়গ্রাম,Khar (Khargram),,true,false,false,Bengali name is a transliteration - verify; English name appears as Khar or Khargram in sources
+patashpur-2-panchet,gram_panchayat,patashpur-2,পাঁচেট,Panchet,,true,false,false,Bengali name is a transliteration - verify
+patashpur-2-south-khanda,gram_panchayat,patashpur-2,দক্ষিণ খণ্ড,South Khanda,,true,false,false,Bengali name is a transliteration - verify

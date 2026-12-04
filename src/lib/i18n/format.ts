@@ -4,6 +4,11 @@ const dateTime = new Intl.DateTimeFormat('bn-IN', {
 const number = new Intl.NumberFormat('bn-IN');
 const percent = new Intl.NumberFormat('bn-IN', { style: 'percent' });
 
-export const formatDate = (value: string) => dateTime.format(new Date(value));
-export const formatNumber = (value: number) => number.format(value);
+let englishDateTime: Intl.DateTimeFormat | undefined;
+const dateFor = (locale: 'bn' | 'en') => locale === 'bn' ? dateTime : (englishDateTime ??= new Intl.DateTimeFormat('en-IN', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata'
+}));
+export const formatDate = (value: string, locale: 'bn' | 'en' = 'bn') => dateFor(locale).format(new Date(value));
+export const formatNumber = (value: number, locale: 'bn' | 'en' = 'bn') =>
+  locale === 'bn' ? number.format(value) : value.toLocaleString('en-IN');
 export const formatProgress = (value: number) => percent.format(value / 100);

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defaultPostScope } from '../src/lib/data/locations.ts';
-import { imageFormat, listFeed, readFeedCursor } from '../src/lib/data/posts.ts';
-import { compressImage } from '../src/lib/media/compress-image.ts';
+import { feedHref, imageFormat, listFeed, readFeedCursor } from '../src/lib/data/posts.ts';
+import { compressImage } from '../static/compress-image.js';
 
 test('uses category defaults on the viewer location path', () => {
   const path = [
@@ -31,6 +31,9 @@ test('the feed cursor continues from the last displayed row', async () => {
   assert.deepEqual(page.next, { rank: 1, at, id: ids[11] });
   assert.deepEqual(readFeedCursor(new URLSearchParams({ rank: '1', at, id: ids[11] })), page.next);
   assert.throws(() => readFeedCursor(new URLSearchParams({ id: ids[0] })));
+  const pageUrl = new URL(feedHref('news', page.next, 'en'), 'https://egra.invalid');
+  assert.equal(pageUrl.searchParams.get('lang'), 'en');
+  assert.deepEqual(readFeedCursor(pageUrl.searchParams), page.next);
 });
 
 test('compression falls back to JPEG when WebP encoding is unavailable', async (t) => {

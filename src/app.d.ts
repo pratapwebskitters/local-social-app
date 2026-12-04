@@ -1,10 +1,10 @@
-import type { Profile } from '$lib/data/profiles';
+import type { ViewerProfile } from '$lib/data/profiles';
 
 declare global {
   namespace App {
     interface Locals {
       session: { id: string; accessToken: string } | null;
-      profile: Profile | null;
+      profile: ViewerProfile | null;
     }
   }
 }

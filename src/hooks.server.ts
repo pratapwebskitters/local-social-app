@@ -3,8 +3,8 @@ import { redirect, type Handle } from '@sveltejs/kit';
 import { readSession } from '$lib/data/auth.server';
 import { getProfile } from '$lib/data/profiles.server';
 
-const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/api/feed', '/api/post-images/[file]', '/media/[owner]/[file]']);
-const privateRoutes = new Set(['/profile', '/onboarding', '/posts/new', '/api/post-images/[file]']);
+const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/api/feed', '/api/post-images/[file]', '/admin']);
+const privateRoutes = new Set(['/onboarding', '/posts/new', '/api/post-images/[file]']);
 
 export const handle: Handle = async ({ event, resolve }) => {
   event.locals.session = null;
@@ -26,11 +26,8 @@ export const handle: Handle = async ({ event, resolve }) => {
     return resolve(event);
   }
 
-  // Image downloads use Storage RLS and do not need a separate profile lookup.
-  if (route === '/media/[owner]/[file]') return resolve(event);
-
   event.locals.profile = await getProfile(event.fetch, session);
-  if (!event.locals.profile && route !== '/onboarding') redirect(303, '/onboarding');
+  if (!event.locals.profile && route !== '/onboarding' && route !== '/admin' && route !== '/profile') redirect(303, '/onboarding');
   if (event.locals.profile && (route === '/onboarding' || route === '/sign-in')) redirect(303, '/');
   return resolve(event);
 };

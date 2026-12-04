@@ -1,14 +1,14 @@
 <script lang="ts">
   import { postImageUrl } from '$lib/data/posts';
-  import { t } from '$lib/i18n';
+  import { t, type Locale } from '$lib/i18n';
 
-  let { images, compact = false }: { images: string[]; compact?: boolean } = $props();
+  let { images, compact = false, locale = 'bn' }: { images: string[]; compact?: boolean; locale?: Locale } = $props();
 </script>
 
 {#if images.length}
   <div class="post-images" class:compact class:pair={images.length === 2}>
     {#each images as image (image)}
-      <img src={postImageUrl(image)} alt={t('postImage')} loading="lazy" decoding="async" />
+      <img src={postImageUrl(image)} alt={t('postImage', locale)} loading="lazy" decoding="async" />
     {/each}
   </div>
 {/if}

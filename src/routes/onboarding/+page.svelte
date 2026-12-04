@@ -22,7 +22,7 @@
   async function loadLocations() {
     loadStatus = 'loading';
     try {
-      const tree = await loadLocationTree(fetch, asset('/locations.v1.json'));
+      const tree = await loadLocationTree(fetch, asset('/locations.v2.json'));
       locations = tree.locations;
       loadStatus = 'ready';
     } catch {

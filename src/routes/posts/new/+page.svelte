@@ -2,8 +2,9 @@
   import { enhance } from '$app/forms';
   import { onDestroy, untrack } from 'svelte';
   import { defaultPostScope } from '$lib/data/locations';
-  import { imageByteLimit, isPostCategory, postCategories, uploadPostImage } from '$lib/data/posts';
+  import { imageByteLimit, isPostCategory, postCategories } from '$lib/data/posts';
   import { t } from '$lib/i18n';
+  import { loadImageModule } from '$lib/media/load-image-module';
   import { formatProgress } from '$lib/i18n/format';
   import type { PageProps } from './$types';
 
@@ -14,7 +15,7 @@
   let preparing = $state(false);
   let destroyed = false;
   let submitting = $state(false);
-  let issue = $state<'photoLimit' | 'photoCompressionFailed' | 'photoUploadFailed' | 'postSaveFailed' | null>(null);
+  let issue = $state<'photoLimit' | 'photoCompressionFailed' | 'photoUploadFailed' | 'photoToolsUnavailable' | 'postSaveFailed' | null>(null);
 
   type QueuedImage = {
     filename: string;
@@ -24,19 +25,19 @@
     status: 'ready' | 'uploading' | 'uploaded' | 'failed';
   };
   let queue = $state<QueuedImage[]>([]);
+  let retryFiles = $state<File[]>([]);
   let hasFailed = $derived(queue.some(({ status }) => status === 'failed'));
 
-  async function addImages(input: HTMLInputElement) {
-    const selected = [...(input.files ?? [])];
-    input.value = '';
+  async function addImages(selected: File[]) {
     if (!selected.length || preparing || submitting) return;
+    retryFiles = [];
     const remaining = 2 - queue.length;
     issue = selected.length > remaining ? 'photoLimit' : null;
     if (remaining === 0) return;
 
     preparing = true;
     try {
-      const { compressImage } = await import('$lib/media/compress-image');
+      const { compressImage } = await loadImageModule('compress-image.js');
       for (const image of selected.slice(0, remaining)) {
         try {
           const blob = await compressImage(image, imageByteLimit);
@@ -51,7 +52,8 @@
         }
       }
     } catch {
-      issue = 'photoCompressionFailed';
+      retryFiles = selected.slice(0, remaining);
+      issue = 'photoToolsUnavailable';
     } finally {
       preparing = false;
     }
@@ -65,6 +67,14 @@
   }
 
   async function uploadImages(): Promise<boolean> {
+    if (queue.every(({ status }) => status === 'uploaded')) return true;
+    let uploadPostImage;
+    try {
+      ({ uploadPostImage } = await loadImageModule('upload-image.js'));
+    } catch {
+      issue = 'photoToolsUnavailable';
+      return false;
+    }
     for (const image of queue) {
       if (image.status === 'uploaded') continue;
       image.status = 'uploading';
@@ -89,6 +99,9 @@
 <svelte:head><title>{t('newPost')} · {t('appName')}</title></svelte:head>
 
 <h1>{t('newPost')}</h1>
+{#if data.banned}
+  <p class="empty-state" role="status">{t('accountBanned')}</p>
+{:else}
 <form class="form-card" method="POST" use:enhance={async ({ formData, cancel }) => {
   if (preparing || submitting) {
     cancel();
@@ -97,7 +110,7 @@
   submitting = true;
   issue = null;
   if (!await uploadImages()) {
-    issue = 'photoUploadFailed';
+    issue ??= 'photoUploadFailed';
     submitting = false;
     cancel();
     return;
@@ -124,7 +137,7 @@
     {#each postCategories as option (option)}<option value={option}>{t(option)}</option>{/each}
   </select>
   <label for="post-scope">{t('postScope')}</label>
-  <select id="post-scope" name="scope" disabled={submitting} bind:value={scope} required>
+  <select id="post-scope" name="scope" disabled={submitting} value={scope} onchange={(event) => { scope = event.currentTarget.value; }} required>
     {#each [...data.path].reverse() as area (area.id)}
       <option value={area.id}>{area.display_bn}</option>
     {/each}
@@ -136,8 +149,20 @@
   <label for="post-images">{t('postImages')}</label>
   <input id="post-images" type="file" accept="image/*" multiple
     disabled={preparing || submitting || queue.length === 2}
-    onchange={(event) => { void addImages(event.currentTarget); }} />
+    onchange={(event) => {
+      const files = [...(event.currentTarget.files ?? [])];
+      event.currentTarget.value = '';
+      void addImages(files);
+    }} />
   {#if preparing}<p role="status">{t('photoPreparing')}</p>{/if}
+  {#if retryFiles.length}
+    <button type="button" class="secondary" disabled={preparing || submitting} onclick={() => { void addImages(retryFiles); }}>
+      {t('retry')}
+    </button>
+    <button type="button" class="secondary" onclick={() => { retryFiles = []; issue = null; }}>
+      {t('cancel')}
+    </button>
+  {/if}
 
   {#each queue as image (image.filename)}
     <div class="upload-row">
@@ -160,10 +185,11 @@
     {@const message = issue ?? form?.issue}
     {#if message}<p class="form-error" role="alert">{t(message)}</p>{/if}
   {/if}
-  <button class="primary" type="submit" disabled={preparing || submitting}>
+  <button class="primary" type="submit" disabled={preparing || submitting || retryFiles.length > 0}>
     {t(submitting ? 'publishingPost' : hasFailed ? 'retryPost' : 'publishPost')}
   </button>
 </form>
+{/if}
 
 <style>
   .upload-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }

@@ -1,0 +1,6 @@
+listing_key,name_bn,name_en,category,location_slug,phone,whatsapp,address_bn,landmark_bn,opening_hours,verified_level,is_featured,featured_until,source_notes,is_placeholder
+sample-clinic-001,[নমুনা] ক্লিনিক,[SAMPLE] Clinic,clinic,egra-mun-ward-1,9000000001,9000000001,[ঠিকানা বসান],[কাছের চেনা জায়গা],Mon-Sat 9:00-13:00 17:00-20:00,none,false,,FAKE ROW - delete before launch,true
+sample-pharmacy-001,[নমুনা] ওষুধের দোকান,[SAMPLE] Pharmacy,pharmacy,egra-mun-ward-2,9000000002,,[ঠিকানা বসান],,Daily 8:00-22:00,phone_called,false,,FAKE ROW - delete before launch,true
+sample-coaching-001,[নমুনা] কোচিং সেন্টার,[SAMPLE] Coaching Centre,coaching,egra-mun-ward-3,9000000003,9000000003,[ঠিকানা বসান],,Daily 7:00-19:00,none,false,,FAKE ROW - delete before launch,true
+sample-electrician-001,[নমুনা] ইলেকট্রিশিয়ান,[SAMPLE] Electrician,electrician,egra-1-barida,9000000004,9000000004,[গ্রামের নাম],,By call,visited,false,,FAKE ROW - delete before launch,true
+sample-transport-001,[নমুনা] টোটো স্ট্যান্ড,[SAMPLE] Toto Stand,transport,egra-mun,9000000005,,[স্ট্যান্ডের নাম],,Daily 6:00-21:00,none,false,,FAKE ROW - delete before launch,true

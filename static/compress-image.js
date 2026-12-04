@@ -1,7 +1,8 @@
 const maxEdge = 1280;
 const qualities = [0.82, 0.66, 0.5, 0.36];
 
-async function decode(file: File): Promise<{ image: ImageBitmap | HTMLImageElement; dispose: () => void }> {
+/** @param {File} file */
+async function decode(file) {
   if (typeof createImageBitmap === 'function') {
     try {
       const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -22,8 +23,9 @@ async function decode(file: File): Promise<{ image: ImageBitmap | HTMLImageEleme
   }
 }
 
-function encode(canvas: HTMLCanvasElement, type: string, quality: number) {
-  return new Promise<Blob | null>((resolve, reject) => {
+/** @param {HTMLCanvasElement} canvas @param {string} type @param {number} quality */
+function encode(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
     try {
       canvas.toBlob(resolve, type, quality);
     } catch (cause) {
@@ -32,7 +34,8 @@ function encode(canvas: HTMLCanvasElement, type: string, quality: number) {
   });
 }
 
-export async function compressImage(file: File, byteLimit: number): Promise<Blob> {
+/** @param {File} file @param {number} byteLimit @returns {Promise<Blob>} */
+export async function compressImage(file, byteLimit) {
   if (file.type === 'image/svg+xml') throw new Error('Unsupported image format');
   const { image, dispose } = await decode(file);
   const canvas = document.createElement('canvas');

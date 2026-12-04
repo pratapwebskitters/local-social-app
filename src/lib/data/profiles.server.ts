@@ -1,18 +1,18 @@
 import { error } from '@sveltejs/kit';
-import type { Profile } from './profiles';
+import type { Profile, ViewerProfile } from './profiles';
 import { supabaseRequest } from './supabase.server';
 
 type Session = { id: string; accessToken: string };
 
-export async function getProfile(fetcher: typeof fetch, session: Session): Promise<Profile | null> {
+export async function getProfile(fetcher: typeof fetch, session: Session): Promise<ViewerProfile | null> {
   const query = new URLSearchParams({
-    select: 'display_name,location_id',
+    select: 'display_name,location_id,role,is_banned',
     id: `eq.${session.id}`,
     limit: '1'
   });
   const response = await supabaseRequest(fetcher, `/rest/v1/profiles?${query}`, session);
   if (!response.ok) error(503);
-  const profiles: Profile[] = await response.json();
+  const profiles: ViewerProfile[] = await response.json();
   return profiles[0] ?? null;
 }
 

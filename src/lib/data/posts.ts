@@ -80,17 +80,18 @@ export async function listFeed(request: PostRequest, category: PostCategory, cur
   };
 }
 
-export async function fetchFeedPage(fetcher: typeof fetch, category: PostCategory, cursor?: Cursor): Promise<FeedPage> {
+export function feedHref(category: PostCategory, cursor?: Cursor, locale: 'bn' | 'en' = 'bn'): string {
   const params = new URLSearchParams({ category });
+  if (locale === 'en') params.set('lang', locale);
   if (cursor) {
     params.set('rank', String(cursor.rank));
     params.set('at', cursor.at);
     params.set('id', cursor.id);
   }
-  return rows<FeedPage>(await fetcher(`/api/feed?${params}`));
+  return `/?${params}`;
 }
 
-export async function publishPost(request: PostRequest, draft: Draft): Promise<string | null> {
+export async function publishPost(request: PostRequest, draft: Draft): Promise<{ id: string } | 'blocked' | 'failed'> {
   const response = await request('/rest/v1/rpc/publish_post', {
     method: 'POST',
     body: {
@@ -102,9 +103,9 @@ export async function publishPost(request: PostRequest, draft: Draft): Promise<s
       image_paths: draft.images
     }
   });
-  if (!response.ok) return null;
+  if (!response.ok) return writeFailure(response);
   const id: unknown = await response.json();
-  return isUuid(id) ? id : null;
+  return isUuid(id) ? { id } : 'failed';
 }
 
 type StorageFormat = { contentType: 'image/webp' | 'image/jpeg'; extension: 'webp' | 'jpg' };
@@ -142,25 +143,6 @@ export async function storePostImage(request: PostRequest, path: string, bytes: 
   const stored = new Uint8Array(await previous.arrayBuffer());
   const expected = new Uint8Array(bytes);
   return stored.length === expected.length && stored.every((byte, index) => byte === expected[index]);
-}
-
-export function uploadPostImage(filename: string, blob: Blob, onProgress: (percent: number) => void): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api/post-images/${encodeURIComponent(filename)}`);
-    xhr.timeout = 120_000;
-    xhr.responseType = 'json';
-    xhr.setRequestHeader('Content-Type', blob.type);
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(Math.min(99, Math.round(100 * event.loaded / event.total)));
-    };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300 && xhr.response?.stored === true) resolve();
-      else reject(new Error('Image upload failed'));
-    };
-    xhr.onerror = xhr.ontimeout = xhr.onabort = () => reject(new Error('Image upload interrupted'));
-    xhr.send(blob);
-  });
 }
 
 type PostRow = Omit<Post, 'author_name' | 'scope_name' | 'images'> & {
@@ -226,7 +208,8 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
 }
 
 export async function addComment(request: PostRequest, id: string, body: string) {
-  return (await request('/rest/v1/comments', { method: 'POST', body: { post_id: id, body } })).ok;
+  const response = await request('/rest/v1/comments', { method: 'POST', body: { post_id: id, body } });
+  return response.ok ? 'saved' : writeFailure(response);
 }
 
 export async function setUpvote(request: PostRequest, postId: string, voterId: string, upvoted: boolean) {
@@ -238,4 +221,29 @@ export async function setUpvote(request: PostRequest, postId: string, voterId: s
     })
     : await request(rest('upvotes', { post_id: `eq.${postId}`, user_id: `eq.${voterId}` }), { method: 'DELETE' });
   return response.ok;
+}
+
+export async function submitReport(
+  request: PostRequest, kind: 'post' | 'comment', id: string, reason: string
+): Promise<'saved' | 'duplicate' | 'failed'> {
+  const target = kind === 'post' ? 'post_id' : 'comment_id';
+  const response = await request('/rest/v1/reports', {
+    method: 'POST',
+    body: { [target]: id, reason }
+  });
+  if (response.ok) return 'saved';
+  if (response.status === 409) return 'duplicate';
+  return 'failed';
+}
+
+async function writeFailure(response: Response): Promise<'blocked' | 'failed'> {
+  const result = await response.json().catch(() => null);
+  return result?.code === 'PAB01' ? 'blocked' : 'failed';
+}
+
+export async function isPublicPostImage(request: PostRequest, path: string): Promise<boolean> {
+  return rows<boolean>(await request('/rest/v1/rpc/is_public_post_image', {
+    method: 'POST',
+    body: { object_name: path }
+  }));
 }

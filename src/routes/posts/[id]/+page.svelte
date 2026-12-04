@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
+  import ReportButton from '$lib/components/ReportButton.svelte';
   import PostImages from '$lib/components/PostImages.svelte';
   import { t } from '$lib/i18n';
   import { formatDate, formatNumber } from '$lib/i18n/format';
@@ -31,7 +32,7 @@
   <p class="post-body">{data.post.body}</p>
   <PostImages images={data.post.images} />
   <div class="vote-row">
-    {#if data.signedIn}
+    {#if data.signedIn && !data.banned}
       <form method="POST" action="?/vote" use:enhance={({ cancel }) => {
         if (optimistic) {
           cancel();
@@ -54,12 +55,13 @@
     {/if}
     <span class="post-meta" aria-live="polite">{t('upvotes')} {formatNumber(count)}</span>
   </div>
+  {#if data.signedIn && !data.banned}<div><ReportButton /></div>{/if}
   {#if voteFailed}<p role="alert" class="form-error">{t('voteSaveFailed')}</p>{/if}
 </article>
 
 <section class="comments">
   <h2>{t('comments')}</h2>
-  {#if data.signedIn}
+  {#if data.signedIn && !data.banned}
     <form class="form-card" method="POST" action="?/comment" use:enhance={({ cancel }) => {
       if (commenting) {
         cancel();
@@ -80,6 +82,8 @@
       <textarea id="comment-body" name="body" maxlength="10000" rows="3" required></textarea>
       <button type="submit" class="primary" disabled={commenting}>{t(commenting ? 'savingComment' : 'sendComment')}</button>
     </form>
+  {:else if data.banned}
+    <p class="empty-state" role="status">{t('accountBanned')}</p>
   {:else}
     <a class="secondary" href="/sign-in">{t('signIn')}</a>
   {/if}
@@ -94,6 +98,7 @@
         <time datetime={comment.created_at}>{formatDate(comment.created_at)}</time>
       </div>
       <p class="post-body">{comment.body}</p>
+      {#if data.signedIn && !data.banned}<div><ReportButton commentId={comment.id} /></div>{/if}
     </article>
   {/each}
 </section>

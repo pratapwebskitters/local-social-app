@@ -3,11 +3,11 @@ import { base, build, files, prerendered, version } from '$service-worker';
 
 const worker = self as unknown as ServiceWorkerGlobalScope;
 const cachePrefix = 'egra-shell-';
-const cacheName = cachePrefix + version;
+const cacheName = cachePrefix + 'locations-v2-' + version;
 const offlinePage = base + '/offline';
 const shell = new Set([
   ...prerendered,
-  ...files.filter((path) => /\/(?:manifest\.webmanifest|icon-\d+\.png|locations\.v\d+\.json)$/.test(path))
+  ...files.filter((path) => /\/(?:manifest\.webmanifest|icon-\d+\.png|locations\.v2\.json)$/.test(path))
 ]);
 const buildPaths = new Set(build);
 

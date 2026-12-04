@@ -1,88 +1,57 @@
-import { spawnSync } from 'node:child_process';
-import { renameSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { parseLocations } from './lib/location-data.mjs';
+import { runSql, sqlJson } from './lib/seed-csv.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
-const output = new URL('../static/locations.v1.json', import.meta.url);
-const pending = new URL(`../static/.locations.v1.${process.pid}.tmp`, import.meta.url);
+const output = new URL('../static/locations.v2.json', import.meta.url);
+const pending = new URL(`../static/.locations.v2.${process.pid}.tmp`, import.meta.url);
 
-// psql reads its destination and credentials through standard libpq connection settings.
-const seed = String.raw`
+try {
+  const csv = readFileSync(new URL('../data/locations.csv', import.meta.url), 'utf8');
+  const locations = parseLocations(csv, { prod: process.argv.includes('--prod') });
+  const unverified = locations.filter(({ bn_verified }) => !bn_verified).length;
+  if (unverified) console.warn(`Warning: ${unverified} locations have unverified Bengali names.`);
+
+  const seed = `
 begin;
-
-create temp table location_csv (
-  level public.location_level not null,
-  parent_slug text,
-  name_bn text not null,
-  name_en text not null,
-  ward_no integer
-) on commit drop;
-\copy location_csv(level,parent_slug,name_bn,name_en,ward_no) from 'data/locations.csv' with (format csv, header match)
-
 create temp table location_seed on commit drop as
-select level, nullif(btrim(parent_slug), '') as parent_slug, btrim(name_bn) as name_bn,
-  btrim(name_en) as name_en, ward_no,
-  btrim(regexp_replace(lower(btrim(name_en)), '[^a-z0-9]+', '-', 'g'), '-') as slug
-from location_csv;
-alter table location_seed add primary key (slug);
+select value as row, ordinal
+from jsonb_array_elements(${sqlJson(locations)}) with ordinality as seed(value, ordinal);
 
 do $$
 declare
-  seed_row record;
-  imported integer := 0;
+  location record;
 begin
-  for seed_row in
-    with recursive ordered as (
-      select seed.*, 0 as depth from location_seed seed where seed.parent_slug is null
-      union all
-      select seed.*, parent.depth + 1
-      from location_seed seed join ordered parent on seed.parent_slug = parent.slug
-    )
-    select * from ordered order by depth, slug
+  for location in
+    select (jsonb_populate_record(null::public.locations, seed.row)).*, seed.row->>'parent_slug' as parent_slug
+    from location_seed seed order by ordinal
   loop
-    -- Preserve the ID of existing slugs and give new seed rows repeatable IDs across environments.
-    insert into public.locations (id, parent_id, level, name_bn, name_en, display_bn, display_en, slug, ward_no)
-    values (
-      md5('egra-community/location/' || seed_row.slug)::uuid,
-      (select id from public.locations where slug = seed_row.parent_slug),
-      seed_row.level, seed_row.name_bn, seed_row.name_en, seed_row.name_bn, seed_row.name_en,
-      seed_row.slug, seed_row.ward_no
-    )
+    insert into public.locations (id, parent_id, level, name_bn, name_en, display_bn, display_en,
+      slug, ward_no, is_launch_zone, is_placeholder, bn_verified)
+    values (md5('egra-community/location/' || location.slug)::uuid,
+      (select id from public.locations where slug = location.parent_slug),
+      location.level, location.name_bn, location.name_en, location.display_bn, location.display_en,
+      location.slug, location.ward_no, location.is_launch_zone, location.is_placeholder, location.bn_verified)
     on conflict (slug) do update set
-      parent_id = excluded.parent_id, level = excluded.level,
-      name_bn = excluded.name_bn, name_en = excluded.name_en,
-      display_bn = excluded.display_bn, display_en = excluded.display_en,
-      ward_no = excluded.ward_no;
-    imported := imported + 1;
-  end loop;
+      parent_id = excluded.parent_id, level = excluded.level, name_bn = excluded.name_bn, name_en = excluded.name_en,
+      display_bn = excluded.display_bn, display_en = excluded.display_en, ward_no = excluded.ward_no,
+      is_launch_zone = excluded.is_launch_zone, is_placeholder = excluded.is_placeholder, bn_verified = excluded.bn_verified;
 
-  if imported = 0 or imported <> (select count(*) from location_seed) then
-    raise exception 'Location CSV is empty or includes an unknown parent or cycle';
-  end if;
+    if (select path from public.locations where slug = location.slug) <> location.path then
+      raise exception 'Unexpected database path for slug %', location.slug;
+    end if;
+  end loop;
 end;
 $$;
 
-select jsonb_build_object(
-  'version', 1,
-  'locations', coalesce(jsonb_agg(to_jsonb(locations) order by path), '[]'::jsonb)
-) from public.locations;
+select jsonb_build_object('version', 2, 'locations', jsonb_agg(to_jsonb(l) order by l.path))
+from public.locations l join location_seed s on l.slug = s.row->>'slug';
 commit;
 `;
-
-const result = spawnSync('psql', ['-XqAt', '-w', '-v', 'ON_ERROR_STOP=1'], {
-  cwd: root,
-  input: seed,
-  encoding: 'utf8',
-  maxBuffer: 32 * 1024 * 1024
-});
-
-if (result.error) throw result.error;
-if (result.status !== 0) {
-  process.stderr.write(result.stderr);
-  process.exit(result.status ?? 1);
+  const tree = JSON.parse(runSql(seed));
+  writeFileSync(pending, JSON.stringify(tree) + '\n');
+  renameSync(pending, output);
+  console.log(`Exported ${tree.locations.length} locations to static/locations.v2.json.`);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
 }
-
-const tree = JSON.parse(result.stdout);
-writeFileSync(pending, JSON.stringify(tree) + '\n');
-renameSync(pending, output);
-console.log(`Exported ${tree.locations.length} locations to static/locations.v1.json.`);

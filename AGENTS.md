@@ -16,7 +16,7 @@ design must allow adding more towns/districts later by adding DATA, not code.
 - PWA: manifest + service worker (offline shell, cached locations JSON)
 
 ## Hard constraints
-- Initial JS under 50KB gzipped for the feed page. Add a CI/script check (fail build if exceeded).
+- Initial JS budgets are 15 kB gzipped for the feed and read-only pages and 70 kB gzipped for post detail, create post, onboarding, directory, and admin. The build check fails if any audited route exceeds its budget.
 - Lazy-load anything heavy: image compression, transliteration, Bengali font subset.
 - No realtime subscriptions. Feed refreshes on open and pull-to-refresh.
 - No video. Images only (max 2 per post), compressed client-side to WebP under ~80KB, EXIF stripped.

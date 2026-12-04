@@ -77,7 +77,7 @@
     {#if municipality}
       <div class="location-field">
         <label for={pickerId + '-ward'}>{t('ward')}</label>
-        <select id={pickerId + '-ward'} bind:value={ward} required>
+        <select id={pickerId + '-ward'} value={ward} onchange={(event) => { ward = event.currentTarget.value; }} required>
           <option value="">{t('choose')}</option>
           <option value={wholeMunicipality}>{t('wholeMunicipality')}</option>
           {#each options('ward', municipality) as row (row.id)}
@@ -121,7 +121,7 @@
     {#if village && paras.length}
       <div class="location-field">
         <label for={pickerId + '-para'}>{t('paraOptional')}</label>
-        <select id={pickerId + '-para'} bind:value={para}>
+        <select id={pickerId + '-para'} value={para} onchange={(event) => { para = event.currentTarget.value; }}>
           <option value="">{t('choose')}</option>
           {#each paras as row (row.id)}
             <option value={row.id}>{row.display_bn}</option>

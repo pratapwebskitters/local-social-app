@@ -1,0 +1,65 @@
+import { readFileSync } from 'node:fs';
+
+export const origin = 'https://egra.invalid';
+export const backend = 'https://bundle-fixtures.invalid';
+const post = '20000000-0000-4000-8000-000000000000';
+const user = '30000000-0000-4000-8000-000000000001';
+const other = '30000000-0000-4000-8000-000000000002';
+const locations = JSON.parse(readFileSync(new URL('../../static/locations.v2.json', import.meta.url), 'utf8')).locations;
+const location = locations.find(({ slug }) => slug === 'egra-mun-ward-1');
+const createdAt = '2026-12-04T06:00:00Z';
+
+export const routes = [
+  { budget: 15000, label: 'Feed', path: '/' },
+  { budget: 15000, label: 'Offline', path: '/offline', prerendered: true },
+  { budget: 15000, label: 'Privacy', path: '/privacy', prerendered: true },
+  { budget: 15000, label: 'Terms', path: '/terms', prerendered: true },
+  { budget: 70000, label: 'Post detail', path: `/posts/${post}`, cookie: 'member' },
+  { budget: 70000, label: 'Create post', path: '/posts/new', cookie: 'member' },
+  { budget: 70000, label: 'Onboarding', path: '/onboarding', cookie: 'new-member' },
+  { budget: 70000, label: 'Directory', path: '/directory' },
+  { budget: 70000, label: 'Admin', path: '/admin', cookie: 'admin' }
+];
+
+export function fixtureFetch(input) {
+  const url = new URL(input.url);
+  if (url.origin !== backend) throw new Error(`Unexpected bundle-audit request to ${url.origin}`);
+  const role = input.headers.get('authorization')?.split(' ').at(-1);
+  switch (url.pathname) {
+    case '/auth/v1/user':
+      return Response.json({ id: user, identities: [{ provider: 'google' }] });
+    case '/rest/v1/profiles':
+      return Response.json(role === 'new-member' ? [] : [{
+        display_name: 'নমুনা', location_id: location.id, role: role === 'admin' ? 'admin' : 'user', is_banned: false
+      }]);
+    case '/rest/v1/rpc/list_feed':
+      return Response.json([]);
+    case '/rest/v1/posts':
+      return Response.json([{
+        id: post, title: 'স্থানীয় খবর', body: 'নমুনা পোস্ট', category: 'news', created_at: createdAt,
+        upvote_count: 1, author_id: other, scope_location_id: location.id, post_media: []
+      }]);
+    case '/rest/v1/comments':
+      return Response.json([{ id: other, body: 'নমুনা মন্তব্য', created_at: createdAt, author_id: user }]);
+    case '/rest/v1/locations':
+      return Response.json([{ display_bn: location.display_bn }]);
+    case '/rest/v1/public_profiles':
+      return Response.json([{ id: user, display_name: 'নমুনা' }, { id: other, display_name: 'প্রতিবেশী' }]);
+    case '/rest/v1/upvotes':
+      return Response.json([]);
+    case '/rest/v1/rpc/list_businesses':
+      return Response.json({ categories: ['food'], businesses: [{
+        id: other, name_bn: 'নমুনা দোকান', category: 'food', address_bn: 'নমুনা ঠিকানা',
+        area_bn: location.display_bn, phone: null, whatsapp: null, featured: true
+      }] });
+    case '/rest/v1/feature_flags':
+      return Response.json([{ enabled: true }]);
+    case '/rest/v1/rpc/admin_report_queue':
+      return Response.json([{
+        kind: 'post', target_id: post, post_id: post, author_id: other, author_name: 'প্রতিবেশী',
+        body: 'নমুনা পোস্ট', hidden: true, banned: false, report_count: 3, reasons: ['spam']
+      }]);
+    default:
+      throw new Error(`Missing bundle fixture for ${url.pathname}`);
+  }
+}

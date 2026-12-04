@@ -10,9 +10,12 @@ export type Location = {
   level: LocationLevel;
   display_bn: string;
   display_en: string;
+  is_launch_zone: boolean;
+  is_placeholder: boolean;
+  bn_verified: boolean;
 };
 
-export type LocationTree = { version: 1; locations: Location[] };
+export type LocationTree = { version: 2; locations: Location[] };
 
 export function deriveLocationPath(locations: readonly Location[], id: string): Location[] | null {
   const byId = new Map(locations.map((location) => [location.id, location]));
@@ -50,12 +53,12 @@ export async function loadLocationTree(fetcher: typeof fetch, url: string): Prom
   const response = await fetcher(url);
   if (!response.ok) throw new Error('Location tree unavailable');
   const tree: LocationTree = await response.json();
-  if (tree.version !== 1 || !Array.isArray(tree.locations)) throw new Error('Invalid location tree');
+  if (tree.version !== 2 || !Array.isArray(tree.locations)) throw new Error('Invalid location tree');
   return tree;
 }
 
 export function defaultPostScope(
-  path: readonly Location[],
+  path: readonly Pick<Location, 'id' | 'level'>[],
   category: 'news' | 'ask' | 'events' | 'alerts'
 ): string {
   const home = path.at(-1)?.id ?? '';
