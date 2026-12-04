@@ -109,9 +109,9 @@ Run `npm run check:size` for the sorted initial module sizes.
 Apply migration `0005_feed_and_publish.sql` before using the feed and composer.
 The signed-in feed moves from the viewer's deepest location through its
 ancestors. Each area is newest first. Visitors without a location see posts
-scoped to launch subdivisions and their ancestors. Each tab filters by
-category, with News selected by default. Apply migration
-`0011_guest_feed_scope.sql` for the guest scope rules. Pull down at the top of the feed or use its refresh button
+scoped to launch subdivisions and their ancestors. The default All tab shows every category in those scopes. Individual tabs
+filter by category. Apply migrations `0011_guest_feed_scope.sql` and
+`0012_all_feed_categories.sql` before deploying the default All tab. Pull down at the top of the feed or use its refresh button
 to fetch the latest posts.
 
 The composer compresses up to two photos in the browser to 80 KiB each.

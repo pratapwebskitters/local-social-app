@@ -36,6 +36,20 @@ test('the feed cursor continues from the last displayed row', async () => {
   assert.deepEqual(readFeedCursor(pageUrl.searchParams), page.next);
 });
 
+test('All requests an unfiltered category and keeps it in pagination URLs', async () => {
+  const cursor = { rank: 0, at: '2026-12-03T10:00:00+00:00', id: '00000000-0000-0000-0000-000000000001' };
+  const page = await listFeed(async (path, { body }) => {
+    assert.equal(path, '/rest/v1/rpc/list_feed');
+    assert.equal(body.feed_category, null);
+    assert.equal(body.cursor_id, cursor.id);
+    return Response.json([]);
+  }, 'all', cursor);
+  assert.deepEqual(page, { posts: [], next: null });
+  const next = new URL(feedHref('all', cursor), 'https://egra.invalid');
+  assert.equal(next.searchParams.get('category'), 'all');
+  assert.deepEqual(readFeedCursor(next.searchParams), cursor);
+});
+
 test('compression falls back to JPEG when WebP encoding is unavailable', async (t) => {
   t.mock.method(URL, 'createObjectURL', () => 'blob:fixture');
   t.mock.method(URL, 'revokeObjectURL', () => {});

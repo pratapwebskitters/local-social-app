@@ -39,14 +39,30 @@ insert into public.posts (id, author_id, scope_location_id, category, body) valu
   ('63000000-0000-0000-0000-000000000002', '62000000-0000-0000-0000-000000000002', '61000000-0000-0000-0000-000000000006', 'events', 'First GP event'),
   ('63000000-0000-0000-0000-000000000003', '62000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000004', 'events', 'Ward event'),
   ('63000000-0000-0000-0000-000000000004', '62000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000003', 'events', 'Municipality event'),
-  ('63000000-0000-0000-0000-000000000005', '62000000-0000-0000-0000-000000000002', '61000000-0000-0000-0000-000000000001', 'events', 'District event');
+  ('63000000-0000-0000-0000-000000000005', '62000000-0000-0000-0000-000000000002', '61000000-0000-0000-0000-000000000001', 'events', 'District event'),
+  ('63000000-0000-0000-0000-000000000006', '62000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000002', 'news', 'Subdivision news');
 
 set local role anon;
 select pg_temp.assert(
   (select array_agg(item->>'body' order by scope_rank) = array['Subdivision event', 'District event']
    from public.list_feed('events')),
   'Guests see the subdivision and district, never ward or GP posts');
-select pg_temp.assert(not exists (select 1 from public.list_feed('news')), 'The Events post stays off News');
+select pg_temp.assert(
+  (select array_agg(item->>'body') = array['Subdivision news'] from public.list_feed('news')),
+  'The Events post stays off News');
+select pg_temp.assert(
+  (select array_agg(item->>'body' order by scope_rank, item->>'id' desc) =
+    array['Subdivision news', 'Subdivision event', 'District event'] from public.list_feed(null)),
+  'All includes multiple categories without including narrower guest scopes');
+select pg_temp.assert(
+  (select array_agg(next.item->>'body' order by next.scope_rank, next.item->>'id' desc) =
+    array['Subdivision event', 'District event']
+    from public.list_feed(null) first
+    cross join lateral public.list_feed(null, first.scope_rank, (first.item->>'created_at')::timestamptz,
+      (first.item->>'id')::uuid) next
+    where first.item->>'body' = 'Subdivision news'),
+  'All pagination crosses categories and scope ranks without duplicating the cursor');
+
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '62000000-0000-0000-0000-000000000001', true);

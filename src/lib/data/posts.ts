@@ -1,5 +1,7 @@
 export const postCategories = ['news', 'ask', 'events', 'alerts'] as const;
 export type PostCategory = (typeof postCategories)[number];
+export const feedCategories = ['all', ...postCategories] as const;
+export type FeedCategory = (typeof feedCategories)[number];
 
 export const imageByteLimit = 80 * 1024;
 const pageSize = 12;
@@ -31,6 +33,10 @@ export function isPostCategory(value: unknown): value is PostCategory {
   return postCategories.some((category) => category === value);
 }
 
+export function isFeedCategory(value: unknown): value is FeedCategory {
+  return value === 'all' || isPostCategory(value);
+}
+
 export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && uuidPattern.test(value);
 }
@@ -59,11 +65,11 @@ async function rows<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export async function listFeed(request: PostRequest, category: PostCategory, cursor: Cursor | null): Promise<FeedPage> {
+export async function listFeed(request: PostRequest, category: FeedCategory, cursor: Cursor | null): Promise<FeedPage> {
   const result = await rows<{ scope_rank: number; item: Post }[]>(await request('/rest/v1/rpc/list_feed', {
     method: 'POST',
     body: {
-      feed_category: category,
+      feed_category: category === 'all' ? null : category,
       cursor_rank: cursor?.rank ?? null,
       cursor_created_at: cursor?.at ?? null,
       cursor_id: cursor?.id ?? null
@@ -80,7 +86,7 @@ export async function listFeed(request: PostRequest, category: PostCategory, cur
   };
 }
 
-export function feedHref(category: PostCategory, cursor?: Cursor, locale: 'bn' | 'en' = 'bn'): string {
+export function feedHref(category: FeedCategory, cursor?: Cursor, locale: 'bn' | 'en' = 'bn'): string {
   const params = new URLSearchParams({ category });
   if (locale === 'en') params.set('lang', locale);
   if (cursor) {

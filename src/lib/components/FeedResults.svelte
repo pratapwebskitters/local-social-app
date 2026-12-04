@@ -1,10 +1,10 @@
 <script lang="ts">
   import PostImages from './PostImages.svelte';
-  import { feedHref, type FeedPage, type PostCategory } from '$lib/data/posts';
+  import { feedHref, type FeedPage, type FeedCategory } from '$lib/data/posts';
   import { t, type Locale } from '$lib/i18n';
   import { formatDate, formatNumber } from '$lib/i18n/format';
 
-  let { feed, category, locale }: { feed: FeedPage; category: PostCategory; locale: Locale } = $props();
+  let { feed, category, locale }: { feed: FeedPage; category: FeedCategory; locale: Locale } = $props();
 </script>
 
 <div class="feed-results" data-feed-results>

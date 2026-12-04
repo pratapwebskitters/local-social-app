@@ -1,5 +1,5 @@
 import { feedLocale, loadLocale } from '$lib/i18n';
-import { isPostCategory, listFeed, readFeedCursor } from '$lib/data/posts';
+import { isFeedCategory, listFeed, readFeedCursor } from '$lib/data/posts';
 import { hasSupabase, postRequest } from '$lib/data/supabase.server';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -8,7 +8,7 @@ export const csr = false;
 
 export const load: PageServerLoad = async (event) => {
   const requested = event.url.searchParams.get('category');
-  const category = isPostCategory(requested) ? requested : 'news';
+  const category = isFeedCategory(requested) ? requested : 'all';
   let cursor;
   try {
     cursor = readFeedCursor(event.url.searchParams);

@@ -2,13 +2,13 @@ import { feedLocale, loadLocale } from '$lib/i18n';
 import { error, json } from '@sveltejs/kit';
 import { render } from 'svelte/server';
 import FeedResults from '$lib/components/FeedResults.svelte';
-import { isPostCategory, listFeed, readFeedCursor } from '$lib/data/posts';
+import { isFeedCategory, listFeed, readFeedCursor } from '$lib/data/posts';
 import { hasSupabase, postRequest } from '$lib/data/supabase.server';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async (event) => {
   const category = event.url.searchParams.get('category');
-  if (!isPostCategory(category)) error(400);
+  if (!isFeedCategory(category)) error(400);
   let cursor;
   try {
     cursor = readFeedCursor(event.url.searchParams);

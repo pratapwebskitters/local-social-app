@@ -2,7 +2,7 @@
   import { dev } from '$app/environment';
   import { asset } from '$app/paths';
   import FeedResults from '$lib/components/FeedResults.svelte';
-  import { feedHref, postCategories } from '$lib/data/posts';
+  import { feedHref, feedCategories } from '$lib/data/posts';
   import { t } from '$lib/i18n';
   import type { PageProps } from './$types';
 
@@ -22,14 +22,14 @@
       {t(data.locale === 'bn' ? 'languageEnglish' : 'languageBengali', data.locale)}
     </a>
     {#if data.signedIn}
-      <a class="primary" href={`/posts/new?category=${data.category}`}>{t('newPost', data.locale)}</a>
+      <a class="primary" href={data.category === 'all' ? '/posts/new' : `/posts/new?category=${data.category}`}>{t('newPost', data.locale)}</a>
     {:else}
       <a class="secondary" href="/sign-in">{t('signIn', data.locale)}</a>
     {/if}
   </div>
 
   <nav class="category-tabs" aria-label={t('postCategories', data.locale)}>
-    {#each postCategories as category (category)}
+    {#each feedCategories as category (category)}
       <a href={feedHref(category, undefined, data.locale)} aria-current={category === data.category ? 'page' : undefined}>
         {t(category, data.locale)}
       </a>
@@ -52,7 +52,7 @@
   [data-feed-refresh] { justify-self: start; }
   .feed-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .feed-header h1 { margin: 0; }
-  .category-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; }
+  .category-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; }
   .category-tabs a {
     display: grid;
     place-items: center;
