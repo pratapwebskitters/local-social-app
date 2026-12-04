@@ -38,6 +38,7 @@ export const actions: Actions = {
     if (!body || [...body].length > 10_000) return fail(400, { issue: 'commentTextInvalid' as const });
     const result = await addComment(postRequest(event), event.params.id, body);
     if (result !== 'saved') {
+      if (result === 'banned') return fail(403, { issue: 'accountBanned' as const });
       return fail(400, { issue: result === 'blocked' ? 'textBlocked' as const : 'commentSaveFailed' as const });
     }
     return { commented: true };

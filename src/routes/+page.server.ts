@@ -1,4 +1,4 @@
-import { feedLocale, loadLocale } from '$lib/i18n';
+import { takeSignOutConfirmation } from '$lib/data/auth.server';
 import { isFeedCategory, listFeed, readFeedCursor } from '$lib/data/posts';
 import { hasSupabase, postRequest } from '$lib/data/supabase.server';
 import { error } from '@sveltejs/kit';
@@ -15,10 +15,10 @@ export const load: PageServerLoad = async (event) => {
   } catch {
     error(400);
   }
-  const locale = feedLocale(event.url.searchParams);
-  await loadLocale(locale);
+  const { locale } = event.locals;
   return {
     category, locale,
+    signedOut: takeSignOutConfirmation(event),
     reported: event.url.searchParams.get('reported') === '1',
     signedIn: !!event.locals.session,
     feed: hasSupabase()

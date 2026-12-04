@@ -1,26 +1,24 @@
 import bn from './bn.json';
+import en from './en.json';
 
-export type TranslationKey = keyof typeof bn;
+export type TranslationKey = keyof typeof en;
 export type Locale = 'bn' | 'en';
 
-export const feedLocale = (params: URLSearchParams): Locale => params.get('lang') === 'en' ? 'en' : 'bn';
-type Dictionary = Record<TranslationKey, string>;
+const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, bn };
 
-let english: Promise<Dictionary> | undefined;
-let en: Dictionary | undefined;
-
-export async function loadLocale(locale: Locale): Promise<Dictionary> {
-  if (locale === 'bn') return bn;
-  english ??= import('./en.json').then(({ default: dictionary }) => {
-    en = dictionary;
-    return dictionary;
-  }).catch((error) => {
-    english = undefined;
-    throw error;
-  });
-  return english;
+export function t(key: TranslationKey, locale: Locale = 'en'): string {
+  return dictionaries[locale][key];
 }
 
-export function t(key: TranslationKey, locale: Locale = 'bn'): string {
-  return ((locale === 'en' && en) || bn)[key];
+export function statusMessage(status: number): TranslationKey {
+  switch (status) {
+    case 400: return 'badRequest';
+    case 403: return 'accessDenied';
+    case 404: return 'notFound';
+    case 413: return 'requestTooLarge';
+    case 415: return 'unsupportedImage';
+    case 502:
+    case 503: return 'unavailable';
+    default: return 'unexpectedError';
+  }
 }

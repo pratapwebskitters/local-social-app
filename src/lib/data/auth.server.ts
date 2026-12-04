@@ -3,6 +3,7 @@ import { supabaseRequest, supabaseUrl } from './supabase.server';
 
 const accessCookie = 'egra-access';
 const refreshCookie = 'egra-refresh';
+const signedOutCookie = 'egra-signed-out';
 const verifierCookie = 'egra-pkce';
 const sessionPath = '/';
 const callbackPath = '/auth/callback';
@@ -120,5 +121,16 @@ export async function signOut(event: RequestEvent) {
     // Local sign-out must still work when Supabase is unavailable.
   } finally {
     clearTokens(event);
+    event.cookies.delete(verifierCookie, cookieOptions(event, callbackPath, 0));
   }
+}
+
+export function confirmSignOut(event: RequestEvent) {
+  event.cookies.set(signedOutCookie, '1', cookieOptions(event, sessionPath, 60));
+}
+
+export function takeSignOutConfirmation(event: RequestEvent): boolean {
+  if (event.cookies.get(signedOutCookie) !== '1') return false;
+  event.cookies.delete(signedOutCookie, cookieOptions(event, sessionPath, 0));
+  return !event.locals.session;
 }

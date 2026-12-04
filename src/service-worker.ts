@@ -1,29 +1,32 @@
 /// <reference lib="webworker" />
+import { localeCookie, readLocale } from './lib/i18n/preferences';
 import { base, build, files, prerendered, version } from '$service-worker';
 
 const worker = self as unknown as ServiceWorkerGlobalScope;
 const cachePrefix = 'egra-shell-';
 const cacheName = cachePrefix + 'locations-v2-' + version;
-const offlinePage = base + '/offline';
+const offlinePage = (locale: 'en' | 'bn') => `${base}/offline/${locale}`;
+const offlinePreference = base + '/offline-language';
 const shell = new Set([
   ...prerendered,
-  ...files.filter((path) => /\/(?:manifest\.webmanifest|icon-\d+\.png|locations\.v2\.json)$/.test(path))
+  ...files.filter((path) => /\/(?:icon-\d+\.png|locations\.v2\.json)$/.test(path))
 ]);
 const buildPaths = new Set(build);
 
 async function cacheShell() {
   const cache = await caches.open(cacheName);
   await cache.addAll([...shell]);
-  const offline = await cache.match(offlinePage);
-  if (!offline) throw new Error('Offline shell is missing');
-
-  // Precache the offline page's initial modules, leaving lazy features on demand.
-  const html = await offline.text();
   const dependencies = new Set<string>();
-  for (const [, href] of html.matchAll(/<link\s+href="([^"]+)"\s+rel="(?:modulepreload|stylesheet)"/g)) {
-    const url = new URL(href, worker.location.origin + offlinePage);
-    if (url.origin === worker.location.origin && buildPaths.has(url.pathname)) {
-      dependencies.add(url.pathname);
+  for (const locale of ['en', 'bn'] as const) {
+    const path = offlinePage(locale);
+    const offline = await cache.match(path);
+    if (!offline) throw new Error('Offline shell is missing');
+    const html = await offline.text();
+    for (const [, href] of html.matchAll(/<link\s+href="([^"]+)"\s+rel="(?:modulepreload|stylesheet)"/g)) {
+      const url = new URL(href, worker.location.origin + path);
+      if (url.origin === worker.location.origin && buildPaths.has(url.pathname)) {
+        dependencies.add(url.pathname);
+      }
     }
   }
   await cache.addAll([...dependencies]);
@@ -51,10 +54,28 @@ worker.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(async () => {
+      fetch(request).then(async (response) => {
+        const locale = response.headers.get('content-language');
+        if (locale === 'en' || locale === 'bn') {
+          try {
+            const cache = await caches.open(cacheName);
+            await cache.put(offlinePreference, new Response(locale));
+          } catch { /* Storage is optional for online navigation. */ }
+        }
+        return response;
+      }).catch(async () => {
         const cache = await caches.open(cacheName);
         const path = url.pathname.replace(/\/$/, '') || '/';
-        return (await cache.match(path)) ?? (await cache.match(offlinePage)) ?? Response.error();
+        const cookieStore = (worker as unknown as {
+          cookieStore?: { get(name: string): Promise<{ value: string } | null> };
+        }).cookieStore;
+        const choice = await cookieStore?.get(localeCookie).catch(() => null);
+        const stored = await cache.match(offlinePreference);
+        const locale = readLocale(choice?.value ?? await stored?.text());
+        const fallback = (path === base + '/privacy' || path === base + '/terms')
+          ? offlinePage(locale) + path.slice(base.length)
+          : offlinePage(locale);
+        return (await cache.match(path)) ?? (await cache.match(fallback)) ?? Response.error();
       })
     );
   } else if (shell.has(url.pathname) || buildPaths.has(url.pathname)) {

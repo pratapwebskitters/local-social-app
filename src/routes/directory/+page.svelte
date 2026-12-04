@@ -1,31 +1,25 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import { callLink, whatsappLink } from '$lib/data/businesses';
+  import { businessCategoryLabel, verificationLabel } from '$lib/i18n/labels';
   import { t } from '$lib/i18n';
   import type { PageProps } from './$types';
 
+  let locale = $derived(page.data.locale ?? 'en');
   let { data }: PageProps = $props();
 
-  function categoryName(category: string): string {
-    switch (category) {
-      case 'food': return t('directoryFood');
-      case 'grocery': return t('directoryGrocery');
-      case 'services': return t('directoryServices');
-      case 'health': return t('directoryHealth');
-      default: return category;
-    }
-  }
 </script>
 
-<svelte:head><title>{t('directory')} · {t('appName')}</title></svelte:head>
+<svelte:head><title>{t('directory', locale)} · {t('appName', locale)}</title></svelte:head>
 
-<h1>{t('directory')}</h1>
+<h1>{t('directory', locale)}</h1>
 
 {#if data.directory.categories.length}
-  <nav class="category-list" aria-label={t('directoryCategories')}>
-    <a href="/directory" aria-current={!data.selected ? 'page' : undefined}>{t('directoryAll')}</a>
+  <nav class="category-list" aria-label={t('directoryCategories', locale)}>
+    <a href="/directory" aria-current={!data.selected ? 'page' : undefined}>{t('directoryAll', locale)}</a>
     {#each data.directory.categories as category (category)}
       <a href={`/directory?category=${encodeURIComponent(category)}`}
-        aria-current={data.selected === category ? 'page' : undefined}>{categoryName(category)}</a>
+        aria-current={data.selected === category ? 'page' : undefined}>{t(businessCategoryLabel(category), locale)}</a>
     {/each}
   </nav>
 {/if}
@@ -33,24 +27,27 @@
 <div class="business-list">
   {#each data.directory.businesses as business (business.id)}
     {@const call = callLink(business.phone)}
-    {@const whatsapp = whatsappLink(business.whatsapp, t('directoryWhatsappMessage'))}
+    {@const whatsapp = whatsappLink(business.whatsapp, t('directoryWhatsappMessage', locale))}
     <article class="post-card">
       <div class="business-heading">
-        <h2>{business.name_bn}</h2>
-        {#if business.featured}<span class="featured">{t('directoryFeatured')}</span>{/if}
+        <h2>{locale === 'en' ? business.name_en || business.name_bn : business.name_bn}</h2>
+        {#if business.featured}<span class="featured">{t('directoryFeatured', locale)}</span>{/if}
       </div>
-      <p class="post-meta">{categoryName(business.category)}</p>
+      <p class="post-meta">{t(businessCategoryLabel(business.category), locale)}</p>
       {#if business.address_bn}<p>{business.address_bn}</p>{/if}
-      <p>{business.area_bn}</p>
+      <p>{locale === 'en' ? business.area_en || business.area_bn : business.area_bn}</p>
+      {#if business.verified_level !== undefined}
+        <p class="post-meta">{t(verificationLabel(business.verified_level), locale)}</p>
+      {/if}
       {#if call || whatsapp}
         <div class="contact-actions">
-          {#if call}<a class="secondary" href={call}>{t('directoryCall')}</a>{/if}
-          {#if whatsapp}<a class="secondary" href={whatsapp} target="_blank" rel="noopener">{t('directoryWhatsapp')}</a>{/if}
+          {#if call}<a class="secondary" href={call}>{t('directoryCall', locale)}</a>{/if}
+          {#if whatsapp}<a class="secondary" href={whatsapp} target="_blank" rel="noopener">{t('directoryWhatsapp', locale)}</a>{/if}
         </div>
       {/if}
     </article>
   {:else}
-    <p class="empty-state">{t('directoryEmpty')}</p>
+    <p class="empty-state">{t('directoryEmpty', locale)}</p>
   {/each}
 </div>
 

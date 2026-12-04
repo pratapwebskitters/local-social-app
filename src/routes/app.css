@@ -134,3 +134,15 @@ h1 {
 }
 
 .post-body { white-space: pre-wrap; }
+
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  src: url('/fonts/noto-sans-bengali.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0-1CFF, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+
+html[lang='bn'] {
+  font-family: 'Noto Sans Bengali', system-ui, sans-serif;
+}

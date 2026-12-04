@@ -1,13 +1,16 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import { enhance } from '$app/forms';
   import { onDestroy, untrack } from 'svelte';
   import { defaultPostScope } from '$lib/data/locations';
   import { imageByteLimit, isPostCategory, postCategories } from '$lib/data/posts';
+  import { postCategoryLabels } from '$lib/i18n/labels';
   import { t } from '$lib/i18n';
   import { loadImageModule } from '$lib/media/load-image-module';
   import { formatProgress } from '$lib/i18n/format';
   import type { PageProps } from './$types';
 
+  let locale = $derived(page.data.locale ?? 'en');
   let { data, form }: PageProps = $props();
   const draftId = untrack(() => data.draftId);
   let category = $state(untrack(() => data.category));
@@ -15,7 +18,7 @@
   let preparing = $state(false);
   let destroyed = false;
   let submitting = $state(false);
-  let issue = $state<'photoLimit' | 'photoCompressionFailed' | 'photoUploadFailed' | 'photoToolsUnavailable' | 'postSaveFailed' | null>(null);
+  let issue = $state<'photoLimit' | 'photoCompressionFailed' | 'photoUploadFailed' | 'photoToolsUnavailable' | 'postSaveFailed' | 'postTextInvalid' | null>(null);
 
   type QueuedImage = {
     filename: string;
@@ -96,14 +99,20 @@
   });
 </script>
 
-<svelte:head><title>{t('newPost')} · {t('appName')}</title></svelte:head>
+<svelte:head><title>{t('newPost', locale)} · {t('appName', locale)}</title></svelte:head>
 
-<h1>{t('newPost')}</h1>
+<h1>{t('newPost', locale)}</h1>
 {#if data.banned}
-  <p class="empty-state" role="status">{t('accountBanned')}</p>
+  <p class="empty-state" role="status">{t('accountBanned', locale)}</p>
 {:else}
-<form class="form-card" method="POST" use:enhance={async ({ formData, cancel }) => {
+<form class="form-card" method="POST" novalidate use:enhance={async ({ formData, cancel }) => {
   if (preparing || submitting) {
+    cancel();
+    return;
+  }
+  const body = String(formData.get('body') ?? '').trim();
+  if (!body) {
+    issue = 'postTextInvalid';
     cancel();
     return;
   }
@@ -126,7 +135,7 @@
   };
 }}>
   <input type="hidden" name="draft_id" value={draftId} />
-  <label for="post-category">{t('category')}</label>
+  <label for="post-category">{t('category', locale)}</label>
   <select id="post-category" name="category" disabled={submitting} value={category} onchange={(event) => {
     const value = event.currentTarget.value;
     if (isPostCategory(value)) {
@@ -134,64 +143,69 @@
       scope = defaultPostScope(data.path, category);
     }
   }}>
-    {#each postCategories as option (option)}<option value={option}>{t(option)}</option>{/each}
+    {#each postCategories as option (option)}<option value={option}>{t(postCategoryLabels[option], locale)}</option>{/each}
   </select>
-  <label for="post-scope">{t('postScope')}</label>
+  <label for="post-scope">{t('postScope', locale)}</label>
   <select id="post-scope" name="scope" disabled={submitting} value={scope} onchange={(event) => { scope = event.currentTarget.value; }} required>
     {#each [...data.path].reverse() as area (area.id)}
-      <option value={area.id}>{area.display_bn}</option>
+      <option value={area.id}>{locale === 'bn' ? area.display_bn : area.display_en}</option>
     {/each}
   </select>
-  <label for="post-title">{t('postTitleOptional')}</label>
+  <label for="post-title">{t('postTitleOptional', locale)}</label>
   <input id="post-title" name="title" disabled={submitting} maxlength="160" />
-  <label for="post-body">{t('postBody')}</label>
+  <label for="post-body">{t('postBody', locale)}</label>
   <textarea id="post-body" name="body" disabled={submitting} rows="5" maxlength="10000" required></textarea>
-  <label for="post-images">{t('postImages')}</label>
-  <input id="post-images" type="file" accept="image/*" multiple
+  <p id="post-images-help" class="form-note">{t('postImages', locale)}</p>
+  <input id="post-images" class="file-input" aria-describedby="post-images-help" type="file" accept="image/*" multiple
     disabled={preparing || submitting || queue.length === 2}
     onchange={(event) => {
       const files = [...(event.currentTarget.files ?? [])];
       event.currentTarget.value = '';
       void addImages(files);
     }} />
-  {#if preparing}<p role="status">{t('photoPreparing')}</p>{/if}
+  <label for="post-images" class="secondary file-label">{t('chooseImages', locale)}</label>
+  {#if preparing}<p role="status">{t('photoPreparing', locale)}</p>{/if}
   {#if retryFiles.length}
     <button type="button" class="secondary" disabled={preparing || submitting} onclick={() => { void addImages(retryFiles); }}>
-      {t('retry')}
+      {t('retry', locale)}
     </button>
     <button type="button" class="secondary" onclick={() => { retryFiles = []; issue = null; }}>
-      {t('cancel')}
+      {t('cancel', locale)}
     </button>
   {/if}
 
   {#each queue as image (image.filename)}
     <div class="upload-row">
-      <img src={image.preview} alt={t('postImage')} width="56" height="56" />
+      <img src={image.preview} alt={t('postImage', locale)} width="56" height="56" />
       <div aria-live="polite">
         {#if image.status === 'uploading'}
-          <span>{t('photoUploading')} {formatProgress(image.progress)}</span>
-          <progress aria-label={t('photoUploading')} max="100" value={image.progress}></progress>
-        {:else if image.status === 'uploaded'}{t('photoUploaded')}
-        {:else if image.status === 'failed'}{t('photoUploadFailed')}
-        {:else}{t('photoReady')}{/if}
+          <span>{t('photoUploading', locale)} {formatProgress(image.progress, locale)}</span>
+          <progress aria-label={t('photoUploading', locale)} max="100" value={image.progress}></progress>
+        {:else if image.status === 'uploaded'}{t('photoUploaded', locale)}
+        {:else if image.status === 'failed'}{t('photoUploadFailed', locale)}
+        {:else}{t('photoReady', locale)}{/if}
       </div>
       <button type="button" class="secondary" disabled={submitting} onclick={() => removeImage(image.filename)}>
-        {t('removePhoto')}
+        {t('removePhoto', locale)}
       </button>
     </div>
   {/each}
 
   {#if issue || form?.issue}
     {@const message = issue ?? form?.issue}
-    {#if message}<p class="form-error" role="alert">{t(message)}</p>{/if}
+    {#if message}<p class="form-error" role="alert">{t(message, locale)}</p>{/if}
   {/if}
   <button class="primary" type="submit" disabled={preparing || submitting || retryFiles.length > 0}>
-    {t(submitting ? 'publishingPost' : hasFailed ? 'retryPost' : 'publishPost')}
+    {t(submitting ? 'publishingPost' : hasFailed ? 'retryPost' : 'publishPost', locale)}
   </button>
 </form>
 {/if}
 
 <style>
+  .file-input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; padding: 0; }
+  .form-card .file-label { display: inline-flex; justify-self: start; }
+  .file-input:focus-visible + .file-label { outline: 2px solid var(--green); outline-offset: 2px; }
+  .file-input:disabled + .file-label { opacity: 0.65; cursor: default; }
   .upload-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
   .upload-row img { border-radius: 0.375rem; object-fit: cover; }
   progress { display: block; max-width: 100%; accent-color: var(--green); }

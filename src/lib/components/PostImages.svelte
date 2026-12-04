@@ -2,7 +2,7 @@
   import { postImageUrl } from '$lib/data/posts';
   import { t, type Locale } from '$lib/i18n';
 
-  let { images, compact = false, locale = 'bn' }: { images: string[]; compact?: boolean; locale?: Locale } = $props();
+  let { images, compact = false, locale = 'en' }: { images: string[]; compact?: boolean; locale?: Locale } = $props();
 </script>
 
 {#if images.length}

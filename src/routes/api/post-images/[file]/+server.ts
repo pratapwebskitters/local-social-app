@@ -1,11 +1,13 @@
-import { error, json } from '@sveltejs/kit';
+import { json } from '@sveltejs/kit';
+import type { Locale } from '$lib/i18n';
+import { localizedError } from '$lib/i18n/errors.server';
 import { imageByteLimit, imageFormat, isImageFilename, storePostImage } from '$lib/data/posts';
 import { postRequest } from '$lib/data/supabase.server';
 import type { RequestHandler } from './$types';
 
-async function readImage(request: Request): Promise<ArrayBuffer> {
+async function readImage(request: Request, locale: Locale): Promise<ArrayBuffer> {
   const reader = request.body?.getReader();
-  if (!reader) error(400);
+  if (!reader) localizedError(locale, 400);
   const buffer = new Uint8Array(imageByteLimit);
   let size = 0;
   try {
@@ -14,7 +16,7 @@ async function readImage(request: Request): Promise<ArrayBuffer> {
       if (done) break;
       if (size + value.byteLength > buffer.length) {
         await reader.cancel();
-        error(413);
+        localizedError(locale, 413);
       }
       buffer.set(value, size);
       size += value.byteLength;
@@ -27,14 +29,14 @@ async function readImage(request: Request): Promise<ArrayBuffer> {
 
 export const POST: RequestHandler = async (event) => {
   const { file } = event.params;
-  const session = event.locals.session;
-  if (event.request.headers.get('origin') !== event.url.origin || !session) error(403);
-  if (!isImageFilename(file)) error(400);
-  const bytes = await readImage(event.request);
+  const { session, locale } = event.locals;
+  if (event.request.headers.get('origin') !== event.url.origin || !session) localizedError(locale, 403);
+  if (!isImageFilename(file)) localizedError(locale, 400);
+  const bytes = await readImage(event.request, locale);
   const format = imageFormat(bytes);
-  if (!format || !file.endsWith(`.${format.extension}`)) error(415);
+  if (!format || !file.endsWith(`.${format.extension}`)) localizedError(locale, 415);
 
   const path = `${session.id}/${file}`;
-  if (!await storePostImage(postRequest(event), path, bytes, format)) error(502);
+  if (!await storePostImage(postRequest(event), path, bytes, format)) localizedError(locale, 502);
   return json({ stored: true });
 };

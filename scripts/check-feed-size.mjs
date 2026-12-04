@@ -80,17 +80,20 @@ try {
   globalThis.fetch = fixtureFetch;
   Math.random = () => 0;
   crypto.randomUUID = () => '10000000-0000-4000-8000-000000000000';
-  for (const { label, path, cookie, budget, prerendered } of routes) {
-    if (prerendered) {
-      const html = readFileSync(new URL(`prerendered/pages${path}.html`, output), 'utf8');
-      results.push({ label, path, budget, ...measure(html, path, prerendered) });
-      continue;
+  for (const { label, path, cookie, budget, staticHtml } of routes) {
+    const measurements = [];
+    for (const locale of ['en', 'bn']) {
+      const cookies = [cookie && `egra-access=${cookie}`, locale === 'bn' && 'egra-language=bn'].filter(Boolean);
+      const response = await server.respond(new Request(new URL(path, origin), {
+        headers: { cookie: cookies.join('; ') }
+      }), { getClientAddress: () => '127.0.0.1' });
+      if (!response.ok) throw new Error(`Could not render ${label} (${locale}): HTTP ${response.status}`);
+      const html = await response.text();
+      if (!html.includes(`<html lang="${locale}">`)) throw new Error(`Wrong document language for ${path} (${locale})`);
+      measurements.push(measure(html, path, staticHtml));
     }
-    const response = await server.respond(new Request(new URL(path, origin), {
-      headers: cookie ? { cookie: `egra-access=${cookie}` } : undefined
-    }), { getClientAddress: () => '127.0.0.1' });
-    if (!response.ok) throw new Error(`Could not render ${label}: HTTP ${response.status}`);
-    results.push({ label, path, budget, ...measure(await response.text(), path, false) });
+    const largest = measurements.reduce((max, current) => current.total > max.total ? current : max);
+    results.push({ label, path, budget, ...largest });
   }
 } finally {
   globalThis.fetch = fetch;

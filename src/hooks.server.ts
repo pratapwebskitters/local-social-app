@@ -1,33 +1,64 @@
 import { building } from '$app/environment';
-import { redirect, type Handle } from '@sveltejs/kit';
+import { isHttpError, redirect, type Handle, type HandleServerError } from '@sveltejs/kit';
 import { readSession } from '$lib/data/auth.server';
+import { localizedError } from '$lib/i18n/errors.server';
+import { statusMessage, t } from '$lib/i18n';
+import { localeCookie, readLocale } from '$lib/i18n/preferences';
 import { getProfile } from '$lib/data/profiles.server';
 
 const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/api/feed', '/api/post-images/[file]', '/admin']);
-const privateRoutes = new Set(['/onboarding', '/posts/new', '/api/post-images/[file]']);
+const publicShellRoutes = new Set(['/privacy', '/terms', '/offline', '']);
+const privateRoutes = new Set(['/profile', '/onboarding', '/posts/new', '/api/post-images/[file]']);
 
 export const handle: Handle = async ({ event, resolve }) => {
   event.locals.session = null;
   event.locals.profile = null;
 
-  // The prerender crawler can reach auth routes through the public pages' navigation.
-  if (building) return resolve(event);
+  const offlineLocale = event.route.id?.startsWith('/offline/[locale]') ? event.params.locale : undefined;
+  event.locals.locale = readLocale(offlineLocale ?? event.cookies.get(localeCookie));
+  const render = async () => {
+    const response = await resolve(event, {
+      transformPageChunk: ({ html }) => html.replace('<html lang="en">', `<html lang="${event.locals.locale}">`)
+    });
+    if (response.headers.get('content-type')?.startsWith('text/html')) {
+      response.headers.set('content-language', event.locals.locale);
+    }
+    return response;
+  };
+
+  if (building) return render();
 
   const route = event.route.id ?? '';
-  if (route.startsWith('/auth/') || communityRoutes.has(route)) {
+  if (route.startsWith('/auth/') || route === '/language' || communityRoutes.has(route) || publicShellRoutes.has(route)) {
     event.setHeaders({ 'cache-control': 'private, no-store' });
   }
-  if (!communityRoutes.has(route)) return resolve(event);
+  if (!communityRoutes.has(route) && !publicShellRoutes.has(route)) return render();
 
-  const session = await readSession(event);
+  if (publicShellRoutes.has(route)) {
+    event.locals.session = await readSession(event).catch(() => null);
+    return render();
+  }
+
+  const session = await readSession(event).catch((cause: unknown) => {
+    if (isHttpError(cause)) localizedError(event.locals.locale, cause.status);
+    throw cause;
+  });
   event.locals.session = session;
   if (!session) {
     if (privateRoutes.has(route)) redirect(303, '/sign-in');
-    return resolve(event);
+    return render();
   }
 
-  event.locals.profile = await getProfile(event.fetch, session);
+  event.locals.profile = await getProfile(event.fetch, session).catch((cause: unknown) => {
+    if (isHttpError(cause)) localizedError(event.locals.locale, cause.status);
+    throw cause;
+  });
   if (!event.locals.profile && route !== '/onboarding' && route !== '/admin' && route !== '/profile') redirect(303, '/onboarding');
   if (event.locals.profile && (route === '/onboarding' || route === '/sign-in')) redirect(303, '/');
-  return resolve(event);
+  return render();
+};
+
+export const handleError: HandleServerError = ({ error, event, status }) => {
+  if (status >= 500) console.error(error);
+  return { message: t(statusMessage(status), event.locals.locale ?? readLocale(event.cookies.get(localeCookie))) };
 };

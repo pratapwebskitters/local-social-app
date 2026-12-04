@@ -17,7 +17,7 @@ export const load: PageServerLoad = (event) => {
   if (!profile) redirect(303, '/onboarding');
   const requested = event.url.searchParams.get('category');
   const category = isPostCategory(requested) ? requested : 'news';
-  const path = scopes(profile.location_id).map(({ id, level, display_bn }) => ({ id, level, display_bn }));
+  const path = scopes(profile.location_id).map(({ id, level, display_bn, display_en }) => ({ id, level, display_bn, display_en }));
   return { category, banned: profile.is_banned, draftId: crypto.randomUUID(), path };
 };
 
@@ -63,7 +63,13 @@ export const actions: Actions = {
 
     const published = await publishPost(postRequest(event), { id, category, scope, title, body, images });
     if (typeof published === 'string') {
-      return fail(400, { issue: published === 'blocked' ? 'textBlocked' as const : 'postSaveFailed' as const });
+      const issues = {
+        blocked: 'textBlocked', banned: 'accountBanned', rateLimited: 'postRateLimit',
+        invalidScope: 'postScopeInvalid', invalidImages: 'postImagesInvalid', failed: 'postSaveFailed'
+      } as const;
+      return fail(published === 'banned' ? 403 : published === 'rateLimited' ? 429 : 400, {
+        issue: issues[published]
+      });
     }
     redirect(303, `/posts/${published.id}`);
   }

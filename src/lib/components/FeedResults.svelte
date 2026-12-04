@@ -12,7 +12,7 @@
     <article class="post-card">
       <div class="post-meta">
         <span>{post.author_name}</span>
-        <span>{post.scope_name}</span>
+        <span>{locale === 'en' ? post.scope_name_en || post.scope_name : post.scope_name}</span>
         <time datetime={post.created_at}>{formatDate(post.created_at, locale)}</time>
       </div>
       <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
@@ -27,7 +27,7 @@
 
 <div data-feed-pager hidden={!feed.next}>
   {#if feed.next}
-    <a class="secondary" data-feed-more data-progress={t('loadingPosts', locale)} href={feedHref(category, feed.next, locale)}>
+    <a class="secondary" data-feed-more data-progress={t('loadingPosts', locale)} href={feedHref(category, feed.next)}>
       {t('morePosts', locale)}
     </a>
   {/if}

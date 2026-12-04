@@ -7,5 +7,5 @@ export const load: PageServerLoad = ({ locals }) => {
   const profile = locals.profile;
   if (!profile) redirect(303, '/onboarding');
   const location = locationTree.locations.find(({ id }) => id === profile.location_id);
-  return { displayName: profile.display_name, location: location?.display_bn };
+  return { displayName: profile.display_name, location: locals.locale === 'bn' ? location?.display_bn : location?.display_en };
 };

@@ -3,6 +3,7 @@
   import { asset } from '$app/paths';
   import FeedResults from '$lib/components/FeedResults.svelte';
   import { feedHref, feedCategories } from '$lib/data/posts';
+  import { postCategoryLabels } from '$lib/i18n/labels';
   import { t } from '$lib/i18n';
   import type { PageProps } from './$types';
 
@@ -17,10 +18,6 @@
 <div class="feed-view" data-feed lang={data.locale} data-worker-type={dev ? 'module' : 'classic'}>
   <div class="feed-header">
     <h1>{t('feed', data.locale)}</h1>
-    <a href={feedHref(data.category, undefined, data.locale === 'bn' ? 'en' : 'bn')}
-      lang={data.locale === 'bn' ? 'en' : 'bn'}>
-      {t(data.locale === 'bn' ? 'languageEnglish' : 'languageBengali', data.locale)}
-    </a>
     {#if data.signedIn}
       <a class="primary" href={data.category === 'all' ? '/posts/new' : `/posts/new?category=${data.category}`}>{t('newPost', data.locale)}</a>
     {:else}
@@ -30,16 +27,17 @@
 
   <nav class="category-tabs" aria-label={t('postCategories', data.locale)}>
     {#each feedCategories as category (category)}
-      <a href={feedHref(category, undefined, data.locale)} aria-current={category === data.category ? 'page' : undefined}>
-        {t(category, data.locale)}
+      <a href={feedHref(category)} aria-current={category === data.category ? 'page' : undefined}>
+        {t(postCategoryLabels[category], data.locale)}
       </a>
     {/each}
   </nav>
 
-  <a class="secondary" data-feed-refresh data-progress={t('refreshingFeed', data.locale)} href={feedHref(data.category, undefined, data.locale)}>
+  <a class="secondary" data-feed-refresh data-progress={t('refreshingFeed', data.locale)} href={feedHref(data.category)}>
     {t('refreshFeed', data.locale)}
   </a>
 
+  {#if data.signedOut}<p class="empty-state" role="status">{t('signedOut', data.locale)}</p>{/if}
   {#if data.reported}<p class="empty-state" role="status">{t('reportSaved', data.locale)}</p>{/if}
 
   <FeedResults feed={data.feed} category={data.category} locale={data.locale} />

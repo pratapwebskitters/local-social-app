@@ -1,19 +1,19 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { reportReasons } from '$lib/data/reports';
-  import { t } from '$lib/i18n';
+  import { t, type Locale } from '$lib/i18n';
 
-  let { commentId }: { commentId?: string } = $props();
+  let { commentId, locale }: { commentId?: string; locale: Locale } = $props();
   let open = $state(false);
   let pending = $state(false);
   let feedback = $state<'reportSaved' | 'reportDuplicate' | 'reportFailed' | 'accountBanned' | null>(null);
 </script>
 
 {#if !open && !feedback}
-  <button class="secondary" type="button" onclick={() => { open = true; }}>{t('report')}</button>
+  <button class="secondary" type="button" onclick={() => { open = true; }}>{t('report', locale)}</button>
 {/if}
 {#if open}
-  <form class="report-form" method="POST" action="?/report" use:enhance={({ cancel }) => {
+  <form class="report-form" method="POST" action="?/report" novalidate use:enhance={({ cancel }) => {
     if (pending) {
       cancel();
       return;
@@ -34,22 +34,22 @@
   }}>
     {#if commentId}<input type="hidden" name="comment_id" value={commentId} />{/if}
     <label>
-      <span>{t('reportReason')}</span>
+      <span>{t('reportReason', locale)}</span>
       <select name="reason" required>
-        <option value="">{t('choose')}</option>
+        <option value="">{t('choose', locale)}</option>
         {#each reportReasons as reason}
-          <option value={reason}>{t(reason)}</option>
+          <option value={reason}>{t(reason, locale)}</option>
         {/each}
       </select>
     </label>
-    <button class="primary" type="submit" disabled={pending}>{t('sendReport')}</button>
+    <button class="primary" type="submit" disabled={pending}>{t('sendReport', locale)}</button>
     <button class="secondary" type="button" disabled={pending} onclick={() => {
       open = false;
       feedback = null;
-    }}>{t('cancel')}</button>
+    }}>{t('cancel', locale)}</button>
   </form>
 {/if}
-{#if feedback}<p role="status">{t(feedback)}</p>{/if}
+{#if feedback}<p role="status">{t(feedback, locale)}</p>{/if}
 
 <style>
   .report-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem; }

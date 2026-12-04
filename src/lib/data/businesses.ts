@@ -1,9 +1,12 @@
 export type Business = {
   id: string;
   name_bn: string;
+  name_en?: string | null;
   category: string;
   address_bn: string | null;
   area_bn: string;
+  area_en?: string;
+  verified_level?: number;
   phone: string | null;
   whatsapp: string | null;
   featured: boolean;

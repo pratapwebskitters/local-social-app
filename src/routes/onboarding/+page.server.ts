@@ -8,7 +8,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 const consentVersion = 'v1';
 
-export const load: PageServerLoad = () => ({ suggestion: suggestName() });
+export const load: PageServerLoad = ({ locals }) => ({ suggestion: suggestName(locals.locale) });
 
 export const actions: Actions = {
   default: async ({ fetch, locals, request }) => {

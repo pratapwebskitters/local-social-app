@@ -16,6 +16,7 @@ export type Post = {
   created_at: string;
   upvote_count: number;
   scope_name: string;
+  scope_name_en?: string;
   author_name: string;
   images: string[];
 };
@@ -86,9 +87,8 @@ export async function listFeed(request: PostRequest, category: FeedCategory, cur
   };
 }
 
-export function feedHref(category: FeedCategory, cursor?: Cursor, locale: 'bn' | 'en' = 'bn'): string {
+export function feedHref(category: FeedCategory, cursor?: Cursor): string {
   const params = new URLSearchParams({ category });
-  if (locale === 'en') params.set('lang', locale);
   if (cursor) {
     params.set('rank', String(cursor.rank));
     params.set('at', cursor.at);
@@ -97,7 +97,7 @@ export function feedHref(category: FeedCategory, cursor?: Cursor, locale: 'bn' |
   return `/?${params}`;
 }
 
-export async function publishPost(request: PostRequest, draft: Draft): Promise<{ id: string } | 'blocked' | 'failed'> {
+export async function publishPost(request: PostRequest, draft: Draft): Promise<{ id: string } | WriteFailure> {
   const response = await request('/rest/v1/rpc/publish_post', {
     method: 'POST',
     body: {
@@ -151,7 +151,7 @@ export async function storePostImage(request: PostRequest, path: string, bytes: 
   return stored.length === expected.length && stored.every((byte, index) => byte === expected[index]);
 }
 
-type PostRow = Omit<Post, 'author_name' | 'scope_name' | 'images'> & {
+type PostRow = Omit<Post, 'author_name' | 'scope_name' | 'scope_name_en' | 'images'> & {
   author_id: string;
   scope_location_id: string;
   post_media: { image_slot: number; object_path: string | null }[];
@@ -190,8 +190,8 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
       select: 'id,body,created_at,author_id', post_id: `eq.${id}`, is_hidden: 'eq.false', order: 'created_at.asc,id.asc'
     })).then(rows<CommentRow[]>),
     request(rest('locations', {
-      select: 'display_bn', id: `eq.${post.scope_location_id}`, limit: '1'
-    })).then(rows<{ display_bn: string }[]>),
+      select: 'display_bn,display_en', id: `eq.${post.scope_location_id}`, limit: '1'
+    })).then(rows<{ display_bn: string; display_en: string }[]>),
     viewerId ? request(rest('upvotes', {
       select: 'post_id', post_id: `eq.${id}`, user_id: `eq.${viewerId}`, limit: '1'
     })).then(rows<unknown[]>).then((votes) => votes.length > 0) : false
@@ -202,6 +202,7 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
       id: post.id, title: post.title, body: post.body, category: post.category,
       created_at: post.created_at, upvote_count: post.upvote_count,
       scope_name: location[0]?.display_bn ?? '',
+      scope_name_en: location[0]?.display_en,
       author_name: authors.get(post.author_id) ?? '',
       images: post.post_media.sort((a, b) => a.image_slot - b.image_slot)
         .flatMap(({ object_path }) => object_path ? [object_path] : [])
@@ -242,9 +243,21 @@ export async function submitReport(
   return 'failed';
 }
 
-async function writeFailure(response: Response): Promise<'blocked' | 'failed'> {
+type WriteFailure = 'blocked' | 'banned' | 'rateLimited' | 'invalidScope' | 'invalidImages' | 'failed';
+
+async function writeFailure(response: Response): Promise<WriteFailure> {
   const result = await response.json().catch(() => null);
-  return result?.code === 'PAB01' ? 'blocked' : 'failed';
+  if (result?.code === 'PAB01') return 'blocked';
+  if (result?.code === '42501' && result.message === 'Account is banned') return 'banned';
+  if (result?.code === '23514') {
+    switch (result.message) {
+      case 'New accounts can publish three posts per day': return 'rateLimited';
+      case 'Post scope must be the posting location or an ancestor': return 'invalidScope';
+      case 'At most two images are allowed':
+      case 'Attachment must be an existing upload owned by the author': return 'invalidImages';
+    }
+  }
+  return 'failed';
 }
 
 export async function isPublicPostImage(request: PostRequest, path: string): Promise<boolean> {

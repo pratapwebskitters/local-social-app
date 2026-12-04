@@ -1,11 +1,11 @@
-import { t } from '$lib/i18n';
+import { t, type Locale } from '$lib/i18n';
 
 const suggestions = [
-  t('suggestionRiver'), t('suggestionFlower'), t('suggestionSky'),
-  t('suggestionRain'), t('suggestionBird'), t('suggestionMorning')
-];
+  'suggestionRiver', 'suggestionFlower', 'suggestionSky',
+  'suggestionRain', 'suggestionBird', 'suggestionMorning'
+] as const;
 
-export function suggestName(previous?: string): string {
-  const options = suggestions.filter((name) => name !== previous);
+export function suggestName(locale: Locale, previous?: string): string {
+  const options = suggestions.map((key) => t(key, locale)).filter((name) => name !== previous);
   return options[Math.floor(Math.random() * options.length)];
 }

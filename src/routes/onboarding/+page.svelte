@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import { enhance } from '$app/forms';
   import { asset } from '$app/paths';
   import { onMount } from 'svelte';
@@ -9,6 +10,7 @@
   import { suggestName } from '$lib/text/suggestions';
   import type { PageProps } from './$types';
 
+  let locale = $derived(page.data.locale ?? 'en');
   let { data, form }: PageProps = $props();
   let publicName = $state('');
   let suggestion = $state('');
@@ -33,11 +35,11 @@
   onMount(() => { void loadLocations(); });
 </script>
 
-<svelte:head><title>{t('onboarding')} · {t('appName')}</title></svelte:head>
+<svelte:head><title>{t('onboarding', locale)} · {t('appName', locale)}</title></svelte:head>
 
-<h1>{t('onboarding')}</h1>
+<h1>{t('onboarding', locale)}</h1>
 <form
-  method="POST"
+  method="POST" novalidate
   class="form-card"
   use:enhance={({ cancel }) => {
     editedName = true;
@@ -57,53 +59,53 @@
   }}
 >
   <label>
-    {t('publicName')}
+    {t('publicName', locale)}
     <input name="display_name" bind:value={publicName} onblur={() => { editedName = true; }}
       aria-describedby="name-help" aria-invalid={editedName && !name.valid}
       autocomplete="off" required />
   </label>
-  <p id="name-help" class="form-note">{t('nameHelp')}</p>
+  <p id="name-help" class="form-note">{t('nameHelp', locale)}</p>
   {#if editedName && !name.valid}
-    <p class="form-error" role="alert">{t(name.error)}</p>
+    <p class="form-error" role="alert">{t(name.error, locale)}</p>
   {/if}
   <div class="suggestions">
-    <span>{t('suggestedName')}</span>
+    <span>{t('suggestedName', locale)}</span>
     <button
       type="button"
       class="secondary"
       onclick={() => { publicName = activeSuggestion; editedName = true; }}
     >{activeSuggestion}</button>
-    <button type="button" class="secondary" onclick={() => { suggestion = suggestName(activeSuggestion); }}>
-      {t('anotherName')}
+    <button type="button" class="secondary" onclick={() => { suggestion = suggestName(locale, activeSuggestion); }}>
+      {t('anotherName', locale)}
     </button>
   </div>
 
   {#if loadStatus === 'ready'}
-    <LocationPicker {locations} />
+    <LocationPicker {locale} {locations} />
   {:else if loadStatus === 'loading'}
-    <p role="status">{t('locationsLoading')}</p>
+    <p role="status">{t('locationsLoading', locale)}</p>
   {:else}
-    <p role="alert" class="form-error">{t('locationsFailed')}</p>
-    <button class="secondary" type="button" onclick={loadLocations}>{t('retry')}</button>
+    <p role="alert" class="form-error">{t('locationsFailed', locale)}</p>
+    <button class="secondary" type="button" onclick={loadLocations}>{t('retry', locale)}</button>
   {/if}
 
   <div class="consent">
     <input name="consent" type="checkbox" value="yes" aria-labelledby="consent-copy" required />
     <span id="consent-copy">
-      {t('consentIntro')}
-      <a href="/privacy" target="_blank" rel="noopener">{t('privacy')}</a>
-      {t('consentAnd')}
-      <a href="/terms" target="_blank" rel="noopener">{t('terms')}</a>
-      {t('consentEnd')}
+      {t('consentIntro', locale)}
+      <a href="/privacy" target="_blank" rel="noopener">{t('privacy', locale)}</a>
+      {t('consentAnd', locale)}
+      <a href="/terms" target="_blank" rel="noopener">{t('terms', locale)}</a>
+      {t('consentEnd', locale)}
     </span>
   </div>
 
   {#if form?.issue}
-    <p role="alert" class="form-error">{t(form.issue)}</p>
+    <p role="alert" class="form-error">{t(form.issue, locale)}</p>
   {/if}
 
   <button class="primary" type="submit" disabled={loadStatus !== 'ready' || pending}>
-    {t(pending ? 'savingProfile' : 'saveProfile')}
+    {t(pending ? 'savingProfile' : 'saveProfile', locale)}
   </button>
 </form>
 

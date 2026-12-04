@@ -1,7 +1,6 @@
 # Egra Community
 
-Bengali-first mobile PWA scaffold for Egra subdivision. The Feed (`/`), Directory
-and Profile use Bengali by default. Google sign-in and onboarding use Supabase Auth
+Mobile PWA for Egra subdivision. English is the default, and the header switches between English and Bengali. Google sign-in and onboarding use Supabase Auth
 and the profile table.
 
 ## Setup
@@ -101,12 +100,12 @@ Unused or abandoned uploads can be removed through Storage.
 
 The feed and offline shell render on the server. A small standalone script
 adds pull-to-refresh and cursor pagination to the feed. The opening feed
-defaults to Bengali. Selecting English loads its dictionary on demand on
-the server and preserves the selection when filtering or loading more.
+defaults to English. The language switch uses a one-year cookie so the server
+can render the selected language on the first request.
 Run `npm run check:size` for the sorted initial module sizes.
 
 
-Apply migration `0005_feed_and_publish.sql` before using the feed and composer.
+Apply the numbered migrations through `0013_localized_feed_and_directory.sql` before deploying the localized feed and directory.
 The signed-in feed moves from the viewer's deepest location through its
 ancestors. Each area is newest first. Visitors without a location see posts
 scoped to launch subdivisions and their ancestors. The default All tab shows every category in those scopes. Individual tabs

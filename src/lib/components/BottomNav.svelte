@@ -1,7 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import { t } from '$lib/i18n';
+  import { t, type Locale } from '$lib/i18n';
+
+  let { locale }: { locale: Locale } = $props();
 
   const links = [
     { route: '/', label: 'feed' },
@@ -10,11 +12,11 @@
   ] as const;
 </script>
 
-<nav aria-label={t('mainNav')}>
+<nav aria-label={t('mainNav', locale)}>
   <div class="container nav-links">
     {#each links as { route, label }}
       <a href={resolve(route)} aria-current={page.route.id === route ? 'page' : undefined}>
-        {t(label)}
+        {t(label, locale)}
       </a>
     {/each}
   </div>

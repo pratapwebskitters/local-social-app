@@ -21,7 +21,7 @@ design must allow adding more towns/districts later by adding DATA, not code.
 - No realtime subscriptions. Feed refreshes on open and pull-to-refresh.
 - No video. Images only (max 2 per post), compressed client-side to WebP under ~80KB, EXIF stripped.
 - No secrets in client code. Only public Supabase anon key in the browser. Never expose auth.users.
-- Every user-visible string goes through i18n (src/lib/i18n/bn.json, en.json). Bengali is the default.
+- Every user-visible string goes through i18n (src/lib/i18n/bn.json, en.json). English is the default; Bengali is selectable on every screen; the choice is remembered.
 - All dates/numbers displayed in a locale-aware way (Bengali digits when language is bn).
 
 ## Identity and privacy

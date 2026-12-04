@@ -11,9 +11,11 @@ const createdAt = '2026-12-04T06:00:00Z';
 
 export const routes = [
   { budget: 15000, label: 'Feed', path: '/' },
-  { budget: 15000, label: 'Offline', path: '/offline', prerendered: true },
-  { budget: 15000, label: 'Privacy', path: '/privacy', prerendered: true },
-  { budget: 15000, label: 'Terms', path: '/terms', prerendered: true },
+  { budget: 15000, label: 'Offline', path: '/offline', staticHtml: true },
+  { budget: 15000, label: 'Privacy', path: '/privacy', staticHtml: true },
+  { budget: 15000, label: 'Terms', path: '/terms', staticHtml: true },
+  { budget: 15000, label: 'Sign in', path: '/sign-in', staticHtml: true },
+  { budget: 15000, label: 'Profile', path: '/profile', cookie: 'member', staticHtml: true },
   { budget: 70000, label: 'Post detail', path: `/posts/${post}`, cookie: 'member' },
   { budget: 70000, label: 'Create post', path: '/posts/new', cookie: 'member' },
   { budget: 70000, label: 'Onboarding', path: '/onboarding', cookie: 'new-member' },
@@ -42,7 +44,7 @@ export function fixtureFetch(input) {
     case '/rest/v1/comments':
       return Response.json([{ id: other, body: 'নমুনা মন্তব্য', created_at: createdAt, author_id: user }]);
     case '/rest/v1/locations':
-      return Response.json([{ display_bn: location.display_bn }]);
+      return Response.json([{ display_bn: location.display_bn, display_en: location.display_en }]);
     case '/rest/v1/public_profiles':
       return Response.json([{ id: user, display_name: 'নমুনা' }, { id: other, display_name: 'প্রতিবেশী' }]);
     case '/rest/v1/upvotes':
@@ -50,7 +52,7 @@ export function fixtureFetch(input) {
     case '/rest/v1/rpc/list_businesses':
       return Response.json({ categories: ['food'], businesses: [{
         id: other, name_bn: 'নমুনা দোকান', category: 'food', address_bn: 'নমুনা ঠিকানা',
-        area_bn: location.display_bn, phone: null, whatsapp: null, featured: true
+        area_bn: location.display_bn, area_en: location.display_en, name_en: 'Sample shop', verified_level: 0, phone: null, whatsapp: null, featured: true
       }] });
     case '/rest/v1/feature_flags':
       return Response.json([{ enabled: true }]);

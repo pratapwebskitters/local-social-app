@@ -31,8 +31,8 @@ test('the feed cursor continues from the last displayed row', async () => {
   assert.deepEqual(page.next, { rank: 1, at, id: ids[11] });
   assert.deepEqual(readFeedCursor(new URLSearchParams({ rank: '1', at, id: ids[11] })), page.next);
   assert.throws(() => readFeedCursor(new URLSearchParams({ id: ids[0] })));
-  const pageUrl = new URL(feedHref('news', page.next, 'en'), 'https://egra.invalid');
-  assert.equal(pageUrl.searchParams.get('lang'), 'en');
+  const pageUrl = new URL(feedHref('news', page.next), 'https://egra.invalid');
+  assert.equal(pageUrl.searchParams.get('lang'), null);
   assert.deepEqual(readFeedCursor(pageUrl.searchParams), page.next);
 });
 
