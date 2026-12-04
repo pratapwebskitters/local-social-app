@@ -1,0 +1,92 @@
+{
+  "privacy": {
+    "operator": [
+      "Who runs Egra Community",
+      "Egra Community is operated by [FILL IN]. This policy explains what we collect, why we use it, and how to make a request."
+    ],
+    "collection": [
+      "What we collect",
+      "We receive your email address and a Google account identifier when you sign in. You choose a public name and a location, such as your ward or gram panchayat. We store your posts, comments, reactions, reports, images, and view counts. Images uploaded through the app are re-encoded in your browser to remove EXIF metadata, including any GPS coordinates. Basic technical logs may include request times, network information such as IP addresses, and errors."
+    ],
+    "identity": [
+      "What other people see",
+      "Your chosen public name and area can be shown with your activity. You can choose a name that follows the community rules. Your Google account remains linked to your profile, and we keep your Google email, account ID, name, and photo out of the public profile."
+    ],
+    "purposes": [
+      "Why we use this information",
+      "We use it to sign you in, show local content, operate the service, enforce the rules, protect accounts, and respond to legitimate legal requests. Views help show how often a post was opened. Basic logs help investigate errors and misuse."
+    ],
+    "retention": [
+      "How long we keep information",
+      "We keep sign-in email and account activity while needed for safety, service operation, and legal requests. Edits to posts are logged for authorized moderators and admins. Deleted posts and comments disappear from public view immediately and are eligible for permanent removal after 30 days. [FILL IN] Confirm the purge schedule and any retention exceptions. Reports and moderation records are kept as needed for safety and legal requests. A deleted comment can leave a marker while its replies remain."
+    ],
+    "cookies": [
+      "Cookies and offline storage",
+      "Session cookies keep you signed in. A language cookie remembers your choice. A short-lived browser cookie avoids counting repeat guest views. Your browser’s offline cache stores the app shell, legal pages, and the location list. We do not set advertising cookies."
+    ],
+    "providers": [
+      "Services we use",
+      "Supabase provides the database and image storage. Cloudflare hosts the app. Google handles sign-in. These services process information to provide those functions."
+    ],
+    "rights": [
+      "Your choices and account deletion",
+      "You can request access, correction, or deletion, or withdraw consent by contacting [FILL IN]. Account deletion is handled manually. Ask us to delete your account, say how we can reach you, and expect us to verify that you control it. We will explain what can be removed and what may need to be kept for safety or legal reasons. A separate grievance page explains how to raise a concern."
+    ],
+    "children": [
+      "Age rule",
+      "[FILL IN] Confirm whether the service is intended only for people aged 18 or over, and describe what happens if a younger person signs up."
+    ],
+    "changes": [
+      "Changes to this policy",
+      "We will update the date on this page when the policy changes. If a change affects how your information is used, we will explain the change in the app."
+    ]
+  },
+  "terms": {
+    "operator": [
+      "About Egra Community",
+      "Egra Community is a community-run service operated by [FILL IN]. Posts, comments, directory information, and alerts come from users or other contributors."
+    ],
+    "use": [
+      "Use the service responsibly",
+      "Do not post hate, communal incitement, harassment, impersonation, illegal content, spam, someone else’s personal data, or misleading alerts. Share only material you have permission to share."
+    ],
+    "licence": [
+      "Your content",
+      "You keep ownership of your content. You give the operator a limited licence to store and display it as needed to run this service, including its previews, and to retain restricted copies for moderation as described in the privacy policy."
+    ],
+    "moderation": [
+      "Moderation and deletion",
+      "We can hide or remove content and restrict or ban accounts to enforce these rules. You can delete your own posts and comments. Deletion removes them from public view and cannot be undone. We keep previous post versions for moderation. Deleted content is eligible for permanent removal after 30 days. See the privacy policy for retention details."
+    ],
+    "alerts": [
+      "Alerts and emergencies",
+      "Community alerts can be delayed or wrong. For an emergency or an important decision, check official sources and contact the relevant emergency service."
+    ],
+    "liability": [
+      "Availability and liability",
+      "The service is provided as available, without promises about uptime or the accuracy of user content. To the extent the law permits, the operator is not liable for indirect loss arising from use of the service. Your rights under applicable law still apply."
+    ],
+    "jurisdiction": [
+      "Disputes",
+      "[FILL IN] Confirm which jurisdiction and dispute process apply."
+    ]
+  },
+  "grievance": {
+    "officer": [
+      "Grievance officer",
+      "Name: [FILL IN]\nEmail: [FILL IN]\nPostal address: [FILL IN]"
+    ],
+    "response": [
+      "What happens next",
+      "We aim to acknowledge your grievance within 15 days and provide a response within that time where possible. If a review needs longer, we will explain the next step."
+    ],
+    "report": [
+      "Report a post or comment",
+      "Sign in, open the post or comment, and choose Report. Reports go to the moderation team."
+    ],
+    "takedown": [
+      "Takedown requests",
+      "Contact the grievance officer with the post link, or the post link and enough detail to locate a comment. Explain what should be taken down and why. Include a way to reach you and share only the personal information necessary for the request."
+    ]
+  }
+}

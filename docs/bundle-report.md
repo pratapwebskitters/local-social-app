@@ -6,26 +6,27 @@ route, plus inline scripts. Inline hydration data can vary with real content.
 CSS, HTML, images, the service worker, and modules loaded after user actions
 are outside this measurement.
 
-The build fails on any measured breach. Feed and read-only pages have a
+The build fails on any measured breach. With unfinished legal copy, use `LEGAL_BUILD_MODE=preview npm run check:size` locally. Feed and read-only pages have a
 15,000-byte limit. Post detail, create post, onboarding, directory, and admin
 have a 70,000-byte limit. Use `node scripts/check-feed-size.mjs --json` after a
 build for machine-readable output.
 
 | Route | Gzipped bytes | Budget bytes | Initial entries | Result |
 | --- | ---: | ---: | ---: | --- |
-| Feed (`/`) | 2,229 | 15,000 | 2 | Pass |
+| Feed (`/`) | 2,238 | 15,000 | 2 | Pass |
 | Offline (`/offline`) | 0 | 15,000 | 0 | Pass |
 | Privacy (`/privacy`) | 0 | 15,000 | 0 | Pass |
+| Grievance (`/grievance`) | 0 | 15,000 | 0 | Pass |
 | Terms (`/terms`) | 0 | 15,000 | 0 | Pass |
 | Sign in (`/sign-in`) | 0 | 15,000 | 0 | Pass |
 | Profile (`/profile`) | 0 | 15,000 | 0 | Pass |
-| Post detail (`/posts/[id]`) | 59,375 | 70,000 | 27 | Pass |
+| Post detail (`/posts/[id]`) | 60,124 | 70,000 | 28 | Pass |
 | Edit post (`/posts/[id]/manage/edit`) | 0 | 70,000 | 0 | Pass |
 | Delete confirmation (`/posts/[id]/manage/delete`) | 0 | 70,000 | 0 | Pass |
-| Create post (`/posts/new`) | 56,108 | 70,000 | 26 | Pass |
-| Onboarding (`/onboarding`) | 55,061 | 70,000 | 22 | Pass |
-| Directory (`/directory`) | 51,067 | 70,000 | 20 | Pass |
-| Admin (`/admin`) | 52,224 | 70,000 | 22 | Pass |
+| Create post (`/posts/new`) | 56,336 | 70,000 | 27 | Pass |
+| Onboarding (`/onboarding`) | 55,377 | 70,000 | 23 | Pass |
+| Directory (`/directory`) | 51,300 | 70,000 | 21 | Pass |
+| Admin (`/admin`) | 52,454 | 70,000 | 23 | Pass |
 
 ## Shared chunks
 
@@ -33,31 +34,32 @@ The five hydrated routes each load these chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| index-client | `_app/immutable/chunks/CEdBEmKJ.js` | 15,143 |
-| entry | `_app/immutable/chunks/nN--NG2-.js` | 10,801 |
-| index | `_app/immutable/chunks/DamNIF1_.js` | 8,214 |
-| entry/app | `_app/immutable/entry/app.B1MA5hG5.js` | 3,525 |
-| attributes | `_app/immutable/chunks/DTE7wzxd.js` | 2,888 |
-| state.svelte | `_app/immutable/chunks/8Y1R9LKK.js` | 2,834 |
-| nodes/0 | `_app/immutable/nodes/0.BaF_x5Z-.js` | 1,115 |
-| routing | `_app/immutable/chunks/BnT9Y7Ld.js` | 1,098 |
-| if | `_app/immutable/chunks/DLjx34oc.js` | 891 |
-| props | `_app/immutable/chunks/CKvdzrip.js` | 600 |
-| svelte-head | `_app/immutable/chunks/GhByo2PE.js` | 322 |
-| client | `_app/immutable/chunks/Bl_e8oeL.js` | 302 |
-| this | `_app/immutable/chunks/C-QphmPD.js` | 293 |
-| snippet | `_app/immutable/chunks/mbAFqjdN.js` | 168 |
-| index | `_app/immutable/chunks/DIBr0HUk.js` | 144 |
-| disclose-version | `_app/immutable/chunks/BDtBnnuE.js` | 136 |
-| entry/start | `_app/immutable/entry/start.DYWvulmc.js` | 108 |
+| index-client | `_app/immutable/chunks/DWEibFYH.js` | 15,211 |
+| entry | `_app/immutable/chunks/DPcd4d4o.js` | 10,801 |
+| index | `_app/immutable/chunks/C0MCCXOZ.js` | 7,822 |
+| entry/app | `_app/immutable/entry/app.BRE_Q8aC.js` | 3,593 |
+| attributes | `_app/immutable/chunks/c4TA4vRp.js` | 2,889 |
+| state.svelte | `_app/immutable/chunks/Cfb4bysn.js` | 2,835 |
+| nodes/0 | `_app/immutable/nodes/0.Dfy6EuhD.js` | 1,231 |
+| routing | `_app/immutable/chunks/C7pn5C3_.js` | 1,094 |
+| if | `_app/immutable/chunks/D_QvMHsA.js` | 892 |
+| props | `_app/immutable/chunks/DqPSrKC1.js` | 599 |
+| LegalLinks | `_app/immutable/chunks/dvi61IMG.js` | 373 |
+| svelte-head | `_app/immutable/chunks/KkmbDMux.js` | 323 |
+| client | `_app/immutable/chunks/6cXvOnPV.js` | 299 |
+| this | `_app/immutable/chunks/CWhHxG44.js` | 290 |
+| snippet | `_app/immutable/chunks/Cb1r17oR.js` | 170 |
+| index | `_app/immutable/chunks/BpnmRsIf.js` | 141 |
+| disclose-version | `_app/immutable/chunks/o9mSae_D.js` | 137 |
+| entry/start | `_app/immutable/entry/start.C98IxOCY.js` | 108 |
 
 ### Feed
 
-The feed loads two small scripts without Svelte hydration. The edit and delete confirmation pages also render without hydration.
+The feed loads two small scripts without Svelte hydration. The three legal pages, edit and delete confirmation also render without hydration.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| Post actions | `post-actions.js` | 1,145 |
+| Post actions | `post-actions.js` | 1,154 |
 | Feed interactions | `feed.js` | 1,084 |
 
 ### Post detail
@@ -66,11 +68,11 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/9 | `_app/immutable/nodes/9.0XSsiTxs.js` | 4,782 |
-| PostImages | `_app/immutable/chunks/D9qK_5DG.js` | 1,658 |
-| Post actions | `post-actions.js` | 1,145 |
-| forms | `_app/immutable/chunks/BVDE2Byx.js` | 1,015 |
-| Inline scripts | `—` | 1,008 |
+| nodes/10 | `_app/immutable/nodes/10.DCCcOjBF.js` | 5,145 |
+| PostImages | `_app/immutable/chunks/BdPpzr22.js` | 1,712 |
+| Post actions | `post-actions.js` | 1,154 |
+| Inline scripts | `—` | 1,110 |
+| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
 | format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
 | posts | `_app/immutable/chunks/YrRcG8Bm.js` | 294 |
 | labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
@@ -83,11 +85,11 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/11 | `_app/immutable/nodes/11.BCUBv_bx.js` | 3,079 |
-| forms | `_app/immutable/chunks/BVDE2Byx.js` | 1,015 |
-| Inline scripts | `—` | 930 |
-| PostTextFields | `_app/immutable/chunks/BSmlr2ks.js` | 760 |
-| select | `_app/immutable/chunks/Cz16fdf3.js` | 583 |
+| nodes/12 | `_app/immutable/nodes/12.4MZciwrd.js` | 3,081 |
+| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
+| Inline scripts | `—` | 933 |
+| PostTextFields | `_app/immutable/chunks/DTYbjWnx.js` | 760 |
+| select | `_app/immutable/chunks/DXcq5esb.js` | 585 |
 | format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
 | posts | `_app/immutable/chunks/YrRcG8Bm.js` | 294 |
 | labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
@@ -99,10 +101,10 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/8 | `_app/immutable/nodes/8.BmtdsrdG.js` | 4,046 |
-| forms | `_app/immutable/chunks/BVDE2Byx.js` | 1,015 |
-| select | `_app/immutable/chunks/Cz16fdf3.js` | 583 |
-| Inline scripts | `—` | 573 |
+| nodes/9 | `_app/immutable/nodes/9.iQolViGY.js` | 4,137 |
+| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
+| select | `_app/immutable/chunks/DXcq5esb.js` | 585 |
+| Inline scripts | `—` | 575 |
 | locations | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
 ### Directory
@@ -111,8 +113,8 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/4 | `_app/immutable/nodes/4.Dje8SNIM.js` | 1,447 |
-| Inline scripts | `—` | 759 |
+| nodes/4 | `_app/immutable/nodes/4.Bp4U6xtE.js` | 1,451 |
+| Inline scripts | `—` | 762 |
 | labels | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 
 ### Admin
@@ -121,9 +123,9 @@ These entries load alongside the shared chunks.
 
 | Module | File | Gzipped bytes |
 | --- | --- | ---: |
-| nodes/3 | `_app/immutable/nodes/3.8cK-vHT1.js` | 1,473 |
-| forms | `_app/immutable/chunks/BVDE2Byx.js` | 1,015 |
-| Inline scripts | `—` | 716 |
+| nodes/3 | `_app/immutable/nodes/3.DmNmM9LH.js` | 1,479 |
+| forms | `_app/immutable/chunks/AV9SS3o7.js` | 1,010 |
+| Inline scripts | `—` | 719 |
 | format | `_app/immutable/chunks/Cm-TlTC3.js` | 324 |
 | reports | `_app/immutable/chunks/B4f30OlR.js` | 114 |
 
@@ -159,12 +161,12 @@ These entries load alongside the shared chunks.
 | --- | --- |
 | Feed, `/directory`, `/profile`, `/onboarding`, `/sign-in`, `/posts/new`, `/posts/[id]`, `/posts/[id]/manage/[operation]`, `/admin` | `private, no-store` on normal handler responses |
 | `/api/feed`, `/feed/like`, `/api/post-images/[file]` | `private, no-store` on normal handler responses |
-| `/media/[owner]/[file]` for a visible post by an active author | `public, max-age=3600` with a strong ETag on 200 and 304 |
+| `/media/[owner]/[file]` for a visible post by an active author | `public, max-age=0, must-revalidate` with a strong ETag on 200 and 304 |
 | `/media/[owner]/[file]` for missing, unattached, hidden, or banned-author images | 404 with `private, no-store`, without an ETag |
 | `/auth/callback`, `/auth/sign-out`, `/language` | `private, no-store`, including the handler redirects |
 | `/_app/*` outside the immutable subtree | `no-cache` from generated Cloudflare Pages headers |
 | `/_app/immutable/*` | `public, immutable, max-age=31536000` from generated Cloudflare Pages headers |
-| `/offline`, `/privacy`, `/terms`, and `/manifest.webmanifest` | `private, no-store` for cookie-dependent responses |
+| `/offline`, `/privacy`, `/terms`, `/grievance`, and `/manifest.webmanifest` | `private, no-store` for cookie-dependent responses |
 | Prerendered offline snapshots and public static files such as `/feed.js`, location JSON, icons, and service worker | Platform defaults for static assets |
 
 Both `/profile` redirects (to sign-in or onboarding) now carry
@@ -174,9 +176,11 @@ The `pageshow.persisted` flag was true and the feed made no new request, so
 the feed retains `private, no-store`. The service worker separately precaches
 the offline shell and selected static assets.
 
-A media request checks current public visibility before returning bytes or
-honoring an ETag. A copy already cached while visible may be reused for the
-rest of its one-hour lifetime.
+Post pages are private and uncached for guests as well as members. Their
+HTML includes language, discussion or session context, and live visibility.
+A media request checks public visibility before returning bytes or honoring
+an ETag. Clients that cached an image under the earlier one-hour policy can
+retain that copy until it expires.
 
 ## Composer and onboarding
 

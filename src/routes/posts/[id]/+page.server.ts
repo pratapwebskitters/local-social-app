@@ -1,6 +1,7 @@
 import { signInDestination } from '$lib/data/auth.server';
 import { commentHref, commentPage } from '$lib/data/comment-links';
 import { schedulePostView, siteOrigin } from '$lib/data/post-engagement.server';
+import { postPreview } from '$lib/data/post-preview.server';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { addComment, commentThreads, isUuid, loadPostDetail, setUpvote, submitReport } from '$lib/data/posts';
 import { isReportReason } from '$lib/data/reports';
@@ -27,9 +28,11 @@ export const load: PageServerLoad = async (event) => {
   if (!detail || !discussion) error(404);
   const { authorId, ...publicDetail } = detail;
   if (session && signInDestination(event).split('?')[0] === event.url.pathname) signInDestination(event, true);
+  const origin = siteOrigin(event.url);
+  const preview = await postPreview(event, origin, detail.post);
   schedulePostView(event, id, authorId);
   return { ...publicDetail, discussion, replyTarget: isUuid(reply) && discussion.focusName ? reply : null,
-    focusComposer: query.has('comment') || isUuid(reply), replyMissing: isUuid(reply) && !discussion.focusName, ownedByMe: authorId === session?.id, shareUrl: siteOrigin(event.url) + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
+    focusComposer: query.has('comment') || isUuid(reply), replyMissing: isUuid(reply) && !discussion.focusName, ownedByMe: authorId === session?.id, preview, shareUrl: origin + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
 };
 
 export const actions: Actions = {

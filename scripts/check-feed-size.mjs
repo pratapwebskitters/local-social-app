@@ -7,7 +7,7 @@ const client = new URL('client/', output);
 const { Server } = await import(new URL('server/index.js', output));
 const { manifest: serverManifest } = await import(new URL('server/manifest.js', output));
 const server = new Server(serverManifest);
-await server.init({ env: { PUBLIC_SUPABASE_URL: backend, PUBLIC_SUPABASE_ANON_KEY: 'bundle-audit' } });
+await server.init({ env: { PUBLIC_SITE_URL: origin, PUBLIC_SUPABASE_URL: backend, PUBLIC_SUPABASE_ANON_KEY: 'bundle-audit' } });
 const manifest = JSON.parse(readFileSync(new URL('.vite/manifest.json', client), 'utf8'));
 const byFile = new Map(Object.entries(manifest).map(([key, chunk]) => [chunk.file, key]));
 

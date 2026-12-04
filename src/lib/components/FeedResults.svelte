@@ -2,6 +2,7 @@
   import AuthorMenu from './AuthorMenu.svelte';
   import ShareButton from './ShareButton.svelte';
   import PostImages from './PostImages.svelte';
+  import { previewText } from '$lib/data/post-preview';
   import { commentHref } from '$lib/data/comment-links';
   import { feedHref, type FeedPage, type PostCategory } from '$lib/data/posts';
   import { t, type Locale } from '$lib/i18n';
@@ -37,7 +38,7 @@
         <a class="secondary" href={commentHref(post.id, { comment: 1 })}>
           {t('commentAction', locale)} {formatNumber(post.comment_count, locale)}
         </a>
-        <ShareButton url={siteOrigin + `/posts/${post.id}`} {locale} />
+        <ShareButton url={siteOrigin + `/posts/${post.id}`} title={previewText(post.title, post.body).title} {locale} />
         <span class="post-meta">{t('views', locale)} {formatCompactCount(post.view_count, locale)}</span>
       </div>
       {#if signedIn && !banned}

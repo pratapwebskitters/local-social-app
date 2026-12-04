@@ -7,6 +7,7 @@ const cachePrefix = 'egra-shell-';
 const cacheName = cachePrefix + 'locations-v2-' + version;
 const offlinePage = (locale: 'en' | 'bn') => `${base}/offline/${locale}`;
 const offlinePreference = base + '/offline-language';
+const legalPages = ['/privacy', '/terms', '/grievance'];
 const shell = new Set([
   ...prerendered,
   ...files.filter((path) => /\/(?:icon-\d+\.png|locations\.v2\.json)$/.test(path))
@@ -18,14 +19,16 @@ async function cacheShell() {
   await cache.addAll([...shell]);
   const dependencies = new Set<string>();
   for (const locale of ['en', 'bn'] as const) {
-    const path = offlinePage(locale);
-    const offline = await cache.match(path);
-    if (!offline) throw new Error('Offline shell is missing');
-    const html = await offline.text();
-    for (const [, href] of html.matchAll(/<link\s+href="([^"]+)"\s+rel="(?:modulepreload|stylesheet)"/g)) {
-      const url = new URL(href, worker.location.origin + path);
-      if (url.origin === worker.location.origin && buildPaths.has(url.pathname)) {
-        dependencies.add(url.pathname);
+    for (const suffix of ['', ...legalPages]) {
+      const path = offlinePage(locale) + suffix;
+      const offline = await cache.match(path);
+      if (!offline) throw new Error('Offline shell is missing');
+      const html = await offline.text();
+      for (const [, href] of html.matchAll(/<link\s+href="([^"]+)"\s+rel="(?:modulepreload|stylesheet)"/g)) {
+        const url = new URL(href, worker.location.origin + path);
+        if (url.origin === worker.location.origin && buildPaths.has(url.pathname)) {
+          dependencies.add(url.pathname);
+        }
       }
     }
   }
@@ -72,7 +75,7 @@ worker.addEventListener('fetch', (event) => {
         const choice = await cookieStore?.get(localeCookie).catch(() => null);
         const stored = await cache.match(offlinePreference);
         const locale = readLocale(choice?.value ?? await stored?.text());
-        const fallback = (path === base + '/privacy' || path === base + '/terms')
+        const fallback = (legalPages.some(document => path === base + document))
           ? offlinePage(locale) + path.slice(base.length)
           : offlinePage(locale);
         return (await cache.match(path)) ?? (await cache.match(fallback)) ?? Response.error();

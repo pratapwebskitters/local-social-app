@@ -60,7 +60,7 @@ document.addEventListener('click', async (event) => {
   try {
     if (navigator.share) {
       try {
-        await navigator.share({ url: input.value });
+        await navigator.share({ text: details.dataset.shareText, url: input.value });
         status.textContent = details.dataset.shared;
         return;
       } catch (error) {

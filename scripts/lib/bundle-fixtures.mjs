@@ -13,6 +13,7 @@ export const routes = [
   { budget: 15000, label: 'Feed', path: '/' },
   { budget: 15000, label: 'Offline', path: '/offline', staticHtml: true },
   { budget: 15000, label: 'Privacy', path: '/privacy', staticHtml: true },
+  { budget: 15000, label: 'Grievance', path: '/grievance', staticHtml: true },
   { budget: 15000, label: 'Terms', path: '/terms', staticHtml: true },
   { budget: 15000, label: 'Sign in', path: '/sign-in', staticHtml: true },
   { budget: 15000, label: 'Profile', path: '/profile', cookie: 'member', staticHtml: true },

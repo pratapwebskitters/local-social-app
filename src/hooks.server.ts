@@ -1,6 +1,7 @@
 import { building } from '$app/environment';
 import { isHttpError, redirect, type Handle, type HandleServerError } from '@sveltejs/kit';
 import { postReturnPath } from '$lib/data/post-navigation';
+import { siteOrigin } from '$lib/data/post-engagement.server';
 import { readSession } from '$lib/data/auth.server';
 import { localizedError } from '$lib/i18n/errors.server';
 import { statusMessage, t } from '$lib/i18n';
@@ -8,7 +9,7 @@ import { localeCookie, readLocale } from '$lib/i18n/preferences';
 import { getProfile } from '$lib/data/profiles.server';
 
 const communityRoutes = new Set(['/', '/directory', '/profile', '/onboarding', '/sign-in', '/posts/new', '/posts/[id]', '/posts/[id]/manage/[operation]', '/api/feed', '/feed/like', '/api/post-images/[file]', '/admin']);
-const publicShellRoutes = new Set(['/privacy', '/terms', '/offline', '']);
+const publicShellRoutes = new Set(['/privacy', '/terms', '/grievance', '/offline', '']);
 const privateRoutes = new Set(['/profile', '/onboarding', '/posts/new', '/api/post-images/[file]']);
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -28,6 +29,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   };
 
   if (building) return render();
+  siteOrigin(event.url);
 
   const route = event.route.id ?? '';
   if (route.startsWith('/auth/') || route === '/language' || communityRoutes.has(route) || publicShellRoutes.has(route)) {

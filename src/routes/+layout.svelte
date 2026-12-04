@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import LegalLinks from '$lib/components/LegalLinks.svelte';
   import BottomNav from '$lib/components/BottomNav.svelte';
   import { t } from '$lib/i18n';
   import type { LayoutProps } from './$types';
@@ -30,11 +31,15 @@
 
 <main class="container">
   {@render children()}
+  {#if !['/privacy', '/terms', '/grievance'].includes(page.url.pathname) && !page.params.document}
+    <footer><LegalLinks {locale} /></footer>
+  {/if}
 </main>
 
 <BottomNav {locale} />
 
 <style>
+  footer { margin-top: 1.5rem; }
   .header-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
   .header-controls span { flex: 1 1 auto; }
   .header-controls button { font-size: 1rem; }

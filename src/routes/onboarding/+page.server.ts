@@ -7,7 +7,7 @@ import { validatePublicName } from '$lib/text/names';
 import { suggestName } from '$lib/text/suggestions';
 import type { Actions, PageServerLoad } from './$types';
 
-const consentVersion = 'v1';
+const consentVersion = 'v2';
 
 export const load: PageServerLoad = ({ locals }) => ({ suggestion: suggestName(locals.locale) });
 

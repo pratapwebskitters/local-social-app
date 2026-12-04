@@ -23,7 +23,7 @@ export const GET: RequestHandler = async (event) => {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   const etag = `"${Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')}"`;
   const headers = {
-    'Cache-Control': 'public, max-age=3600',
+    'Cache-Control': 'public, max-age=0, must-revalidate',
     ETag: etag,
     'Content-Type': file.endsWith('.jpg') ? 'image/jpeg' : 'image/webp',
     'X-Content-Type-Options': 'nosniff'

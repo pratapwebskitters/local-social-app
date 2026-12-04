@@ -1,3 +1,4 @@
+import { dev } from '$app/environment';
 import { env } from '$env/dynamic/public';
 import type { RequestEvent } from '@sveltejs/kit';
 import { isUuid } from './posts';
@@ -10,9 +11,11 @@ export function siteOrigin(url: URL): string {
   const configured = env.PUBLIC_SITE_URL;
   if (configured && URL.canParse(configured)) {
     const site = new URL(configured);
-    if (site.protocol === 'https:' || site.protocol === 'http:') return site.origin;
+    if ((site.protocol === 'https:' || (dev && site.protocol === 'http:')) &&
+      !site.username && !site.password && site.pathname === '/' && !site.search && !site.hash) return site.origin;
   }
-  return url.origin;
+  if (dev && !configured) return url.origin;
+  throw new Error('PUBLIC_SITE_URL must be configured as the canonical HTTPS origin.');
 }
 
 export function schedulePostView(event: RequestEvent, postId: string, authorId: string): void {

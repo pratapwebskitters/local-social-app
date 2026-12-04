@@ -89,8 +89,11 @@
     <button class="secondary" type="button" onclick={loadLocations}>{t('retry', locale)}</button>
   {/if}
 
+  <p class="form-note" id="consent-notice">
+    {t('consentNotice', locale)} <a href="/grievance">{t('consentGrievance', locale)}</a>
+  </p>
   <div class="consent">
-    <input name="consent" type="checkbox" value="yes" aria-labelledby="consent-copy" required />
+    <input name="consent" type="checkbox" value="yes" aria-labelledby="consent-copy" aria-describedby="consent-notice" required />
     <span id="consent-copy">
       {t('consentIntro', locale)}
       <a href="/privacy" target="_blank" rel="noopener">{t('privacy', locale)}</a>

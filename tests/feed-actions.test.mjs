@@ -9,7 +9,7 @@ test('guest Like redirects to sign-in with the post as its return target', {
   const { Server } = await import(new URL('index.js', output));
   const { manifest } = await import(new URL('manifest.js', output));
   const server = new Server(manifest);
-  await server.init({ env: { PUBLIC_SUPABASE_URL: backend, PUBLIC_SUPABASE_ANON_KEY: 'test' } });
+  await server.init({ env: { PUBLIC_SITE_URL: origin, PUBLIC_SUPABASE_URL: backend, PUBLIC_SUPABASE_ANON_KEY: 'test' } });
   t.mock.method(globalThis, 'fetch', fixtureFetch);
 
   const id = '20000000-0000-4000-8000-000000000000';

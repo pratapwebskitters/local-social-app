@@ -161,8 +161,8 @@ To exercise repeat imports, run `EGRA_TEST_IMPORT_DATABASE=1 npm test` with
 libpq settings pointing to a disposable migrated database.
 
 Apply migration `0010_public_post_image_visibility.sql` before deploying the
-public media cache. Visible post images cache for one hour. Hidden and
-banned-author images return an uncached 404 on a fresh origin request.
+public media cache. Visible post images use ETag revalidation on each reuse. Hidden, banned-author,
+and deleted images return an uncached 404 at the origin.
 
 For feed scope regression tests, run `EGRA_TEST_FEED_DATABASE=1 npm test`
 against an empty disposable Supabase database with all migrations applied.
@@ -214,8 +214,8 @@ writes during the first seven days, shared with publishing posts. Removing an
 image hides it immediately at the origin and retains its object for purge.
 
 Author deletion is separate from moderator hiding. A fresh request for a
-deleted post or its media returns 404. Previously cached media copies can
-remain available until the existing one-hour cache expires.
+deleted post or its media returns 404. Clients that cached an image under the previous policy can retain it until
+that one-hour cache entry expires.
 
 **No purge is scheduled.** Finalize the retention language marked `[FILL IN]`
 before enabling automated cleanup. Set `SUPABASE_URL` and
@@ -252,3 +252,26 @@ records still depend on it.
 Replies from accounts in their first seven days share the existing daily
 write allowance with posts and edits. The database rejects cross-post
 parents, abusive text, and writes from banned users.
+
+### Public previews and legal release gate
+
+Set `PUBLIC_SITE_URL` as an HTTPS origin in the Worker runtime. Shared URLs,
+canonical links and preview image URLs use this binding. The Worker fails on
+a missing or invalid binding in production. The share image uses the first
+public attachment with its actual dimensions, or the 1200×630 JPEG app card.
+A WebP preview includes that JPEG as a second Open Graph image for clients
+that prefer JPEG.
+
+The production build fails while either language in `src/lib/legal/` contains
+`[FILL IN]`. Complete both languages and review the updated consent version
+before releasing. The legal pages remain server-rendered in the selected
+language, with both language variants cached as an offline fallback.
+
+- Local development runs with `npm run dev`.
+- To build a local or non-main Cloudflare preview, set `LEGAL_BUILD_MODE=preview`
+  in that environment. For example, run `LEGAL_BUILD_MODE=preview npm run check:size`.
+  The override is rejected for placeholder text on the production main branch.
+- In Cloudflare, set it only under **Settings → Build → Preview configuration →
+  Build variables and secrets**. Leave it unset on the production build.
+  Once the placeholders are resolved, production uses the existing build
+  and deploy commands.

@@ -42,11 +42,28 @@
 
 <svelte:head>
   <script type="module" src={asset('/post-actions.js')}></script>
-  <title>{heading} · {t('appName', locale)}</title>
+  <title>{data.preview.title} | {t('appName', locale)}</title>
   <link rel="canonical" href={data.shareUrl} />
   <meta property="og:url" content={data.shareUrl} />
-  <meta property="og:title" content={heading} />
-  <meta property="og:description" content={data.post.body.slice(0, 160)} />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content={t('appName', data.preview.locale === 'bn_IN' ? 'bn' : 'en')} />
+  <meta property="og:locale" content={data.preview.locale} />
+  <meta property="og:title" content={data.preview.title} />
+  <meta property="og:description" content={data.preview.description} />
+  <meta property="og:image" content={data.preview.image.url} />
+  <meta property="og:image:type" content={data.preview.image.type} />
+  <meta property="og:image:width" content={String(data.preview.image.width)} />
+  <meta property="og:image:height" content={String(data.preview.image.height)} />
+  {#if data.preview.image.type === 'image/webp'}
+    <meta property="og:image" content={data.preview.fallback.url} />
+    <meta property="og:image:type" content={data.preview.fallback.type} />
+    <meta property="og:image:width" content={String(data.preview.fallback.width)} />
+    <meta property="og:image:height" content={String(data.preview.fallback.height)} />
+  {/if}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={data.preview.title} />
+  <meta name="twitter:description" content={data.preview.description} />
+  <meta name="twitter:image" content={data.preview.image.url} />
 </svelte:head>
 
 <article class="post-card">
@@ -85,7 +102,7 @@
       </form>
     {/if}
     <span class="post-meta" aria-live="polite">{t('like', locale)} {formatNumber(count, locale)}</span>
-    <ShareButton url={data.shareUrl} {locale} />
+    <ShareButton url={data.shareUrl} title={data.preview.title} {locale} />
     <span class="post-meta">{t('views', locale)} {formatCompactCount(data.post.view_count, locale)}</span>
   </div>
   {#if data.signedIn && !data.banned}
