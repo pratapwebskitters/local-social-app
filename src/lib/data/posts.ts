@@ -28,7 +28,17 @@ export type FeedPost = Post & {
   view_count: number;
 };
 
-export type Comment = { id: string; body: string; created_at: string; edited_at: string | null; author_name: string; ownedByMe: boolean };
+export type Comment = {
+  id: string; body: string | null; created_at: string; edited_at: string | null;
+  author_name: string | null; ownedByMe: boolean; reply_to_name?: string | null;
+};
+export type CommentThread = Comment & {
+  placeholder: 'removed' | 'deleted' | null; replyCount: number; replies: Comment[];
+};
+export type CommentThreads = {
+  threads: CommentThread[]; total: number; topPage: number; replyPage: number; moreTop: boolean;
+  expandedRoot: string | null; focusName: string | null;
+};
 export type Cursor = { rank: number; at: string; id: string };
 export type FeedPage = { posts: FeedPost[]; next: Cursor | null };
 type PostRequest = (
@@ -165,23 +175,19 @@ type PostRow = Omit<Post, 'author_name' | 'scope_name' | 'scope_name_en' | 'imag
   scope_location_id: string;
   post_media: { image_slot: number; object_path: string | null }[];
 };
-type CommentRow = Omit<Comment, 'author_name' | 'ownedByMe'> & { author_id: string };
-
 function rest(table: string, params: Record<string, string>) {
   return `/rest/v1/${table}?${new URLSearchParams(params)}`;
 }
 
-async function getAuthors(request: PostRequest, ids: string[]) {
-  const uniqueIds = [...new Set(ids)];
-  const batches: Promise<{ id: string; display_name: string }[]>[] = [];
-  for (let start = 0; start < uniqueIds.length; start += 80) {
-    batches.push(request(rest('public_profiles', {
-      select: 'id,display_name',
-      id: `in.(${uniqueIds.slice(start, start + 80).join(',')})`
-    })).then(rows<{ id: string; display_name: string }[]>));
-  }
-  const authors = (await Promise.all(batches)).flat();
-  return new Map(authors.map(({ id, display_name }) => [id, display_name]));
+export function commentThreads(request: PostRequest, id: string, query: {
+  topPage: number; replyPage: number; expandedRoot: string | null; focus: string | null;
+}) {
+  return request('/rest/v1/rpc/list_comment_threads', {
+    method: 'POST', body: {
+      target_post: id, top_page: query.topPage, reply_page: query.replyPage,
+      expanded_root: query.expandedRoot, focus_comment: query.focus
+    }
+  }).then(rows<CommentThreads | null>);
 }
 
 export async function loadPostDetail(request: PostRequest, id: string, viewerId?: string) {
@@ -195,18 +201,17 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
   const post = posts[0];
   if (!post) return null;
 
-  const [commentRows, location, upvoted] = await Promise.all([
-    request(rest('comments', {
-      select: 'id,body,created_at,edited_at,author_id', post_id: `eq.${id}`, is_hidden: 'eq.false', deleted_at: 'is.null', order: 'created_at.asc,id.asc'
-    })).then(rows<CommentRow[]>),
+  const [location, upvoted, authors] = await Promise.all([
     request(rest('locations', {
       select: 'display_bn,display_en', id: `eq.${post.scope_location_id}`, limit: '1'
     })).then(rows<{ display_bn: string; display_en: string }[]>),
     viewerId ? request(rest('upvotes', {
       select: 'post_id', post_id: `eq.${id}`, user_id: `eq.${viewerId}`, limit: '1'
-    })).then(rows<unknown[]>).then((votes) => votes.length > 0) : false
+    })).then(rows<unknown[]>).then((votes) => votes.length > 0) : false,
+    request(rest('public_profiles', {
+      select: 'display_name', id: `eq.${post.author_id}`, limit: '1'
+    })).then(rows<{ display_name: string }[]>)
   ]);
-  const authors = await getAuthors(request, [post.author_id, ...commentRows.map(({ author_id }) => author_id)]);
   return {
     authorId: post.author_id,
     post: {
@@ -214,20 +219,22 @@ export async function loadPostDetail(request: PostRequest, id: string, viewerId?
       created_at: post.created_at, edited_at: post.edited_at, upvote_count: post.upvote_count, view_count: post.view_count,
       scope_name: location[0]?.display_bn ?? '',
       scope_name_en: location[0]?.display_en,
-      author_name: authors.get(post.author_id) ?? '',
+      author_name: authors[0]?.display_name ?? '',
       images: post.post_media.sort((a, b) => a.image_slot - b.image_slot)
         .flatMap(({ object_path }) => object_path ? [object_path] : [])
     },
-    comments: commentRows.map(({ id, body, created_at, edited_at, author_id }): Comment => ({
-      id, body, created_at, edited_at, ownedByMe: author_id === viewerId, author_name: authors.get(author_id) ?? ''
-    })),
     upvoted
   };
 }
 
-export async function addComment(request: PostRequest, id: string, body: string) {
-  const response = await request('/rest/v1/comments', { method: 'POST', body: { post_id: id, body } });
-  return response.ok ? 'saved' : writeFailure(response);
+export async function addComment(request: PostRequest, id: string, body: string, parent: string | null) {
+  const response = await request('/rest/v1/comments?select=id', {
+    method: 'POST', headers: { Prefer: 'return=representation' },
+    body: { post_id: id, body, parent_comment_id: parent }
+  });
+  if (!response.ok) return writeFailure(response);
+  const [comment]: { id: string }[] = await response.json();
+  return comment && isUuid(comment.id) ? comment : 'failed';
 }
 
 export async function setUpvote(request: PostRequest, postId: string, voterId: string, upvoted: boolean) {
@@ -254,10 +261,12 @@ export async function submitReport(
   return 'failed';
 }
 
-type WriteFailure = 'blocked' | 'banned' | 'rateLimited' | 'invalidScope' | 'invalidImages' | 'failed';
+type WriteFailure = 'replyUnavailable' | 'blocked' | 'banned' | 'rateLimited' | 'invalidScope' | 'invalidImages' | 'failed';
 
 async function writeFailure(response: Response): Promise<WriteFailure> {
   const result = await response.json().catch(() => null);
+  if (result?.code === 'PEG05') return 'replyUnavailable';
+  if (result?.code === 'PEG04') return 'rateLimited';
   if (result?.code === 'PAB01') return 'blocked';
   if (result?.code === '42501' && result.message === 'Account is banned') return 'banned';
   if (result?.code === '23514') {

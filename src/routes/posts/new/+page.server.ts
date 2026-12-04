@@ -65,7 +65,7 @@ export const actions: Actions = {
     if (typeof published === 'string') {
       const issues = {
         blocked: 'textBlocked', banned: 'accountBanned', rateLimited: 'postRateLimit',
-        invalidScope: 'postScopeInvalid', invalidImages: 'postImagesInvalid', failed: 'postSaveFailed'
+        invalidScope: 'postScopeInvalid', invalidImages: 'postImagesInvalid', replyUnavailable: 'postSaveFailed', failed: 'postSaveFailed'
       } as const;
       return fail(published === 'banned' ? 403 : published === 'rateLimited' ? 429 : 400, {
         issue: issues[published]

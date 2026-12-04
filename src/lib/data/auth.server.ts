@@ -32,7 +32,7 @@ export async function googleSignInUrl(event: RequestEvent): Promise<URL> {
 
   event.cookies.set(verifierCookie, verifier, cookieOptions(event, callbackPath, 600));
   const target = event.url.searchParams.get('post');
-  if (isUuid(target)) event.cookies.set(returnPostCookie, target, cookieOptions(event, sessionPath, 600));
+  if (isUuid(target)) event.cookies.set(returnPostCookie, target + (event.url.searchParams.has('comment') ? ':comment' : ''), cookieOptions(event, sessionPath, 600));
   else event.cookies.delete(returnPostCookie, cookieOptions(event, sessionPath, 0));
   authorize.search = new URLSearchParams({
     provider: 'google',

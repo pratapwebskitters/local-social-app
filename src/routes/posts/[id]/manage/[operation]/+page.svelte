@@ -2,13 +2,14 @@
   import { page } from '$app/state';
   import PostCategoryField from '$lib/components/PostCategoryField.svelte';
   import PostTextFields from '$lib/components/PostTextFields.svelte';
+  import { commentHref } from '$lib/data/comment-links';
   import { postImageUrl } from '$lib/data/posts';
   import { t } from '$lib/i18n';
   import type { PageProps } from './$types';
 
   let { data, form }: PageProps = $props();
   let locale = $derived(page.data.locale ?? 'en');
-  let back = $derived(`/posts/${data.id}${data.comment ? '#comment-' + data.comment.id : ''}`);
+  let back = $derived(data.comment ? commentHref(data.id, { at: data.comment.id }, 'comment-' + data.comment.id) : `/posts/${data.id}`);
   let title = $derived(t(data.operation === 'edit'
     ? (data.comment ? 'editComment' : 'editPost')
     : (data.comment ? 'deleteComment' : 'deletePost'), locale));

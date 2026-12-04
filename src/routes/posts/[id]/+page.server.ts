@@ -1,7 +1,8 @@
 import { signInDestination } from '$lib/data/auth.server';
+import { commentHref, commentPage } from '$lib/data/comment-links';
 import { schedulePostView, siteOrigin } from '$lib/data/post-engagement.server';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { addComment, isUuid, loadPostDetail, setUpvote, submitReport } from '$lib/data/posts';
+import { addComment, commentThreads, isUuid, loadPostDetail, setUpvote, submitReport } from '$lib/data/posts';
 import { isReportReason } from '$lib/data/reports';
 import { postRequest } from '$lib/data/supabase.server';
 import { normalizeText } from '$lib/text/names';
@@ -11,12 +12,24 @@ export const load: PageServerLoad = async (event) => {
   const { id } = event.params;
   const session = event.locals.session;
   if (!isUuid(id)) error(404);
-  const detail = await loadPostDetail(postRequest(event), id, session?.id);
-  if (!detail) error(404);
+  const query = event.url.searchParams;
+  const expanded = query.get('replies');
+  const at = query.get('at');
+  const reply = query.get('reply');
+  const focus = isUuid(reply) ? reply : isUuid(at) ? at : null;
+  const topPage = commentPage(query.get('comments'));
+  const replyPage = commentPage(query.get('replyPage'));
+  const request = postRequest(event);
+  const [detail, discussion] = await Promise.all([
+    loadPostDetail(request, id, session?.id),
+    commentThreads(request, id, { topPage, replyPage, expandedRoot: isUuid(expanded) ? expanded : null, focus })
+  ]);
+  if (!detail || !discussion) error(404);
   const { authorId, ...publicDetail } = detail;
-  if (session && signInDestination(event) === event.url.pathname) signInDestination(event, true);
+  if (session && signInDestination(event).split('?')[0] === event.url.pathname) signInDestination(event, true);
   schedulePostView(event, id, authorId);
-  return { ...publicDetail, ownedByMe: authorId === session?.id, shareUrl: siteOrigin(event.url) + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
+  return { ...publicDetail, discussion, replyTarget: isUuid(reply) && discussion.focusName ? reply : null,
+    focusComposer: query.has('comment') || isUuid(reply), replyMissing: isUuid(reply) && !discussion.focusName, ownedByMe: authorId === session?.id, shareUrl: siteOrigin(event.url) + `/posts/${id}`, signedIn: !!session, banned: !!event.locals.profile?.is_banned };
 };
 
 export const actions: Actions = {
@@ -35,18 +48,25 @@ export const actions: Actions = {
     return { duplicate: result === 'duplicate' };
   },
   comment: async (event) => {
-    if (!event.locals.session) redirect(303, '/sign-in');
-    if (!isUuid(event.params.id)) error(404);
+    const { id } = event.params;
+    if (!isUuid(id)) error(404);
+    if (event.request.headers.get('origin') !== event.url.origin) error(403);
+    if (!event.locals.session) redirect(303, `/sign-in?post=${id}&comment=1`);
     if (event.locals.profile?.is_banned) return fail(403, { issue: 'accountBanned' as const });
     const form = await event.request.formData();
     const body = normalizeText(String(form.get('body') ?? ''), false);
-    if (!body || [...body].length > 10_000) return fail(400, { issue: 'commentTextInvalid' as const });
-    const result = await addComment(postRequest(event), event.params.id, body);
-    if (result !== 'saved') {
-      if (result === 'banned') return fail(403, { issue: 'accountBanned' as const });
-      return fail(400, { issue: result === 'blocked' ? 'textBlocked' as const : 'commentSaveFailed' as const });
+    const parent = form.get('parent');
+    if (parent !== null && !isUuid(parent)) return fail(400, { issue: 'replyUnavailable' as const });
+    if (!body || [...body].length > 10_000) return fail(400, { body, issue: 'commentTextInvalid' as const });
+    const result = await addComment(postRequest(event), id, body, parent);
+    if (typeof result === 'string') {
+      if (result === 'banned') return fail(403, { body, issue: 'accountBanned' as const });
+      if (result === 'rateLimited') return fail(429, { body, issue: 'replyRateLimit' as const });
+      if (result === 'blocked') return fail(400, { body, issue: 'textBlocked' as const });
+      if (result === 'replyUnavailable') return fail(400, { body, issue: 'replyUnavailable' as const });
+      return fail(400, { body, issue: 'commentSaveFailed' as const });
     }
-    return { commented: true };
+    redirect(303, commentHref(id, { at: result.id }, 'comment-' + result.id));
   },
   vote: async (event) => {
     const session = event.locals.session;

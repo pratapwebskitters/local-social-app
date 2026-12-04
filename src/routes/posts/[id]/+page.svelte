@@ -1,10 +1,13 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { afterNavigate } from '$app/navigation';
+  import { onMount, tick } from 'svelte';
   import { asset } from '$app/paths';
   import AuthorMenu from '$lib/components/AuthorMenu.svelte';
   import ShareButton from '$lib/components/ShareButton.svelte';
   import { page } from '$app/state';
   import { enhance } from '$app/forms';
+  import CommentItem from '$lib/components/CommentItem.svelte';
+  import { commentHref } from '$lib/data/comment-links';
   import ReportButton from '$lib/components/ReportButton.svelte';
   import PostImages from '$lib/components/PostImages.svelte';
   import { postCategoryLabels } from '$lib/i18n/labels';
@@ -24,6 +27,16 @@
     const script = asset('/post-actions.js');
     void import(/* @vite-ignore */ script).catch(() => {});
   });
+  let composer = $state<HTMLTextAreaElement>();
+  let commentAction = $derived(`?/comment${data.replyTarget ? '&reply=' + data.replyTarget : '&comment=1'}`);
+  afterNavigate(async () => {
+    await tick();
+    if (data.focusComposer && composer) {
+      composer.focus({ preventScroll: true });
+      composer.scrollIntoView({ block: 'center' });
+    }
+  });
+
   let heading = $derived(data.post.title || t(postCategoryLabels[data.post.category], locale));
 </script>
 
@@ -47,7 +60,10 @@
   <p class="post-body">{data.post.body}</p>
   <PostImages {locale} images={data.post.images} />
   <div class="vote-row">
-    {#if data.signedIn && !data.banned}
+    {#if data.signedIn && !data.banned && data.replyMissing}
+      <p class="form-error" role="status">{t('replyUnavailable', locale)}</p>
+      <a class="secondary" href={commentHref(data.post.id, { comment: 1 })}>{t('writeComment', locale)}</a>
+    {:else if data.signedIn && !data.banned}
       <form method="POST" action="?/vote" use:enhance={({ cancel }) => {
         if (optimistic) {
           cancel();
@@ -80,56 +96,97 @@
 </article>
 
 <section class="comments" id="comments">
-  <h2>{t('comments', locale)}</h2>
-  {#if data.signedIn && !data.banned}
-    <form class="form-card" method="POST" action="?/comment" novalidate use:enhance={({ cancel }) => {
-      if (commenting) {
-        cancel();
-        return;
-      }
-      commenting = true;
-      commentFailed = false;
-      return async ({ result, update }) => {
-        try {
-          if (result.type === 'error') commentFailed = true;
-          else await update();
-        } finally {
-          commenting = false;
+  <h2>{t('comments', locale)} {formatNumber(data.discussion.total, locale)}</h2>
+  <div id="comment-box">
+    {#if data.signedIn && !data.banned && data.replyMissing}
+      <p class="form-error" role="status">{t('replyUnavailable', locale)}</p>
+      <a class="secondary" href={commentHref(data.post.id, { comment: 1 })}>{t('writeComment', locale)}</a>
+    {:else if data.signedIn && !data.banned}
+      <form class="form-card" method="POST" action={commentAction} novalidate use:enhance={({ cancel }) => {
+        if (commenting) {
+          cancel();
+          return;
         }
-      };
-    }}>
-      <label for="comment-body">{t('writeComment', locale)}</label>
-      <textarea id="comment-body" name="body" maxlength="10000" rows="3" required></textarea>
-      <button type="submit" class="primary" disabled={commenting}>{t(commenting ? 'savingComment' : 'sendComment', locale)}</button>
-    </form>
-  {:else if data.banned}
-    <p class="empty-state" role="status">{t('accountBanned', locale)}</p>
-  {:else}
-    <a class="secondary" href="/sign-in">{t('signIn', locale)}</a>
-  {/if}
+        commenting = true;
+        commentFailed = false;
+        return async ({ result, update }) => {
+          try {
+            if (result.type === 'error') commentFailed = true;
+            else await update();
+          } finally {
+            commenting = false;
+          }
+        };
+      }}>
+        {#if data.replyTarget}
+          <input type="hidden" name="parent" value={data.replyTarget} />
+          <p>{t('replyingTo', locale).replace('{name}', data.discussion.focusName ?? '')}</p>
+          <a href={commentHref(data.post.id, { comment: 1, comments: data.discussion.topPage, replies: data.discussion.expandedRoot, replyPage: data.discussion.replyPage })} class="secondary">{t('cancel', locale)}</a>
+        {/if}
+        <label for="comment-body">{t('writeComment', locale)}</label>
+        <textarea id="comment-body" name="body" maxlength="10000" rows="3" required
+          bind:this={composer} value={form && 'body' in form ? form.body ?? '' : ''}></textarea>
+        <button type="submit" class="primary" disabled={commenting}>
+          {t(commenting ? 'savingComment' : data.replyTarget ? 'sendReply' : 'sendComment', locale)}
+        </button>
+      </form>
+    {:else if data.banned}
+      <p class="empty-state" role="status">{t('accountBanned', locale)}</p>
+    {:else}
+      <a class="secondary" href={`/sign-in?post=${data.post.id}&comment=1`}>{t('signInToComment', locale)}</a>
+    {/if}
+    {#if commentFailed}<p role="alert" class="form-error">{t('commentSaveFailed', locale)}</p>{/if}
+    {#if form?.issue}<p role="alert" class="form-error">{t(form.issue, locale)}</p>{/if}
+  </div>
 
-  {#if commentFailed}<p role="alert" class="form-error">{t('commentSaveFailed', locale)}</p>{/if}
-  {#if form?.issue}<p role="alert" class="form-error">{t(form.issue, locale)}</p>{/if}
-  {#if data.comments.length === 0}<p class="empty-state">{t('commentsEmpty', locale)}</p>{/if}
-  {#each data.comments as comment (comment.id)}
-    <article class="post-card" id={`comment-${comment.id}`}>
-      <div class="post-meta">
-        <span>{comment.author_name}</span>
-        <time datetime={comment.created_at}>{formatDate(comment.created_at, locale)}</time>
-        {#if comment.edited_at}<span>{t('edited', locale)}</span>{/if}
+  {#if data.discussion.threads.length === 0}<p class="empty-state">{t('commentsEmpty', locale)}</p>{/if}
+  {#each data.discussion.threads as thread (thread.id)}
+    {@const expanded = data.discussion.expandedRoot === thread.id}
+    <CommentItem comment={thread} postId={data.post.id} {locale} signedIn={data.signedIn} banned={data.banned}>
+      {#snippet controls()}
+        {#if thread.replyCount > 0}
+          <div class="comment-pagination">
+            <a class="secondary" aria-expanded={expanded} href={commentHref(data.post.id,
+              { comments: data.discussion.topPage, replies: expanded ? null : thread.id }, 'comment-' + thread.id)}>
+              {expanded ? t('hideReplies', locale) : t('viewReplies', locale).replace('{count}', formatNumber(thread.replyCount, locale))}
+            </a>
+          </div>
+        {/if}
+      {/snippet}
+    </CommentItem>
+    {#if expanded && thread.replyCount > 0}
+      <div class="replies" id={`replies-${thread.id}`}>
+        {#each thread.replies as reply (reply.id)}
+          <CommentItem comment={reply} postId={data.post.id} {locale} signedIn={data.signedIn} banned={data.banned} />
+        {/each}
+        <div class="comment-pagination">
+          {#if data.discussion.replyPage > 1}
+            <a class="secondary" href={commentHref(data.post.id, { comments: data.discussion.topPage,
+              replies: thread.id, replyPage: data.discussion.replyPage - 1 }, 'replies-' + thread.id)}>{t('previousReplies', locale)}</a>
+          {/if}
+          {#if data.discussion.replyPage * 5 < thread.replyCount}
+            <a class="secondary" href={commentHref(data.post.id, { comments: data.discussion.topPage,
+              replies: thread.id, replyPage: data.discussion.replyPage + 1 }, 'replies-' + thread.id)}>{t('moreReplies', locale)}</a>
+          {/if}
+        </div>
       </div>
-      <p class="post-body">{comment.body}</p>
-      {#if data.signedIn && !data.banned}
-        {#if comment.ownedByMe}<AuthorMenu postId={data.post.id} commentId={comment.id} {locale} />
-        {:else}<div><ReportButton {locale} commentId={comment.id} /></div>{/if}
-      {/if}
-    </article>
+    {/if}
   {/each}
+  <div class="comment-pagination">
+    {#if data.discussion.topPage > 1}
+      <a class="secondary" href={commentHref(data.post.id, { comments: data.discussion.topPage - 1 }, 'comments')}>{t('previousComments', locale)}</a>
+    {/if}
+    {#if data.discussion.moreTop}
+      <a class="secondary" href={commentHref(data.post.id, { comments: data.discussion.topPage + 1 }, 'comments')}>{t('moreComments', locale)}</a>
+    {/if}
+  </div>
 </section>
 
 <style>
   .vote-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
   .comments { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
   .comments h2 { margin: 0; }
-  .comments > a { justify-self: start; }
+  #comment-box { scroll-margin-block-start: 1rem; }
+  .replies { display: grid; gap: 0.5rem; margin-inline-start: 0.75rem; padding-inline-start: 0.5rem; border-inline-start: 2px solid var(--border); }
+  .comment-pagination { display: flex; gap: 0.375rem; flex-wrap: wrap; }
 </style>

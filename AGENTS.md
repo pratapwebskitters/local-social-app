@@ -50,7 +50,7 @@ design must allow adding more towns/districts later by adding DATA, not code.
 2. Feed with categories: news, ask, events, alerts. Newest first. Scope: user's area, then wider levels.
    Alerts default to widest scope; ask defaults to municipality/block; poster picks for news/events.
 3. Create post: title optional, body required, up to 2 images, category, scope.
-4. Comments (flat, no nesting). Upvote on posts (one per user).
+4. Comments with one level of replies. Upvote on posts (one per user).
 5. Report button on posts/comments. DB trigger auto-hides a post after 3 distinct reports.
 6. Directory (read-only): list by category, call button (tel:), WhatsApp button (wa.me). Seeded via CSV import.
 7. Admin = Supabase table editor for now (is_hidden, is_banned, is_pinned). A tiny /admin route is OPTIONAL later.

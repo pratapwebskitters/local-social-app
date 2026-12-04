@@ -234,3 +234,21 @@ Run more batches per day if more than 100 posts or 100 comments expire daily.
 A Supabase Cron job can also invoke an Edge Function wrapper within the
 project's free quotas. The wrapper must call Storage before the finalizing
 RPC. A SQL-only job cannot remove the underlying image files.
+
+### Comment threads
+
+Apply migration `0016_comment_threads.sql` before deploying the threaded
+comment UI. Top-level comments keep their oldest-first ordering (20 per
+page). Replies are oldest first and collapsed by default (5 per page when
+opened). A reply to a reply belongs to the same root and shows the addressed
+person's public display name as plain text.
+
+Deleting a root leaves a redacted marker while its visible replies remain.
+Moderator hiding keeps a removed marker for a root with otherwise-visible
+replies, but suppresses the reply text and counts for that whole thread.
+The purge scrubs old deleted root text while keeping a marker if child
+records still depend on it.
+
+Replies from accounts in their first seven days share the existing daily
+write allowance with posts and edits. The database rejects cross-post
+parents, abusive text, and writes from banned users.

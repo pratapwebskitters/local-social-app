@@ -56,7 +56,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   });
   if (!event.locals.profile && route !== '/onboarding' && route !== '/admin' && route !== '/profile') redirect(303, '/onboarding');
   if (event.locals.profile && route === '/onboarding') redirect(303, '/');
-  if (event.locals.profile && route === '/sign-in') redirect(303, postReturnPath(event.url.searchParams.get('post')));
+  if (event.locals.profile && route === '/sign-in') redirect(303, postReturnPath(event.url.searchParams.get('post'), event.url.searchParams.has('comment')));
   return render();
 };
 

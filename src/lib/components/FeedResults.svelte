@@ -2,6 +2,7 @@
   import AuthorMenu from './AuthorMenu.svelte';
   import ShareButton from './ShareButton.svelte';
   import PostImages from './PostImages.svelte';
+  import { commentHref } from '$lib/data/comment-links';
   import { feedHref, type FeedPage, type PostCategory } from '$lib/data/posts';
   import { t, type Locale } from '$lib/i18n';
   import { formatCompactCount, formatDate, formatNumber } from '$lib/i18n/format';
@@ -33,7 +34,7 @@
             <span aria-live="polite" data-like-count={post.like_count}>{formatNumber(post.like_count, locale)}</span>
           </button>
         </form>
-        <a class="secondary" href={`/posts/${post.id}#comments`}>
+        <a class="secondary" href={commentHref(post.id, { comment: 1 })}>
           {t('commentAction', locale)} {formatNumber(post.comment_count, locale)}
         </a>
         <ShareButton url={siteOrigin + `/posts/${post.id}`} {locale} />

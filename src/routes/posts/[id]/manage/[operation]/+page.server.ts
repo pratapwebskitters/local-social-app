@@ -1,4 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
+import { commentHref } from '$lib/data/comment-links';
 import { authorContent, updateAuthorContent } from '$lib/data/author-content.server';
 import { isPostCategory } from '$lib/data/posts';
 import { normalizeText } from '$lib/text/names';
@@ -65,6 +66,6 @@ export const actions: Actions = {
       });
       redirect(303, '/');
     }
-    redirect(303, `/posts/${id}${comment ? '#comment-' + comment.id : ''}`);
+    redirect(303, comment ? commentHref(id, { at: comment.id }, 'comment-' + comment.id) : `/posts/${id}`);
   }
 };
