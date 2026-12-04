@@ -16,9 +16,12 @@
 
 <svelte:head><title>{t(document, locale)} | {t('appName', locale)}</title></svelte:head>
 
-<h1>{t(document, locale)}</h1>
-<p class="post-meta">{t('legalLastUpdated', locale)} <time datetime={updated}>{updatedLabel}</time></p>
-<div class="form-card">
+<article class="legal-document">
+  <header class="legal-header">
+    <h1>{t(document, locale)}</h1>
+    <p class="legal-date">{t('legalLastUpdated', locale)} <time datetime={updated}>{updatedLabel}</time></p>
+    {#if document !== 'grievance'}<a class="secondary" href="/grievance">{t('grievance', locale)}</a>{/if}
+  </header>
   {#each sections as [key, [heading, body]] (key)}
     <section aria-labelledby={'legal-' + key}>
       <h2 id={'legal-' + key}>{heading}</h2>
@@ -28,11 +31,5 @@
       {/if}
     </section>
   {/each}
-</div>
-<LegalLinks {locale} />
-
-<style>
-  h2 { margin: 0 0 0.25rem; font-size: 1.125rem; }
-  p { white-space: pre-line; overflow-wrap: anywhere; }
-  section a { margin-top: 0.5rem; }
-</style>
+  <LegalLinks {locale} />
+</article>

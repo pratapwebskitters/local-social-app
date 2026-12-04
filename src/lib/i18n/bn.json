@@ -1,4 +1,7 @@
 {
+  "consentHeading": "সম্মতি",
+  "accountHeading": "অ্যাকাউন্ট",
+  "signInPublicIdentity": "এর পর আপনার পাবলিক নাম বেছে নিন। আপনার Google নাম বা ছবি আমরা কখনও দেখাই না।",
   "clearCategoryFilter": "{category}। ফিল্টার সরান",
   "appName": "এগরা কমিউনিটি",
   "mainNav": "প্রধান মেনু",

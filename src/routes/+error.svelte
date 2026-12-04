@@ -7,4 +7,8 @@
 </script>
 
 <svelte:head><title>{message} · {t('appName', locale)}</title></svelte:head>
-<h1>{message}</h1>
+<section class="service-state service-state-error">
+  <svg class="notice-icon" aria-hidden="true"><use href="#notice-alert" /></svg>
+  <h1>{message}</h1>
+  <a class="primary" href={page.url.href} data-sveltekit-reload>{t('retry', locale)}</a>
+</section>

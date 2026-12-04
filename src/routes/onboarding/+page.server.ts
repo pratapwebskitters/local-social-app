@@ -7,6 +7,8 @@ import { validatePublicName } from '$lib/text/names';
 import { suggestName } from '$lib/text/suggestions';
 import type { Actions, PageServerLoad } from './$types';
 
+export const csr = true;
+
 const consentVersion = 'v2';
 
 export const load: PageServerLoad = async ({ fetch, locals }) => {

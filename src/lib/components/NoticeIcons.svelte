@@ -7,4 +7,7 @@
   <symbol id="notice-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 5 0 0 1 14 0v1"/></symbol>
   <symbol id="notice-alert" viewBox="0 0 24 24"><path d="M12 3.5 22 20H2L12 3.5Zm0 6v4m0 3v.2"/></symbol>
   <symbol id="notice-create" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="notice-language" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></symbol>
+  <symbol id="notice-offline" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0m-15 4a9 9 0 0 1 12 0m-9 4a4 4 0 0 1 6 0m-3 3h.01M3 3l18 18"/></symbol>
+  <symbol id="notice-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
 </svg>

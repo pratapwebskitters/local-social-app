@@ -20,6 +20,7 @@
   let editedName = $state(false);
   let activeSuggestion = $derived(suggestion || data.suggestion);
   let name = $derived(validatePublicName(publicName));
+  let consentParagraphs = $derived(t('consentNotice', locale).split(/(?<=[।.]) (?=\S)/));
 
   async function loadLocations() {
     loadStatus = 'loading';
@@ -41,7 +42,7 @@
 <h1>{t('onboarding', locale)}</h1>
 <form
   method="POST" novalidate
-  class="form-card"
+  class="form-card onboarding-form"
   use:enhance={({ cancel }) => {
     editedName = true;
     if (!name.valid || pending) {
@@ -59,50 +60,69 @@
     };
   }}
 >
-  <label>
-    {t('publicName', locale)}
-    <input name="display_name" bind:value={publicName} onblur={() => { editedName = true; }}
-      aria-describedby="name-help" aria-invalid={editedName && !name.valid}
-      autocomplete="off" required />
-  </label>
-  <p id="name-help" class="form-note">{t('nameHelp', locale)}</p>
-  {#if editedName && !name.valid}
-    <p class="form-error" role="alert">{t(name.error, locale)}</p>
-  {/if}
-  <div class="suggestions">
-    <span>{t('suggestedName', locale)}</span>
-    <button
-      type="button"
-      class="secondary"
-      onclick={() => { publicName = activeSuggestion; editedName = true; }}
-    >{activeSuggestion}</button>
-    <button type="button" class="secondary" onclick={() => { suggestion = suggestName(locale, activeSuggestion); }}>
-      {t('anotherName', locale)}
-    </button>
-  </div>
+  <fieldset class="onboarding-step">
+    <legend id="public-name-heading">{t('publicName', locale)}</legend>
+    <div class="onboarding-fields">
+      <input name="display_name" bind:value={publicName} onblur={() => { editedName = true; }}
+        aria-labelledby="public-name-heading" aria-describedby="name-help" aria-invalid={editedName && !name.valid}
+        autocomplete="off" required />
+      <p id="name-help" class="form-note">{t('nameHelp', locale)}</p>
+      {#if editedName && !name.valid}
+        <p class="form-error" role="alert">{t(name.error, locale)}</p>
+      {/if}
+      <div class="suggestions">
+        <span>{t('suggestedName', locale)}</span>
+        <button
+          type="button"
+          class="secondary"
+          onclick={() => { publicName = activeSuggestion; editedName = true; }}
+        >{activeSuggestion}</button>
+        <button type="button" class="secondary" onclick={() => { suggestion = suggestName(locale, activeSuggestion); }}>
+          {t('anotherName', locale)}
+        </button>
+      </div>
+    </div>
+  </fieldset>
 
   {#if loadStatus === 'ready'}
     <LocationPicker {locale} {locations} />
-  {:else if loadStatus === 'loading'}
-    <p role="status">{t('locationsLoading', locale)}</p>
   {:else}
-    <p role="alert" class="form-error">{t('locationsFailed', locale)}</p>
-    <button class="secondary" type="button" onclick={loadLocations}>{t('retry', locale)}</button>
+    <fieldset class="onboarding-step">
+      <legend>{t('location', locale)}</legend>
+      <div class="onboarding-fields">
+        {#if loadStatus === 'loading'}
+          <p role="status" class="notice-status">{t('locationsLoading', locale)}</p>
+        {:else}
+          <p role="alert" class="notice-status notice-status-error">{t('locationsFailed', locale)}</p>
+          <button class="secondary" type="button" onclick={loadLocations}>{t('retry', locale)}</button>
+        {/if}
+      </div>
+    </fieldset>
   {/if}
 
-  <p class="form-note" id="consent-notice">
-    {t('consentNotice', locale)} <a href="/grievance">{t('consentGrievance', locale)}</a>
-  </p>
-  <div class="consent">
-    <input name="consent" type="checkbox" value="yes" aria-labelledby="consent-copy" aria-describedby="consent-notice" required />
-    <span id="consent-copy">
-      {t('consentIntro', locale)}
-      <a href="/privacy" target="_blank" rel="noopener">{t('privacy', locale)}</a>
-      {t('consentAnd', locale)}
-      <a href="/terms" target="_blank" rel="noopener">{t('terms', locale)}</a>
-      {t('consentEnd', locale)}
-    </span>
-  </div>
+  <fieldset class="onboarding-step">
+    <legend>{t('consentHeading', locale)}</legend>
+    <div class="onboarding-fields">
+      <div id="consent-notice" class="consent-notice">
+        {#each consentParagraphs as sentence, index}
+          <p>{sentence}{#if index === consentParagraphs.length - 1}
+            {' '}<a href="/grievance">{t('consentGrievance', locale)}</a>{/if}</p>
+        {/each}
+      </div>
+      <div class="consent">
+        <label class="consent-target">
+          <input name="consent" type="checkbox" value="yes" aria-labelledby="consent-copy" aria-describedby="consent-notice" required />
+        </label>
+        <span id="consent-copy">
+          {t('consentIntro', locale)}
+          <a href="/privacy" target="_blank" rel="noopener">{t('privacy', locale)}</a>
+          {t('consentAnd', locale)}
+          <a href="/terms" target="_blank" rel="noopener">{t('terms', locale)}</a>
+          {t('consentEnd', locale)}
+        </span>
+      </div>
+    </div>
+  </fieldset>
 
   {#if form?.issue}
     <p role="alert" class="form-error">{t(form.issue, locale)}</p>
@@ -112,9 +132,3 @@
     {t(pending ? 'savingProfile' : 'saveProfile', locale)}
   </button>
 </form>
-
-<style>
-  .suggestions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem; }
-  .consent { display: flex; align-items: baseline; gap: 0.5rem; }
-  .consent input { flex: none; width: 1.125rem; height: 1.125rem; }
-</style>

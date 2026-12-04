@@ -7,6 +7,8 @@ import { isRuleIssue } from '$lib/data/rule-failures';
 import { normalizeText } from '$lib/text/names';
 import type { Actions, PageServerLoad } from './$types';
 
+export const csr = true;
+
 function scopes(location: string) {
   const path = deriveLocationPath(locationTree.locations, location);
   if (!path) error(503);

@@ -10,6 +10,8 @@ import { postRequest } from '$lib/data/supabase.server';
 import { normalizeText } from '$lib/text/names';
 import type { Actions, PageServerLoad } from './$types';
 
+export const csr = true;
+
 export const load: PageServerLoad = async (event) => {
   const { id } = event.params;
   const session = event.locals.session;

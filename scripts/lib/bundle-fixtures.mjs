@@ -12,6 +12,8 @@ const createdAt = '2026-12-04T06:00:00Z';
 export const routes = [
   { budget: 15000, label: 'Feed', path: '/' },
   { budget: 15000, label: 'Offline', path: '/offline', staticHtml: true },
+  { budget: 15000, label: 'Not found', path: '/bundle-audit-missing-page', status: 404, staticHtml: true },
+  { budget: 15000, label: 'Server error', path: '/directory?category=bundle-audit-error', status: 500, staticHtml: true },
   { budget: 15000, label: 'Privacy', path: '/privacy', staticHtml: true },
   { budget: 15000, label: 'Grievance', path: '/grievance', staticHtml: true },
   { budget: 15000, label: 'Terms', path: '/terms', staticHtml: true },
@@ -67,11 +69,22 @@ export async function fixtureFetch(input) {
       return Response.json([{ id: user, display_name: 'নমুনা' }, { id: other, display_name: 'প্রতিবেশী' }]);
     case '/rest/v1/upvotes':
       return Response.json([]);
-    case '/rest/v1/rpc/list_businesses':
-      return Response.json({ categories: ['food'], businesses: [{
-        id: other, name_bn: 'নমুনা দোকান', category: 'food', address_bn: 'নমুনা ঠিকানা',
-        area_bn: location.display_bn, area_en: location.display_en, name_en: 'Sample shop', verified_level: 0, phone: null, whatsapp: null, featured: true
-      }] });
+    case '/rest/v1/rpc/list_businesses': {
+      const { directory_category } = await input.clone().json();
+      if (directory_category === 'bundle-audit-error') return Response.json({}, { status: 503 });
+      return Response.json({
+        categories: ['food'],
+        businesses: [
+          { phone: '+919123450001', whatsapp: '919123450001', verified_level: 1, featured: true },
+          { phone: '+919123450002', whatsapp: null, verified_level: 0, featured: false },
+          { phone: null, whatsapp: '919123450003', verified_level: 2, featured: false },
+          { phone: null, whatsapp: null, verified_level: 0, featured: false }
+        ].map((contact, index) => ({
+          id: other + index, name_bn: 'নমুনা দোকান', name_en: 'Sample shop ' + (index + 1), category: 'food',
+          address_bn: 'নমুনা ঠিকানা', area_bn: location.display_bn, area_en: location.display_en, ...contact
+        }))
+      });
+    }
     case '/rest/v1/feature_flags':
       return Response.json([{ enabled: true }]);
     case '/rest/v1/rpc/app_public_settings':

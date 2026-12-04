@@ -1,5 +1,7 @@
 import type { LayoutServerLoad } from './$types';
 
+export const csr = false;
+
 export const load: LayoutServerLoad = ({ locals }) => ({
   locale: locals.locale,
   settings: locals.settings,

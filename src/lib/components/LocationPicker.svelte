@@ -53,7 +53,7 @@
     : (para || village || gp));
 </script>
 
-<fieldset>
+<fieldset class="onboarding-step">
   <legend>{t('location', locale)}</legend>
   <div class="location-field">
     <label for={pickerId + '-type'}>{t('locationType', locale)}</label>

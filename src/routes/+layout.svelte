@@ -12,6 +12,8 @@
   let { data, children }: LayoutProps = $props();
   let locale = $derived(data?.locale ?? 'en');
   let other = $derived(locale === 'en' ? 'bn' : 'en');
+  let offline = $derived(page.route.id?.startsWith('/offline') ?? false);
+  let onProfile = $derived(page.route.id === '/profile');
   let selectedCategory = $derived(page.url.searchParams.get('category'));
   let createHref = $derived(page.route.id === '/' && data?.signedIn
     ? isPostCategory(selectedCategory) ? '/posts/new?category=' + selectedCategory : '/posts/new'
@@ -23,17 +25,20 @@
 <header class="app-header">
   <div class="container header-controls">
     <span class="app-wordmark">{t('appName', locale)}</span>
-    <form method="POST" action="/language">
+    <form class="language-control" method="POST" action="/language">
       <input type="hidden" name="returnTo" value={returnTo} />
-      <button class="secondary" type="submit" name="locale" value={other} lang={other}>
+      <button class="secondary language-switch" type="submit" name="locale" value={other} lang={other}>
+        <svg class="notice-icon" aria-hidden="true"><use href="#notice-language" /></svg>
         {t(other === 'bn' ? 'languageBengali' : 'languageEnglish', locale)}
       </button>
     </form>
     {#if data?.signedIn}
       {#if data.consoleAccess}<a class="secondary" href="/admin">{t('adminConsole', locale)}</a>{/if}
-      <form method="POST" action="/auth/sign-out">
-        <button class="secondary" type="submit">{t('signOut', locale)}</button>
-      </form>
+      {#if !onProfile}
+        <form method="POST" action="/auth/sign-out">
+          <button class="secondary" type="submit">{t('signOut', locale)}</button>
+        </form>
+      {/if}
     {/if}
   </div>
 </header>
@@ -54,4 +59,4 @@
   {/if}
 </main>
 
-<BottomNav {locale} {createHref} />
+<BottomNav {locale} {createHref} {offline} />

@@ -1,4 +1,7 @@
 {
+  "consentHeading": "Consent",
+  "accountHeading": "Account",
+  "signInPublicIdentity": "Choose your public name next. We never show your Google name or photo.",
   "clearCategoryFilter": "{category}. Clear filter",
   "appName": "Egra Community",
   "mainNav": "Main navigation",

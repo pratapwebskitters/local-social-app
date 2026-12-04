@@ -28,57 +28,30 @@
   {#each data.directory.businesses as business (business.id)}
     {@const call = callLink(business.phone)}
     {@const whatsapp = whatsappLink(business.whatsapp, t('directoryWhatsappMessage', locale))}
-    <article class="post-card">
-      <div class="business-heading">
-        <h2>{locale === 'en' ? business.name_en || business.name_bn : business.name_bn}</h2>
-        {#if business.featured}<span class="featured">{t('directoryFeatured', locale)}</span>{/if}
-      </div>
-      <p class="post-meta">{t(businessCategoryLabel(business.category), locale)}</p>
+    <article class="post-card business-card">
+      <p class="directory-area">
+        <span>{t(businessCategoryLabel(business.category), locale)}</span>
+        <span>{locale === 'en' ? business.area_en || business.area_bn : business.area_bn}</span>
+      </p>
+      <h2>{locale === 'en' ? business.name_en || business.name_bn : business.name_bn}</h2>
       {#if business.address_bn}<p>{business.address_bn}</p>{/if}
-      <p>{locale === 'en' ? business.area_en || business.area_bn : business.area_bn}</p>
-      {#if business.verified_level !== undefined}
-        <p class="post-meta">{t(verificationLabel(business.verified_level), locale)}</p>
-      {/if}
-      {#if call || whatsapp}
-        <div class="contact-actions">
-          {#if call}<a class="secondary" href={call}>{t('directoryCall', locale)}</a>{/if}
-          {#if whatsapp}<a class="secondary" href={whatsapp} target="_blank" rel="noopener">{t('directoryWhatsapp', locale)}</a>{/if}
-        </div>
-      {/if}
+      <div class="business-badges">
+        {#if business.featured}<span class="business-featured">{t('directoryFeatured', locale)}</span>{/if}
+        {#if business.verified_level !== undefined}
+          <span class="business-verification" class:verified={business.verified_level > 0}>
+            {#if business.verified_level > 0}
+              <svg class="notice-icon" aria-hidden="true"><use href="#notice-check" /></svg>
+            {/if}
+            {t(verificationLabel(business.verified_level), locale)}
+          </span>
+        {/if}
+      </div>
+      <div class="contact-actions">
+        {#if call}<a class="secondary contact-call" href={call}>{t('directoryCall', locale)}</a>{/if}
+        {#if whatsapp}<a class="secondary contact-whatsapp" href={whatsapp} target="_blank" rel="noopener">{t('directoryWhatsapp', locale)}</a>{/if}
+      </div>
     </article>
   {:else}
     <p class="empty-state">{t('directoryEmpty', locale)}</p>
   {/each}
 </div>
-
-<style>
-  .category-list, .contact-actions, .business-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-
-  .category-list { margin-block-end: 1rem; }
-  .category-list a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding-inline: 0.65rem;
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    color: var(--green);
-    background: var(--surface);
-    text-decoration: none;
-  }
-
-  .category-list a[aria-current='page'] { background: var(--green); color: white; }
-  .business-list { display: grid; gap: 0.75rem; }
-  .featured {
-    padding: 0.1rem 0.45rem;
-    border-radius: 0.375rem;
-    color: var(--green);
-    background: #def0e8;
-    font-size: 0.875rem;
-  }
-</style>
