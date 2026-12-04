@@ -1,5 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import NoticeIcons from '$lib/components/NoticeIcons.svelte';
+  import { isPostCategory } from '$lib/data/posts';
   import LegalLinks from '$lib/components/LegalLinks.svelte';
   import BottomNav from '$lib/components/BottomNav.svelte';
   import { formatDate } from '$lib/i18n/format';
@@ -10,12 +12,17 @@
   let { data, children }: LayoutProps = $props();
   let locale = $derived(data?.locale ?? 'en');
   let other = $derived(locale === 'en' ? 'bn' : 'en');
+  let selectedCategory = $derived(page.url.searchParams.get('category'));
+  let createHref = $derived(page.route.id === '/' && data?.signedIn
+    ? isPostCategory(selectedCategory) ? '/posts/new?category=' + selectedCategory : '/posts/new'
+    : undefined);
   let returnTo = $derived(page.url.pathname.startsWith('/offline/') ? '/' + (page.params.document ?? 'offline') : page.url.pathname + page.url.search);
 </script>
 
+<NoticeIcons />
 <header class="app-header">
   <div class="container header-controls">
-    <span>{t('appName', locale)}</span>
+    <span class="app-wordmark">{t('appName', locale)}</span>
     <form method="POST" action="/language">
       <input type="hidden" name="returnTo" value={returnTo} />
       <button class="secondary" type="submit" name="locale" value={other} lang={other}>
@@ -47,11 +54,4 @@
   {/if}
 </main>
 
-<BottomNav {locale} />
-
-<style>
-  footer { margin-top: 1.5rem; }
-  .header-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-  .header-controls span { flex: 1 1 auto; }
-  .header-controls button { font-size: 1rem; }
-</style>
+<BottomNav {locale} {createHref} />

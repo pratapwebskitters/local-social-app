@@ -1,4 +1,6 @@
 <script lang="ts">
+  import NoticeCategory from './NoticeCategory.svelte';
+  import PublicAvatar from './PublicAvatar.svelte';
   import AuthorMenu from './AuthorMenu.svelte';
   import ShareButton from './ShareButton.svelte';
   import PostImages from './PostImages.svelte';
@@ -16,17 +18,19 @@
 
 <div class="feed-results" data-feed-results>
   {#each feed.posts as post (post.id)}
-    <article class="post-card" id={`post-${post.id}`}>
-      <div class="post-meta">
-        <span>{post.author_name}</span>
+    <article class="post-card notice-card" data-category={post.category} id={`post-${post.id}`}>
+      <NoticeCategory category={post.category} {locale} />
+      <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
+      <div class="post-meta notice-byline">
+        <PublicAvatar name={post.author_name} />
+        <strong>{post.author_name}</strong>
         <span>{locale === 'en' ? post.scope_name_en || post.scope_name : post.scope_name}</span>
         <time datetime={post.created_at}>{formatDate(post.created_at, locale)}</time>
         {#if post.pinned}<span>{t('adminPinned', locale)}</span>{/if}
         {#if post.edited_at}<span>{t('edited', locale)}</span>{/if}
       </div>
-      <h2><a href={`/posts/${post.id}`}>{post.title || post.body}</a></h2>
       {#if post.title}<p class="post-excerpt">{post.body}</p>{/if}
-      <PostImages images={post.images} {locale} compact />
+      <PostImages images={post.images} {locale} />
       <div class="feed-actions">
         <form method="POST" action="/feed/like" data-feed-like data-signed-in={String(signedIn)}>
           <input type="hidden" name="post_id" value={post.id} />
@@ -66,13 +70,3 @@
     </a>
   {/if}
 </div>
-
-<style>
-  .feed-actions { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem; }
-  .feed-actions button, .feed-actions a { min-width: 44px; padding-inline: 0.5rem; gap: 0.25rem; }
-  button[aria-pressed='true'] { background: var(--green); color: white; }
-  .feed-results { display: grid; gap: 0.75rem; }
-  .post-excerpt, h2 a { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
-  h2 a { line-clamp: 2; -webkit-line-clamp: 2; }
-  .post-excerpt { line-clamp: 3; -webkit-line-clamp: 3; }
-</style>

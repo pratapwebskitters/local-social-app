@@ -2,6 +2,8 @@
   import { afterNavigate } from '$app/navigation';
   import { onMount, tick } from 'svelte';
   import { asset } from '$app/paths';
+  import NoticeCategory from '$lib/components/NoticeCategory.svelte';
+  import PublicAvatar from '$lib/components/PublicAvatar.svelte';
   import AuthorMenu from '$lib/components/AuthorMenu.svelte';
   import ShareButton from '$lib/components/ShareButton.svelte';
   import { page } from '$app/state';
@@ -60,14 +62,16 @@
   <meta name="twitter:image" content={data.preview.image.url} />
 </svelte:head>
 
-<article class="post-card">
-  <div class="post-meta">
-    <span>{data.post.author_name}</span>
+<article class="post-card notice-card notice-detail" data-category={data.post.category}>
+  <NoticeCategory category={data.post.category} {locale} />
+  <h1>{heading}</h1>
+  <div class="post-meta notice-byline">
+    <PublicAvatar name={data.post.author_name} />
+    <strong>{data.post.author_name}</strong>
     <span>{locale === 'en' ? data.post.scope_name_en || data.post.scope_name : data.post.scope_name}</span>
     <time datetime={data.post.created_at}>{formatDate(data.post.created_at, locale)}</time>
     {#if data.post.edited_at}<span>{t('edited', locale)}</span>{/if}
   </div>
-  <h1>{heading}</h1>
   <p class="post-body">{data.post.body}</p>
   <PostImages {locale} images={data.post.images} />
   <div class="vote-row">
@@ -113,7 +117,7 @@
       <p class="form-error" role="status">{t('replyUnavailable', locale)}</p>
       <a class="secondary" href={commentHref(data.post.id, { comment: 1 })}>{t('writeComment', locale)}</a>
     {:else if data.signedIn && !data.banned}
-      <form class="form-card" method="POST" action={commentAction} novalidate use:enhance={({ cancel }) => {
+      <form class="form-card comment-composer" method="POST" action={commentAction} novalidate use:enhance={({ cancel }) => {
         if (commenting) {
           cancel();
           return;
@@ -192,12 +196,3 @@
     {/if}
   </div>
 </section>
-
-<style>
-  .vote-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
-  .comments { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
-  .comments h2 { margin: 0; }
-  #comment-box { scroll-margin-block-start: 1rem; }
-  .replies { display: grid; gap: 0.5rem; margin-inline-start: 0.75rem; padding-inline-start: 0.5rem; border-inline-start: 2px solid var(--border); }
-  .comment-pagination { display: flex; gap: 0.375rem; flex-wrap: wrap; }
-</style>

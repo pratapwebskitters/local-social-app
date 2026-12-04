@@ -283,3 +283,13 @@ language, with both language variants cached as an offline fallback.
   Build variables and secrets**. Leave it unset on the production build.
   Once the placeholders are resolved, production uses the existing build
   and deploy commands.
+
+### Browser layout regression check
+
+After `npm run build`, run `node scripts/check-layout.mjs` with Playwright Core
+and Chromium available on your machine. If they are installed outside this
+project, set `EGRA_PLAYWRIGHT_MODULE` to the absolute path to Playwright
+Core's `index.mjs` and `EGRA_CHROMIUM` to the browser executable. Set
+`EGRA_LAYOUT_OUTPUT` to save screenshots and a CSS/typography report.
+The check uses a local fixture server and synthetic data. It does not use
+hosted Supabase or a real account.

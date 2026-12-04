@@ -121,7 +121,7 @@
 {#if data.banned}
   <p class="empty-state" role="status">{t('accountBanned', locale)}</p>
 {:else}
-<form class="form-card" method="POST" novalidate use:enhance={async ({ formData, cancel }) => {
+<form class="form-card post-composer" method="POST" novalidate use:enhance={async ({ formData, cancel }) => {
   if (preparing || submitting) {
     cancel();
     return;
@@ -212,13 +212,3 @@
   </button>
 </form>
 {/if}
-
-<style>
-  .file-input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; padding: 0; }
-  .form-card .file-label { display: inline-flex; justify-self: start; }
-  .file-input:focus-visible + .file-label { outline: 2px solid var(--green); outline-offset: 2px; }
-  .file-input:disabled + .file-label { opacity: 0.65; cursor: default; }
-  .upload-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
-  .upload-row img { border-radius: 0.375rem; object-fit: cover; }
-  progress { display: block; max-width: 100%; accent-color: var(--green); }
-</style>

@@ -11,61 +11,63 @@ The build fails on any measured breach. With unfinished legal copy, use `LEGAL_B
 have a 70,000-byte limit. Use `node scripts/check-feed-size.mjs --json` after a
 build for machine-readable output.
 
-| Route | Gzipped bytes | Budget bytes | Initial entries | Result |
-| --- | ---: | ---: | ---: | --- |
-| Feed (`/`) | 2,176 | 15,000 | 2 | Pass |
-| Offline (`/offline`) | 0 | 15,000 | 0 | Pass |
-| Privacy (`/privacy`) | 0 | 15,000 | 0 | Pass |
-| Grievance (`/grievance`) | 0 | 15,000 | 0 | Pass |
-| Terms (`/terms`) | 0 | 15,000 | 0 | Pass |
-| Sign in (`/sign-in`) | 0 | 15,000 | 0 | Pass |
-| Profile (`/profile`) | 0 | 15,000 | 0 | Pass |
-| Post detail (`/posts/[id]`) | 64,683 | 70,000 | 29 | Pass |
-| Edit post (`/posts/[id]/manage/edit`) | 0 | 70,000 | 0 | Pass |
-| Delete confirmation (`/posts/[id]/manage/delete`) | 0 | 70,000 | 0 | Pass |
-| Create post (`/posts/new`) | 61,094 | 70,000 | 27 | Pass |
-| Onboarding (`/onboarding`) | 60,234 | 70,000 | 24 | Pass |
-| Directory (`/directory`) | 56,093 | 70,000 | 22 | Pass |
-| Admin dashboard (`/admin`) | 0 | 70,000 | 0 | Pass |
-| Admin settings (`/admin/settings`) | 0 | 70,000 | 0 | Pass |
-| Admin flags (`/admin/flags`) | 0 | 70,000 | 0 | Pass |
-| Admin keywords (`/admin/keywords`) | 0 | 70,000 | 0 | Pass |
-| Admin reports (`/admin/reports`) | 0 | 70,000 | 0 | Pass |
-| Admin posts (`/admin/posts`) | 0 | 70,000 | 0 | Pass |
-| Admin comments (`/admin/comments`) | 0 | 70,000 | 0 | Pass |
-| Admin businesses (`/admin/businesses`) | 0 | 70,000 | 0 | Pass |
-| Admin locations (`/admin/locations`) | 0 | 70,000 | 0 | Pass |
-| Admin users (`/admin/users`) | 0 | 70,000 | 0 | Pass |
-| Admin logs (`/admin/logs`) | 0 | 70,000 | 0 | Pass |
+| Route | JS (gzip bytes) | JS budget | CSS (gzip bytes) | Initial JS entries | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Feed (`/`) | 2,176 | 15,000 | 3,661 | 2 | Pass |
+| Offline (`/offline`) | 0 | 15,000 | 3,284 | 0 | Pass |
+| Privacy (`/privacy`) | 0 | 15,000 | 3,422 | 0 | Pass |
+| Grievance (`/grievance`) | 0 | 15,000 | 3,422 | 0 | Pass |
+| Terms (`/terms`) | 0 | 15,000 | 3,422 | 0 | Pass |
+| Sign in (`/sign-in`) | 0 | 15,000 | 3,284 | 0 | Pass |
+| Profile (`/profile`) | 0 | 15,000 | 3,284 | 0 | Pass |
+| Post detail (`/posts/[id]`) | 65,164 | 70,000 | 3,818 | 29 | Pass |
+| Edit post (`/posts/[id]/manage/edit`) | 0 | 70,000 | 3,436 | 0 | Pass |
+| Delete confirmation (`/posts/[id]/manage/delete`) | 0 | 70,000 | 3,436 | 0 | Pass |
+| Create post (`/posts/new`) | 61,811 | 70,000 | 3,284 | 28 | Pass |
+| Onboarding (`/onboarding`) | 61,285 | 70,000 | 3,513 | 26 | Pass |
+| Directory (`/directory`) | 57,144 | 70,000 | 3,636 | 24 | Pass |
+| Admin dashboard (`/admin`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin settings (`/admin/settings`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin flags (`/admin/flags`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin keywords (`/admin/keywords`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin reports (`/admin/reports`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin posts (`/admin/posts`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin comments (`/admin/comments`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin businesses (`/admin/businesses`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin locations (`/admin/locations`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin users (`/admin/users`) | 0 | 70,000 | 3,734 | 0 | Pass |
+| Admin logs (`/admin/logs`) | 0 | 70,000 | 3,734 | 0 | Pass |
+
+Phase 2 CSS measurements use the largest browser result per route at 360px or 1280px in English or Bengali. The shared stylesheet is 3,155 bytes gzipped and the union of audited CSS is 5,139 bytes gzipped. Font bytes are tracked separately.
 
 ## Initial chunks
-
-Admin, edit and delete confirmation, and the read-only pages above render without initial client JavaScript. The remaining routes load the chunks listed below.
 
 ### Shared by the hydrated routes
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/chunks/D1su-BZz.js` | 15,273 |
-| `_app/immutable/chunks/COw1PNf8.js` | 11,619 |
-| `_app/immutable/chunks/q76YYY9H.js` | 10,798 |
-| `_app/immutable/entry/app.BckT-0NW.js` | 3,625 |
-| `_app/immutable/chunks/RZsxMg14.js` | 2,906 |
-| `_app/immutable/chunks/DK4ISTSC.js` | 2,835 |
-| `_app/immutable/nodes/0.C4ekEoCL.js` | 1,600 |
-| `—` | 1,265 |
-| `_app/immutable/chunks/Br6E16Gt.js` | 1,097 |
-| `_app/immutable/chunks/BXlFc9JD.js` | 891 |
-| `_app/immutable/chunks/Br5AfeJx.js` | 599 |
-| `_app/immutable/chunks/DVDCrm9d.js` | 372 |
+| `_app/immutable/chunks/2vkf4x-h.js` | 15,337 |
+| `_app/immutable/chunks/Dn7RLbsL.js` | 11,667 |
+| `_app/immutable/chunks/DyXB5DmI.js` | 10,803 |
+| `_app/immutable/entry/app.CxDYbTww.js` | 3,582 |
+| `_app/immutable/chunks/Ci6_T2wi.js` | 2,910 |
+| `_app/immutable/chunks/8I964vco.js` | 2,832 |
+| `_app/immutable/nodes/0.DkJ-ys0E.js` | 2,192 |
+| `—` | 1,268 |
+| `_app/immutable/chunks/CYc-Xx5r.js` | 1,096 |
+| `_app/immutable/chunks/rQaEVllT.js` | 895 |
+| `_app/immutable/chunks/Do8qluDz.js` | 601 |
+| `_app/immutable/chunks/DBbskWXU.js` | 370 |
+| `_app/immutable/chunks/CZz3G9YQ.js` | 324 |
 | `_app/immutable/chunks/Nn9-591W.js` | 324 |
-| `_app/immutable/chunks/BwugW2Pk.js` | 322 |
-| `_app/immutable/chunks/6dUf2OaY.js` | 301 |
-| `_app/immutable/chunks/Il84UV_I.js` | 289 |
-| `_app/immutable/chunks/zhS7d4pb.js` | 169 |
-| `_app/immutable/chunks/CE3EeMFe.js` | 145 |
-| `_app/immutable/chunks/CRVdLUv2.js` | 137 |
-| `_app/immutable/entry/start.DN4Ci-Mw.js` | 108 |
+| `_app/immutable/chunks/_6ZGIB3M.js` | 323 |
+| `_app/immutable/chunks/Cupd-u2p.js` | 302 |
+| `_app/immutable/chunks/C7PL6JMo.js` | 288 |
+| `_app/immutable/chunks/CwjxmO26.js` | 169 |
+| `_app/immutable/chunks/DLV9xjY3.js` | 142 |
+| `_app/immutable/chunks/DDMjW1g0.js` | 134 |
+| `_app/immutable/entry/start.B3uYTVqO.js` | 108 |
+| `_app/immutable/chunks/DsBK4k4V.js` | 59 |
 
 ### Feed
 
@@ -78,12 +80,10 @@ Admin, edit and delete confirmation, and the read-only pages above render withou
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/10.DXX-yAHK.js` | 5,059 |
-| `_app/immutable/chunks/4dcNGlYR.js` | 1,543 |
+| `_app/immutable/nodes/10.CQ18nmdZ.js` | 5,164 |
+| `_app/immutable/chunks/BCmEcQ9s.js` | 1,599 |
 | `post-actions.js` | 1,092 |
-| `_app/immutable/chunks/g9PH_h8P.js` | 1,017 |
-| `_app/immutable/chunks/DQzEK6sB.js` | 406 |
-| `_app/immutable/chunks/CxSmj9oT.js` | 324 |
+| `_app/immutable/chunks/NVW2VaZc.js` | 1,016 |
 | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 | `_app/immutable/chunks/CRO3MLMq.js` | 174 |
 | `_app/immutable/chunks/B4f30OlR.js` | 114 |
@@ -92,11 +92,10 @@ Admin, edit and delete confirmation, and the read-only pages above render withou
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/12.r9SNQqVj.js` | 3,297 |
-| `_app/immutable/chunks/g9PH_h8P.js` | 1,017 |
-| `_app/immutable/chunks/yjh51Nuz.js` | 786 |
-| `_app/immutable/chunks/0zPt9YU4.js` | 584 |
-| `_app/immutable/chunks/CxSmj9oT.js` | 324 |
+| `_app/immutable/nodes/12.Cb8BCJZ6.js` | 3,285 |
+| `_app/immutable/chunks/NVW2VaZc.js` | 1,016 |
+| `_app/immutable/chunks/jvM4-vEJ.js` | 787 |
+| `_app/immutable/chunks/COUMgMtr.js` | 586 |
 | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
@@ -104,16 +103,16 @@ Admin, edit and delete confirmation, and the read-only pages above render withou
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/9.DnEWNIc7.js` | 4,182 |
-| `_app/immutable/chunks/g9PH_h8P.js` | 1,017 |
-| `_app/immutable/chunks/0zPt9YU4.js` | 584 |
+| `_app/immutable/nodes/9.DGqx54lT.js` | 4,183 |
+| `_app/immutable/chunks/NVW2VaZc.js` | 1,016 |
+| `_app/immutable/chunks/COUMgMtr.js` | 586 |
 | `_app/immutable/chunks/BDUrEyQP.js` | 262 |
 
 ### Directory
 
 | Chunk | Gzipped bytes |
 | --- | ---: |
-| `_app/immutable/nodes/4.CsWT_zUn.js` | 1,452 |
+| `_app/immutable/nodes/4.B4LLSSz4.js` | 1,452 |
 | `_app/immutable/chunks/r96sQEfb.js` | 279 |
 
 ## Feed with and without JavaScript

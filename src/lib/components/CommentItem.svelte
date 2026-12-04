@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PublicAvatar from './PublicAvatar.svelte';
   import AuthorMenu from './AuthorMenu.svelte';
   import ReportButton from './ReportButton.svelte';
   import { commentHref } from '$lib/data/comment-links';
@@ -14,12 +15,13 @@
   let placeholder = $derived('placeholder' in comment ? comment.placeholder : null);
 </script>
 
-<article class="post-card" id={`comment-${comment.id}`}>
+<article class="thread-comment" id={`comment-${comment.id}`}>
   {#if placeholder}
     <p class="post-meta">{t(placeholder === 'removed' ? 'commentRemoved' : 'commentDeletedMarker', locale)}</p>
   {:else}
-    <div class="post-meta">
-      <span>{comment.author_name}</span>
+    <div class="post-meta notice-byline">
+      {#if comment.author_name}<PublicAvatar name={comment.author_name} />{/if}
+      <strong>{comment.author_name}</strong>
       <time datetime={comment.created_at}>{formatDate(comment.created_at, locale)}</time>
       {#if comment.edited_at}<span>{t('edited', locale)}</span>{/if}
     </div>
@@ -36,8 +38,3 @@
   {/if}
   {@render controls?.()}
 </article>
-
-<style>
-  .comment-actions { display: flex; align-items: start; flex-wrap: wrap; gap: 0.375rem; }
-  .comment-actions a { min-width: 44px; }
-</style>
